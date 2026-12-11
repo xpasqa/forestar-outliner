@@ -212,12 +212,12 @@ kbd { font-family: inherit; }
   transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .12s ease;
 }
 .check svg { width: 10px; height: 10px; transform: scale(.4); opacity: 0; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), opacity .15s; }
-.check:hover { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.check:hover { border-color: var(--ink-2); background: var(--hover); }
 .check:active { transform: scale(.88); }
 .check.is-checked {
-  border-color: transparent; color: #fff;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--ok) 88%, #fff), var(--ok));
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--ok) 35%, transparent);
+  /* Done: a calm grey that sits with the struck-through text, no glow. */
+  border-color: transparent; color: var(--bg);
+  background: color-mix(in srgb, var(--ink-3) 85%, transparent);
 }
 .check.is-checked svg { transform: scale(1); opacity: 1; }
 
