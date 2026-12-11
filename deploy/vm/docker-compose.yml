@@ -3,6 +3,10 @@
 services:
   db:
     image: postgres:16-alpine
+    # Tuned for a 1 GB VM (Oracle E2.1.Micro); fine on bigger ones too.
+    command: >-
+      postgres -c shared_buffers=64MB -c effective_cache_size=192MB
+      -c work_mem=2MB -c maintenance_work_mem=32MB -c max_connections=30
     environment:
       POSTGRES_USER: forestar
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
@@ -17,14 +21,15 @@ services:
     restart: unless-stopped
 
   api:
-    build: ../../server
+    # Built on your laptop by deploy.sh and loaded here (building Go on a 1 GB VM is slow).
+    image: forestar-api:latest
     depends_on:
       db:
         condition: service_healthy
     environment:
       FORESTAR_ENV: prod
       FORESTAR_ADDR: ":8080"
-      DATABASE_URL: postgres://forestar:${POSTGRES_PASSWORD}@db:5432/forestar?sslmode=disable
+      DATABASE_URL: postgres://forestar:${POSTGRES_PASSWORD}@db:5432/forestar?sslmode=disable&pool_max_conns=10
       FORESTAR_BASE_URL: ${PUBLIC_URL:?}
       FORESTAR_SECRET_KEY: ${FORESTAR_SECRET_KEY:?}
       # Caddy sets X-Forwarded-For to the visitor IP passed on by Cloudflare Pages.

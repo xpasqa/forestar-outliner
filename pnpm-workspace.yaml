@@ -1,0 +1,4 @@
+# Dependencies allowed to run install scripts (pnpm blocks all others).
+allowBuilds:
+  esbuild: true   # Vite's bundler binary
+  workerd: false  # wrangler's local runtime; not needed to build

@@ -1,0 +1,24 @@
+# Forestar on the FISIP server. The live copy is ~/forestar/docker-compose.yml.
+#
+# The FISIP server is SHARED. Postgres and Caddy belong to /opt/infra (compose
+# project `infra`, network `infra`); never restart or recreate them. Forestar
+# brings only this one container: the API, which also serves the web app.
+name: forestar
+
+services:
+  app:
+    image: ghcr.io/xpasqa/forestar-outliner:${APP_TAG:?run ~/forestar/bin/deploy.sh <tag> to set APP_TAG}
+    container_name: forestar-app
+    restart: unless-stopped
+    env_file:
+      - ./app.env
+    networks: [infra]
+    read_only: true
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  infra:
+    external: true

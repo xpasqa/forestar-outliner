@@ -92,7 +92,9 @@ func (a *API) secure(next http.Handler) http.Handler {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("X-Frame-Options", "DENY")
-		h.Set("Cache-Control", "no-store")
+		if strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/healthz" || r.URL.Path == "/readyz" {
+			h.Set("Cache-Control", "no-store") // API answers are never cached; the web app sets its own
+		}
 		if !a.cfg.Dev() {
 			h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 		}

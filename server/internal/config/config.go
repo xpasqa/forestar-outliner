@@ -29,6 +29,8 @@ type Config struct {
 	// RealtimePostgres fans live updates out through Postgres LISTEN/NOTIFY,
 	// needed only when several API instances run. Off: in-process (one instance).
 	RealtimePostgres bool
+	// WebDir, when set, is the built web app (vite dist) served at / and /app/.
+	WebDir string
 }
 
 func (c Config) Dev() bool { return c.Env == "dev" }
@@ -46,6 +48,7 @@ func Load() (Config, error) {
 		SecretKey:        os.Getenv("FORESTAR_SECRET_KEY"),
 		AIAllowPrivate:   os.Getenv("FORESTAR_AI_ALLOW_PRIVATE") == "true",
 		RealtimePostgres: os.Getenv("FORESTAR_REALTIME") == "postgres",
+		WebDir:           os.Getenv("FORESTAR_WEB_DIR"),
 	}
 	if c.DatabaseURL == "" {
 		return c, errors.New("DATABASE_URL is required")

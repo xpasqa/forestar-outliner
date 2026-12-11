@@ -90,6 +90,9 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "No such endpoint")
 	})
+	if a.cfg.WebDir != "" {
+		mux.Handle("/", webHandler(a.cfg.WebDir))
+	}
 	return a.observe(a.secure(mux))
 }
 
