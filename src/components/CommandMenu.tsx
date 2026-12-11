@@ -17,6 +17,7 @@ interface Item {
   children?: Item[];
   /** Shown next to a submenu row, e.g. the current priority. */
   value?: string;
+  danger?: boolean;
 }
 
 const GROUP_TITLE = { AI: "Ask AI", Edit: "Edit bullet" } as const;
@@ -100,6 +101,14 @@ export function CommandMenu() {
         },
       );
     }
+    // Count everything inside, so Delete says what it will remove.
+    let inside = 0;
+    const walk = (k: string) => st.nodes[k]?.children.forEach((c) => (inside++, walk(c)));
+    walk(id);
+    list.push(
+      { key: "duplicate", group: "Edit", icon: "copy", label: "Duplicate", hint: inside ? `with ${inside} inside` : undefined, run: () => st.duplicate(id) },
+      { key: "delete", group: "Edit", icon: "trash", label: "Delete", hint: inside ? `and ${inside} inside · ⌘Z to undo` : "⌘Z to undo", danger: true, run: () => st.remove(id) },
+    );
     return list;
   }, [node]);
 
@@ -258,7 +267,7 @@ export function CommandMenu() {
                   ref={(el) => {
                     itemRefs.current[item.key] = el;
                   }}
-                  className={`menu-item${i === active || isOpen ? " is-active" : ""}${item.group === "AI" ? " is-ai" : ""}`}
+                  className={`menu-item${i === active || isOpen ? " is-active" : ""}${item.group === "AI" ? " is-ai" : ""}${item.danger ? " is-danger" : ""}`}
                   onMouseMove={() => {
                     if (i !== active) setActive(i);
                     if (item.children && !isOpen) openSub(item);
