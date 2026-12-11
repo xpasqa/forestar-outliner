@@ -321,6 +321,9 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
           className="text"
           rows={1}
           spellCheck={false}
+          // Phone keyboards: capital first letter, autocorrect (spellCheck off only hides desktop squiggles).
+          autoCapitalize="sentences"
+          autoCorrect="on"
           defaultValue={node.text}
           placeholder={isProject(node) ? "Trunk name…" : node.section ? "Branch name…" : ""}
           onInput={(e) => {

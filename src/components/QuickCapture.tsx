@@ -103,6 +103,8 @@ export function QuickCapture() {
           <input
             ref={inputRef}
             autoFocus
+            autoCapitalize="sentences"
+            autoCorrect="on"
             value={text}
             placeholder="Plant a seed… e.g. tomorrow 3pm team meeting, important"
             onChange={(e) => setText(e.target.value)}

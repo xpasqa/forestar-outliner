@@ -47,6 +47,8 @@ function Title({ id }: { id: string }) {
         value={node.text}
         placeholder="Untitled"
         spellCheck={false}
+        autoCapitalize="sentences"
+        autoCorrect="on"
         onChange={(e) => useStore.getState().setText(id, e.target.value)}
         onKeyDown={(e) => {
           const st = useStore.getState();
@@ -179,6 +181,7 @@ function SpaceTitle() {
         placeholder={DEFAULT_SPACE_TITLE}
         maxLength={60}
         spellCheck={false}
+        autoCapitalize="words"
         size={Math.max(4, (title || DEFAULT_SPACE_TITLE).length)}
         onChange={(e) => setPref("spaceTitle", e.target.value)}
         onBlur={(e) => setPref("spaceTitle", e.target.value.trim())}
