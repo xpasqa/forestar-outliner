@@ -90,7 +90,10 @@ export function TaskView({ view }: { view: Exclude<View, "outline"> }) {
       return [
         { label: "Overdue", items: list.filter((n) => diffDays(n.due!) < 0) },
         { label: "Today", items: list.filter((n) => diffDays(n.due!) === 0) },
-      ].filter((g) => g.items.length);
+      ]
+        .filter((g) => g.items.length)
+        // The page is already titled Today: label the group only next to Overdue.
+        .map((g, _i, all) => (all.length === 1 && g.label === "Today" ? { ...g, label: "" } : g));
     }
     if (view === "week") {
       const start = weekStart();

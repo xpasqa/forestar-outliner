@@ -98,13 +98,21 @@ export function FocusCard() {
         aiReady === "missing" ? (
           // AI runs on the user's own key: without one, point to where it goes.
           <button className="focus-ask" onClick={openSettings}>
-            <Icon name="sparkle" size={15} />
-            Connect your own API key
+            <Icon name="sparkle" size={18} />
+            <span className="focus-ask-text">
+              <b>Let AI pick what to do next</b>
+              <span>Connect your own API key in Settings to turn it on</span>
+            </span>
+            <span className="focus-ask-go" aria-hidden>›</span>
           </button>
         ) : (
           <button className="focus-ask" onClick={ask} disabled={busy}>
-            <Icon name="sparkle" size={15} />
-            {busy ? "Thinking…" : "What should I do now?"}
+            <Icon name="sparkle" size={18} />
+            <span className="focus-ask-text">
+              <b>{busy ? "Thinking…" : "What should I do now?"}</b>
+              <span>AI picks up to three tasks to focus on, with a reason for each</span>
+            </span>
+            <span className="focus-ask-go" aria-hidden>›</span>
           </button>
         )
       ) : (
