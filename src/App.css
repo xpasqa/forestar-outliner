@@ -180,9 +180,7 @@ kbd { font-family: inherit; }
 }
 .caret-btn.is-collapsed { transform: rotate(0); }
 .caret-btn.is-empty { visibility: hidden; }
-/* Bullets with children always show their fold arrow (dimmed); hover brightens it. */
-.caret-btn:not(.is-empty) { opacity: .45; }
-.caret-btn svg { width: 10px; height: 10px; }
+.caret-btn svg { width: 13px; height: 13px; }
 .row:hover .caret-btn { opacity: 1; }
 .caret-btn:hover { background: var(--hover); color: var(--ink); }
 

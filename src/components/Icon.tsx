@@ -64,7 +64,7 @@ const ICONS: Record<string, ComponentType<IconProps>> = {
 };
 
 // Tiny marks need a little more weight to stay crisp.
-const WEIGHT: Record<string, IconWeight> = { check: "bold", more: "bold", chevron: "fill", x: "regular" };
+const WEIGHT: Record<string, IconWeight> = { check: "bold", more: "bold", chevron: "regular", x: "regular" };
 
 export function Icon({ name, size = 16, weight }: { name: string; size?: number; weight?: IconWeight }) {
   const C = ICONS[name];
