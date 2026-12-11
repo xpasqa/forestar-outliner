@@ -16,7 +16,7 @@ export default defineConfig({
       manifest: {
         name: "Forestar",
         short_name: "Forestar",
-        description: "Grow your forest of knowledge: outline your projects, plan your todos, and let AI help them grow",
+        description: "Grow your forest of knowledge: write the trunk, grow the branches, and let AI help them grow",
         lang: "en",
         start_url: "/app/",
         scope: "/app/",

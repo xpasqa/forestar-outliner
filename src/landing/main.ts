@@ -192,7 +192,7 @@ const demos: Record<string, () => Promise<void>> = {
     const item: Item = { id: "t" + Math.random(), text: "Review model results at 15:00", todo: true, chips: ["P1", "Tomorrow"], flash: true };
     ml.kids!.push(item);
     render();
-    say("<b>Tidy.</b> The AI kept the task short, set the date (tomorrow) and priority (P1), and put it in the right project: <b>Learn machine learning</b>.");
+    say("<b>Tidy.</b> The AI kept the task short, set the date (tomorrow) and priority (P1), and put it on the right trunk: <b>Learn machine learning</b>.");
     await sleep(1600);
     item.flash = false;
     render();

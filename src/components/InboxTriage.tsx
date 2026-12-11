@@ -64,7 +64,7 @@ export function InboxTriage() {
             {tasks.length} task{tasks.length === 1 ? "" : "s"} in Inbox
           </span>
           <button className="link" onClick={ask} disabled={busy}>
-            {busy ? "Sorting…" : "Sort into projects"}
+            {busy ? "Sorting…" : "Sort into trunks"}
           </button>
           {note && (
             <span className="triage-note">

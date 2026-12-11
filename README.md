@@ -2,7 +2,7 @@
 
 Grow your forest of knowledge
 
-An outliner where every first-level bullet is a project, with todos (priorities, dates, Today / This week / Board views) and AI that helps you break work down, tidy quick notes, pick what to do next and sort your Inbox.
+An outliner shaped like a tree: every first-level bullet is a trunk, everything under it grows as branches and leaves, with todos (priorities, dates, Today / This week / Board views) and AI that helps you break work down, tidy quick notes, pick what to do next and sort your Inbox.
 
 - **Web app / PWA**: React + TypeScript + Zustand. Installable on phones and desktop, works offline (IndexedDB + service worker).
 - **API**: Go + Postgres. Magic-link sign-in, offline-first sync with realtime updates, AI proxy (SumoPod, OpenAI-compatible).
@@ -42,7 +42,7 @@ cd server && TEST_DATABASE_URL='postgres://bulet:bulet@localhost:5433/bulet_test
 
 | Key | Action |
 |---|---|
-| Q | Quick add (AI tidies dates, priority and project) |
+| Q | Quick add (AI tidies dates, priority and trunk) |
 | Enter / Tab / ⇧Tab | New bullet / indent / outdent |
 | ⌘Enter | Complete (or turn into a todo) |
 | ⌘K | Search (filters: `!1`, `is:open`, `is:done`, `is:todo`, `@today`, `@overdue`) |

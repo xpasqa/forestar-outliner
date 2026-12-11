@@ -54,7 +54,7 @@ export function Board() {
 
         <div className="board-filter">
           <button className={project === null ? "is-on" : ""} onClick={() => setProject(null)}>
-            All projects
+            All trunks
           </button>
           {projects.map((p) => (
             <button key={p.id} className={project === p.id ? "is-on" : ""} onClick={() => setProject(project === p.id ? null : p.id)}>

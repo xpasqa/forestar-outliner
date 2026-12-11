@@ -74,8 +74,8 @@ export function Sidebar() {
       </nav>
 
       <div className="nav-label with-action">
-        Projects
-        <button className="label-add" title="New project" onClick={newProject}>
+        Trunks
+        <button className="label-add" title="New trunk" onClick={newProject}>
           <Icon name="plus" size={13} />
         </button>
       </div>
