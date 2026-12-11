@@ -25,7 +25,7 @@ export interface Prefs {
 }
 
 const KEY = "bulet:prefs";
-const DEFAULTS: Prefs = { theme: "system", font: "jakarta", size: "medium", width: "centered", accent: "theme", sidebar: "open" };
+const DEFAULTS: Prefs = { theme: "system", font: "jakarta", size: "medium", width: "full", accent: "theme", sidebar: "open" };
 
 function load(): Prefs {
   try {
