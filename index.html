@@ -34,39 +34,23 @@
     </header>
 
     <main>
-      <section class="hero">
-        <h1>Grow your forest of knowledge</h1>
-        <p class="lead">
-          Forestar is an outliner for projects, todos and ideas. Write the trunk first, then let the details grow on it.
-        </p>
-        <div class="cta">
-          <a class="btn primary" href="/app/">Start growing</a>
-          <span class="muted">Free · works offline · syncs to every device</span>
-        </div>
-      </section>
+      <section class="demo hero-demo">
+        <p class="eyebrow">Forestar · Grow your forest of knowledge</p>
+        <h1>AI inside your outline</h1>
+        <p class="muted">Try it. This is a demo: nothing here is saved or sent anywhere.</p>
 
-      <section class="what">
-        <h2>What is Forestar?</h2>
-        <p>
-          A place to think in outlines. Every top-level bullet is a project; nest ideas, notes and todos under it as deep as
-          you like. Priorities, dates, Today and This week views, and a board are built in.
-        </p>
-        <div class="parts">
-          <div class="part">
-            <span class="part-tag">Outline</span>
-            <h3>Write it as a tree</h3>
-            <p>Indent with Tab, fold branches, zoom into any bullet. Type <code>!1</code> or <code>@tom</code> to plan as you write.</p>
-          </div>
-          <div class="part">
-            <span class="part-tag">Anywhere</span>
-            <h3>Phone, browser, desktop</h3>
-            <p>Works offline and syncs in real time once you sign in. Install it like an app.</p>
-          </div>
-          <div class="part">
-            <span class="part-tag">AI</span>
-            <h3>Your key, your AI</h3>
-            <p>Bring a key from SumoPod, OpenAI or OpenRouter. AI suggests, recommends and tidies inside your outline.</p>
-          </div>
+        <div class="demo-actions">
+          <button class="demo-btn" data-demo="suggest"><b>✦ Suggest</b><span>Break a branch into steps</span></button>
+          <button class="demo-btn" data-demo="recommend"><b>✦ Recommend</b><span>What should I do now?</span></button>
+          <button class="demo-btn" data-demo="tidy"><b>✦ Tidy</b><span>Turn a quick note into a task</span></button>
+        </div>
+
+        <div class="window" aria-label="Forestar demo">
+          <div class="window-bar"><i></i><i></i><i></i><span>Forestar · demo</span><button class="reset" id="reset">Reset</button></div>
+          <div class="capture" id="capture" hidden><span class="plus">＋</span><span id="capture-text"></span><span class="caret-blink"></span></div>
+          <div class="focus" id="focus" hidden></div>
+          <div class="outline" id="demo"></div>
+          <p class="explain" id="explain">Pick one of the three above to see what the AI does.</p>
         </div>
       </section>
 
@@ -101,22 +85,33 @@
         </p>
       </section>
 
-      <section class="demo">
-        <h2>AI inside your outline</h2>
-        <p class="muted">Try it. This is a demo: nothing here is saved or sent anywhere.</p>
-
-        <div class="demo-actions">
-          <button class="demo-btn" data-demo="suggest"><b>✦ Suggest</b><span>Break a branch into steps</span></button>
-          <button class="demo-btn" data-demo="recommend"><b>✦ Recommend</b><span>What should I do now?</span></button>
-          <button class="demo-btn" data-demo="tidy"><b>✦ Tidy</b><span>Turn a quick note into a task</span></button>
+      <section class="what">
+        <h2>What is Forestar?</h2>
+        <p class="lead-left">Forestar is an outliner for projects, todos and ideas. Write the trunk first, then let the details grow on it.</p>
+        <p>
+          A place to think in outlines. Every top-level bullet is a project; nest ideas, notes and todos under it as deep as
+          you like. Priorities, dates, Today and This week views, and a board are built in.
+        </p>
+        <div class="parts">
+          <div class="part">
+            <span class="part-tag">Outline</span>
+            <h3>Write it as a tree</h3>
+            <p>Indent with Tab, fold branches, zoom into any bullet. Type <code>!1</code> or <code>@tom</code> to plan as you write.</p>
+          </div>
+          <div class="part">
+            <span class="part-tag">Anywhere</span>
+            <h3>Phone, browser, desktop</h3>
+            <p>Works offline and syncs in real time once you sign in. Install it like an app.</p>
+          </div>
+          <div class="part">
+            <span class="part-tag">AI</span>
+            <h3>Your key, your AI</h3>
+            <p>Bring a key from SumoPod, OpenAI or OpenRouter. AI suggests, recommends and tidies inside your outline.</p>
+          </div>
         </div>
-
-        <div class="window" aria-label="Forestar demo">
-          <div class="window-bar"><i></i><i></i><i></i><span>Forestar · demo</span><button class="reset" id="reset">Reset</button></div>
-          <div class="capture" id="capture" hidden><span class="plus">＋</span><span id="capture-text"></span><span class="caret-blink"></span></div>
-          <div class="focus" id="focus" hidden></div>
-          <div class="outline" id="demo"></div>
-          <p class="explain" id="explain">Pick one of the three above to see what the AI does.</p>
+        <div class="cta left">
+          <a class="btn primary" href="/app/">Start growing</a>
+          <span class="muted">Free · works offline · syncs to every device</span>
         </div>
       </section>
 

@@ -160,3 +160,11 @@ code { font-family: ui-monospace, "SF Mono", monospace; font-size: .88em; paddin
 
 /* Keep [hidden] working on elements that set their own display. */
 [hidden] { display: none !important; }
+
+/* The demo is the hero */
+.hero-demo { padding-top: 72px; border-top: 0; }
+.hero-demo h1 { font-size: clamp(38px, 6.4vw, 68px); font-weight: 800; margin-bottom: 14px; }
+.eyebrow { margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.lead-left { font-size: clamp(18px, 2.2vw, 21px); color: var(--ink) !important; margin-bottom: 12px !important; }
+.cta.left { align-items: flex-start; margin-top: 8px; }
+@media (max-width: 720px) { .hero-demo { padding-top: 40px; } }
