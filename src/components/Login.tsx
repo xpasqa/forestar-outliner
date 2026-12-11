@@ -32,9 +32,7 @@ export function Login() {
           ×
         </button>
         <div className="brand login-brand">
-          <span className="logo">
-            <span />
-          </span>
+          <img className="logo" src="/logo.svg" alt="" width={22} height={22} />
           Forestar
         </div>
 
