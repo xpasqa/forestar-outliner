@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, ApiError, NetworkError, type AiSettings } from "../sync/api";
 import { openLogin, useSync } from "../sync/engine";
+import { setAiConfigured } from "../lib/aiStatus";
 
 type Status = { tone: "ok" | "error" | "info"; text: string } | null;
 
@@ -20,6 +21,7 @@ export function AiKeySettings({ onSignIn }: { onSignIn: () => void }) {
       .aiSettings()
       .then((s) => {
         setSaved(s);
+        setAiConfigured(s.configured);
         setBaseUrl(s.baseUrl);
         setModel(s.model);
       })
@@ -69,6 +71,7 @@ export function AiKeySettings({ onSignIn }: { onSignIn: () => void }) {
     try {
       const s = await api.saveAiSettings(input);
       setSaved(s);
+      setAiConfigured(s.configured);
       setApiKey("");
       setStatus({ tone: "ok", text: "Saved. AI now uses your key." });
     } catch (e) {
@@ -84,6 +87,7 @@ export function AiKeySettings({ onSignIn }: { onSignIn: () => void }) {
     try {
       const s = await api.deleteAiSettings();
       setSaved(s);
+      setAiConfigured(s.configured);
       setBaseUrl(s.baseUrl);
       setModel(s.model);
       setApiKey("");

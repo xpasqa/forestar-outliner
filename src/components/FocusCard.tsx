@@ -1,3 +1,5 @@
+import { useAiReady } from "../lib/aiStatus";
+import { openSettings } from "./Settings";
 import { useState } from "react";
 import { useStore } from "../store";
 import { aiJson, AiUnavailable } from "../lib/ai";
@@ -58,6 +60,7 @@ export function FocusCard() {
   const [picks, setPicks] = useState<Pick[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const aiReady = useAiReady();
 
   const ask = async () => {
     const st = useStore.getState().nodes;
@@ -92,10 +95,18 @@ export function FocusCard() {
   return (
     <section className="focus">
       {!picks ? (
-        <button className="focus-ask" onClick={ask} disabled={busy}>
-          <Icon name="sparkle" size={15} />
-          {busy ? "Thinking…" : "What should I do now?"}
-        </button>
+        aiReady === "missing" ? (
+          // AI runs on the user's own key: without one, point to where it goes.
+          <button className="focus-ask" onClick={openSettings}>
+            <Icon name="sparkle" size={15} />
+            Connect your own API key
+          </button>
+        ) : (
+          <button className="focus-ask" onClick={ask} disabled={busy}>
+            <Icon name="sparkle" size={15} />
+            {busy ? "Thinking…" : "What should I do now?"}
+          </button>
+        )
       ) : (
         <>
           <header className="focus-head">
