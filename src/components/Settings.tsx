@@ -4,6 +4,8 @@ import { setPref, usePrefs, type Accent, type Font, type Theme } from "../lib/pr
 import { Icon } from "./Icon";
 import { installApp, isIos, usePwa } from "../pwa";
 import { AiKeySettings } from "./AiKeySettings";
+import { AccountSettings } from "./AccountSettings";
+import { useSync } from "../sync/engine";
 
 export const useSettings = create<{ open: boolean }>(() => ({ open: false }));
 export const openSettings = () => useSettings.setState({ open: true });
@@ -35,6 +37,7 @@ export function Settings() {
   const open = useSettings((s) => s.open);
   const prefs = usePrefs();
   const pwa = usePwa();
+  const signedIn = useSync((s) => !!s.user);
 
   useEffect(() => {
     if (!open) return;
@@ -105,6 +108,13 @@ export function Settings() {
             ))}
           </div>
         </section>
+
+        {signedIn && (
+          <section className="set-group">
+            <h2>Account</h2>
+            <AccountSettings />
+          </section>
+        )}
 
         <section className="set-group">
           <h2>AI</h2>

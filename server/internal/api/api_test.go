@@ -11,10 +11,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"os"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -31,32 +29,8 @@ import (
 // 32 zero-ish bytes, base64: fine for tests, never for a real server.
 const testSecretKey = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
 
-type captureMailer struct {
-	mu    sync.Mutex
-	links map[string]string
-}
-
-func (m *captureMailer) SendLoginLink(_ context.Context, email, link string) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.links[email] = link
-	return nil
-}
-
-func (m *captureMailer) token(t *testing.T, email string) string {
-	t.Helper()
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	u, err := url.Parse(m.links[email])
-	if err != nil || u.Query().Get("verify") == "" {
-		t.Fatalf("no login link captured for %s", email)
-	}
-	return u.Query().Get("verify")
-}
-
 type env struct {
-	srv    *httptest.Server
-	mailer *captureMailer
+	srv *httptest.Server
 }
 
 func setup(t *testing.T, opts ...func(*config.Config)) *env {
@@ -82,7 +56,7 @@ func setup(t *testing.T, opts ...func(*config.Config)) *env {
 	}
 
 	// AIAllowPrivate: the fake AI providers in these tests listen on 127.0.0.1.
-	cfg := config.Config{Env: "dev", BaseURL: "http://app.test", SessionTTL: time.Hour, LoginTokenTTL: time.Minute, AIAllowPrivate: true}
+	cfg := config.Config{Env: "dev", BaseURL: "http://app.test", SessionTTL: time.Hour, AIAllowPrivate: true}
 	for _, o := range opts {
 		o(&cfg)
 	}
@@ -90,8 +64,7 @@ func setup(t *testing.T, opts ...func(*config.Config)) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m := &captureMailer{links: map[string]string{}}
-	a := &auth.Service{Pool: pool, Mailer: m, BaseURL: cfg.BaseURL, SessionTTL: cfg.SessionTTL, TokenTTL: cfg.LoginTokenTTL}
+	a := &auth.Service{Pool: pool, SessionTTL: cfg.SessionTTL}
 	hub := realtime.NewHub()
 	go hub.Listen(ctx, pool, syncsvc.NotifyChannel)
 	api := New(cfg, pool, a, &syncsvc.Service{Pool: pool}, hub, box)
@@ -99,7 +72,7 @@ func setup(t *testing.T, opts ...func(*config.Config)) *env {
 	t.Cleanup(srv.Close)
 	// Give the listener a moment to LISTEN before tests push.
 	time.Sleep(200 * time.Millisecond)
-	return &env{srv: srv, mailer: m}
+	return &env{srv: srv}
 }
 
 type client struct {
@@ -143,17 +116,23 @@ type me struct {
 	Workspaces []syncsvc.Workspace `json:"workspaces"`
 }
 
+const testPassword = "correct horse battery"
+
+// login signs up (or signs in, if the account exists) and returns a client
+// holding a Bearer token, plus the user's first workspace id.
 func login(t *testing.T, e *env, email string) (*client, string) {
 	t.Helper()
 	c := &client{t: t, base: e.srv.URL}
-	if code := c.do("POST", "/api/v1/auth/request", map[string]string{"email": email}, nil); code != 202 {
-		t.Fatalf("request login: %d", code)
-	}
 	var v struct {
 		Token string `json:"token"`
 	}
-	if code := c.do("POST", "/api/v1/auth/verify", map[string]string{"token": e.mailer.token(t, strings.ToLower(email))}, &v); code != 200 {
-		t.Fatalf("verify: %d", code)
+	creds := map[string]string{"email": email, "password": testPassword}
+	code := c.do("POST", "/api/v1/auth/signup", creds, &v)
+	if code == http.StatusConflict {
+		code = c.do("POST", "/api/v1/auth/login", creds, &v)
+	}
+	if code != 200 && code != 201 {
+		t.Fatalf("sign up / in: %d", code)
 	}
 	c.token = v.Token
 	var m me
@@ -200,16 +179,70 @@ func byID(nodes []syncsvc.Node) map[string]syncsvc.Node {
 	return m
 }
 
-func TestLoginTokenIsSingleUse(t *testing.T) {
+func TestPasswordSignUpAndSignIn(t *testing.T) {
 	e := setup(t)
 	c := &client{t: t, base: e.srv.URL}
-	c.do("POST", "/api/v1/auth/request", map[string]string{"email": "Ana@Example.com"}, nil)
-	tok := e.mailer.token(t, "ana@example.com")
-	if code := c.do("POST", "/api/v1/auth/verify", map[string]string{"token": tok}, nil); code != 200 {
-		t.Fatalf("first verify: %d", code)
+	if code := c.do("POST", "/api/v1/auth/signup", map[string]string{"email": "ana@example.com", "password": "short"}, nil); code != 400 {
+		t.Fatalf("weak password: want 400, got %d", code)
 	}
-	if code := c.do("POST", "/api/v1/auth/verify", map[string]string{"token": tok}, nil); code != 401 {
-		t.Fatalf("second verify should fail, got %d", code)
+	if code := c.do("POST", "/api/v1/auth/signup", map[string]string{"email": "Ana@Example.com", "password": testPassword}, nil); code != 201 {
+		t.Fatalf("sign up: %d", code)
+	}
+	if code := c.do("POST", "/api/v1/auth/signup", map[string]string{"email": "ana@example.com", "password": testPassword}, nil); code != 409 {
+		t.Fatalf("duplicate sign up: want 409, got %d", code)
+	}
+	var wrong, unknown map[string]map[string]string
+	if code := c.do("POST", "/api/v1/auth/login", map[string]string{"email": "ana@example.com", "password": "not the password"}, &wrong); code != 401 {
+		t.Fatalf("wrong password: want 401, got %d", code)
+	}
+	if code := c.do("POST", "/api/v1/auth/login", map[string]string{"email": "nobody@example.com", "password": testPassword}, &unknown); code != 401 {
+		t.Fatalf("unknown email: want 401, got %d", code)
+	}
+	if wrong["error"]["message"] != unknown["error"]["message"] {
+		t.Fatal("wrong password and unknown email must look the same")
+	}
+	if code := c.do("POST", "/api/v1/auth/login", map[string]string{"email": "ANA@example.com", "password": testPassword}, nil); code != 200 {
+		t.Fatalf("sign in (any email case): %d", code)
+	}
+}
+
+func TestSignInNeedsClientHeader(t *testing.T) {
+	e := setup(t)
+	login(t, e, "ana@example.com")
+	req, _ := http.NewRequest("POST", e.srv.URL+"/api/v1/auth/login", strings.NewReader(`{"email":"ana@example.com","password":"`+testPassword+`"}`))
+	req.Header.Set("Content-Type", "application/json")
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	if res.StatusCode != http.StatusForbidden {
+		t.Fatalf("sign-in without the app header (login CSRF): want 403, got %d", res.StatusCode)
+	}
+}
+
+func TestChangePasswordSignsOutOtherSessions(t *testing.T) {
+	e := setup(t)
+	phone, _ := login(t, e, "ana@example.com")
+	laptop, _ := login(t, e, "ana@example.com")
+	if code := laptop.do("POST", "/api/v1/auth/password", map[string]string{"current": "nope nope nope", "new": "a brand new secret"}, nil); code != 401 {
+		t.Fatalf("wrong current password: want 401, got %d", code)
+	}
+	if code := laptop.do("POST", "/api/v1/auth/password", map[string]string{"current": testPassword, "new": "a brand new secret"}, nil); code != 204 {
+		t.Fatalf("change password: %d", code)
+	}
+	if code := laptop.do("GET", "/api/v1/me", nil, nil); code != 200 {
+		t.Fatalf("the session that changed it stays signed in: %d", code)
+	}
+	if code := phone.do("GET", "/api/v1/me", nil, nil); code != 401 {
+		t.Fatalf("other sessions are signed out: %d", code)
+	}
+	c := &client{t: t, base: e.srv.URL}
+	if code := c.do("POST", "/api/v1/auth/login", map[string]string{"email": "ana@example.com", "password": testPassword}, nil); code != 401 {
+		t.Fatalf("old password must stop working: %d", code)
+	}
+	if code := c.do("POST", "/api/v1/auth/login", map[string]string{"email": "ana@example.com", "password": "a brand new secret"}, nil); code != 200 {
+		t.Fatalf("new password: %d", code)
 	}
 }
 

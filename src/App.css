@@ -612,3 +612,8 @@ html, body { overflow-x: clip; } /* nothing may push the page sideways and clip 
 .menu-value + .menu-more { margin-left: 6px; }
 .menu-item.is-danger .label, .menu-item.is-danger svg { color: var(--p1); }
 .menu-item.is-danger.is-active { background: color-mix(in srgb, var(--p1) 10%, transparent); }
+.field-row { display: flex; align-items: center; justify-content: space-between; }
+.field-row .link { font-size: 12px; }
+.login-switch { margin: 4px 0 0; text-align: center; font-size: 13px; color: var(--ink-3); }
+.account-email { margin: 0 0 10px; font-size: 13.5px; color: var(--ink-2); }
+.account-email b { color: var(--ink); font-weight: 600; }

@@ -110,7 +110,7 @@ export async function bootstrap(): Promise<void> {
   window.addEventListener("pagehide", () => void flushSaves());
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && void flushSaves());
 
-  // A sign-in completed in another tab (the magic link opens a new one).
+  // A sign-in completed in another tab: connect here too.
   if (typeof BroadcastChannel !== "undefined") {
     channel = new BroadcastChannel("bulet");
     channel.onmessage = (e) => {
@@ -119,7 +119,6 @@ export async function bootstrap(): Promise<void> {
     };
   }
 
-  await handleMagicLink();
   await connect();
 }
 
@@ -139,19 +138,9 @@ function claimLeadership() {
   });
 }
 
-async function handleMagicLink() {
-  // Magic links open /app/?verify=TOKEN (older links: /auth/verify?token=…).
-  const params = new URLSearchParams(location.search);
-  const token = params.get("verify") ?? (location.pathname.endsWith("/auth/verify") ? params.get("token") : null);
-  if (token === null) return;
-  history.replaceState(null, "", "/app/");
-  if (!token) return;
-  try {
-    await api.verify(token);
-    channel?.postMessage("signed-in");
-  } catch (e) {
-    ui({ lastError: e instanceof ApiError ? e.message : "Could not verify the link. Try again." });
-  }
+/** Tell other tabs a sign-in happened, so they connect too. */
+export function announceSignIn() {
+  channel?.postMessage("signed-in");
 }
 
 /** Ask the server who we are and start syncing, or show login / local mode. */

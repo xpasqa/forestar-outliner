@@ -45,7 +45,7 @@ Forestar is built in that shape:
 - **Offline first, synced everywhere.** Everything is stored on your device and syncs in real time once you sign in. Edits made offline are sent when you are back.
 - **Installable.** A PWA for phones and desktop, with a quick "Plant a seed" shortcut.
 - **Yours to shape.** System, Light, Dark and Cream themes, two fonts, six accent colours.
-- **Private by design.** Sign in with an email link (no passwords). Your AI key is encrypted on the server and never shown again.
+- **Private by design.** Passwords are hashed with argon2id, sessions live in HttpOnly cookies, and your AI key is encrypted on the server and never shown again.
 
 ## Quick start
 
@@ -63,7 +63,7 @@ docker compose up --build -d   # Postgres + API on http://localhost:8080
 pnpm dev                       # homepage on http://localhost:1420, app on /app/
 ```
 
-You can use the app straight away without an account. To sync, sign in: in development the sign-in link is printed by `docker compose logs api`.
+You can use the app straight away without an account. To sync, create an account with an email and password from the sidebar.
 
 To use AI, open **Settings** (⌘,) → **AI** and add your provider's URL, a model and your API key. Any OpenAI-compatible provider works.
 
@@ -110,7 +110,7 @@ pnpm build && pnpm preview     # http://localhost:4173
 
 - **Web app**: React, TypeScript and Zustand. Data lives in IndexedDB; a service worker keeps the app usable offline.
 - **Sync**: each change is a small operation on one bullet. Conflicts resolve per field (the latest edit wins, by hybrid logical clock); sibling order uses fractional indexing, so concurrent inserts and moves don't collide.
-- **API**: Go and Postgres. Magic-link sign-in, workspaces with roles, server-sent events for live updates, and an AI proxy that calls the user's own provider.
+- **API**: Go and Postgres. Email and password accounts (argon2id), workspaces with roles, server-sent events for live updates, and an AI proxy that calls the user's own provider.
 
 Read more in [docs/backend-architecture.md](docs/backend-architecture.md).
 
@@ -133,13 +133,13 @@ Forestar runs anywhere Docker does. `docker compose up -d` starts Postgres and t
 | `DATABASE_URL` | Postgres connection string (required) |
 | `FORESTAR_SECRET_KEY` | Encrypts users' AI keys; 32 random bytes, base64 (required for AI) |
 | `FORESTAR_ENV` | `dev` or `prod` (`prod` makes session cookies `Secure`) |
-| `FORESTAR_BASE_URL` | Public URL of the web app, used in sign-in links |
+| `FORESTAR_BASE_URL` | Public URL of the web app |
 | `FORESTAR_ADDR` | Listen address (default `:8080`) |
 | `FORESTAR_ALLOWED_ORIGINS` | Extra origins allowed to call the API (comma-separated) |
 | `FORESTAR_TRUST_PROXY` | `true` behind a reverse proxy you control |
 | `FORESTAR_AI_ALLOW_PRIVATE` | `true` only to reach a local model; keep unset on public servers |
 
-Sign-in emails are printed to the log for now; plug in a mail provider before inviting others. See [SECURITY.md](SECURITY.md) for hardening notes.
+There is no password-reset email yet: users change their password in Settings while signed in. See [SECURITY.md](SECURITY.md) for hardening notes.
 
 ## Tests
 

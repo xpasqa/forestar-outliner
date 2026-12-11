@@ -1,6 +1,6 @@
-// Package auth implements passwordless (magic link) login and opaque sessions.
+// Package auth implements email + password accounts and opaque sessions.
 //
-// Tokens are 32 random bytes, sent to the client base64url-encoded. Only their
+// Passwords are hashed with argon2id. Session tokens are 32 random bytes, sent to the client base64url-encoded. Only their
 // SHA-256 hash is stored, so a database leak does not leak usable tokens.
 package auth
 
@@ -13,7 +13,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/mail"
-	"net/url"
 	"strings"
 	"time"
 
@@ -24,7 +23,6 @@ import (
 
 var (
 	ErrInvalidEmail = errors.New("invalid email")
-	ErrInvalidToken = errors.New("invalid or expired token")
 	ErrNoSession    = errors.New("not signed in")
 )
 
@@ -33,25 +31,9 @@ type User struct {
 	Email string    `json:"email"`
 }
 
-// Mailer delivers the login link. Swap LogMailer for a real provider in production.
-type Mailer interface {
-	SendLoginLink(ctx context.Context, email, link string) error
-}
-
-// LogMailer prints the link to the server log. Development only.
-type LogMailer struct{}
-
-func (LogMailer) SendLoginLink(_ context.Context, email, link string) error {
-	slog.Info("login link (dev mailer)", "email", email, "link", link)
-	return nil
-}
-
 type Service struct {
 	Pool       *pgxpool.Pool
-	Mailer     Mailer
-	BaseURL    string
 	SessionTTL time.Duration
-	TokenTTL   time.Duration
 }
 
 func NormalizeEmail(raw string) (string, error) {
@@ -64,89 +46,6 @@ func NormalizeEmail(raw string) (string, error) {
 		return "", ErrInvalidEmail
 	}
 	return e, nil
-}
-
-// RequestLogin stores a single-use token and mails the link. It does not reveal
-// whether the address already has an account.
-func (s *Service) RequestLogin(ctx context.Context, email string) error {
-	token, hash, err := newToken()
-	if err != nil {
-		return err
-	}
-	if _, err := s.Pool.Exec(ctx,
-		`INSERT INTO login_tokens (token_hash, email, expires_at) VALUES ($1, $2, now() + $3::interval)`,
-		hash, email, fmt.Sprintf("%d seconds", int(s.TokenTTL.Seconds())),
-	); err != nil {
-		return err
-	}
-	link := s.BaseURL + "/app/?verify=" + url.QueryEscape(token)
-	return s.Mailer.SendLoginLink(ctx, email, link)
-}
-
-// Verify consumes a login token, creates the user (and their personal workspace)
-// on first login, and opens a session. It returns the session token.
-func (s *Service) Verify(ctx context.Context, token, userAgent string) (User, string, error) {
-	hash, ok := hashToken(token)
-	if !ok {
-		return User{}, "", ErrInvalidToken
-	}
-	var u User
-	session, sessionHash, err := newToken()
-	if err != nil {
-		return u, "", err
-	}
-
-	err = pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
-		var email string
-		err := tx.QueryRow(ctx, `
-			UPDATE login_tokens SET used_at = now()
-			WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
-			RETURNING email`, hash).Scan(&email)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return ErrInvalidToken
-		}
-		if err != nil {
-			return err
-		}
-
-		id, err := uuid.NewV7()
-		if err != nil {
-			return err
-		}
-		var created bool
-		err = tx.QueryRow(ctx, `
-			WITH ins AS (
-				INSERT INTO users (id, email) VALUES ($1, $2)
-				ON CONFLICT ((lower(email))) DO NOTHING
-				RETURNING id, email
-			)
-			SELECT id, email, true FROM ins
-			UNION ALL
-			SELECT id, email, false FROM users WHERE lower(email) = lower($2) AND NOT EXISTS (SELECT 1 FROM ins)`,
-			id, email).Scan(&u.ID, &u.Email, &created)
-		if err != nil {
-			return err
-		}
-		if created {
-			if _, err := CreateWorkspace(ctx, tx, u.ID, "My forest"); err != nil {
-				return err
-			}
-		}
-
-		ua := userAgent
-		if len(ua) > 512 {
-			ua = ua[:512]
-		}
-		_, err = tx.Exec(ctx, `
-			INSERT INTO sessions (token_hash, user_id, expires_at, user_agent)
-			VALUES ($1, $2, now() + $3::interval, $4)`,
-			sessionHash, u.ID, fmt.Sprintf("%d seconds", int(s.SessionTTL.Seconds())), ua)
-		return err
-	})
-	if err != nil {
-		return User{}, "", err
-	}
-	return u, session, nil
 }
 
 // Authenticate resolves a session token. Sessions slide: activity extends them,

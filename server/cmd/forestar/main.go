@@ -46,13 +46,7 @@ func run() error {
 		return err
 	}
 
-	authSvc := &auth.Service{
-		Pool: pool, Mailer: auth.LogMailer{}, BaseURL: cfg.BaseURL,
-		SessionTTL: cfg.SessionTTL, TokenTTL: cfg.LoginTokenTTL,
-	}
-	if !cfg.Dev() {
-		slog.Warn("production mode is using the log mailer; configure a real email provider before launch")
-	}
+	authSvc := &auth.Service{Pool: pool, SessionTTL: cfg.SessionTTL}
 	syncSvc := &syncsvc.Service{Pool: pool}
 	hub := realtime.NewHub()
 	go hub.Listen(ctx, pool, syncsvc.NotifyChannel)

@@ -19,7 +19,7 @@ docker compose up --build -d   # Postgres + API on :8080
 pnpm dev                       # homepage on http://localhost:1420, app on /app/
 ```
 
-Sign-in links are printed in `docker compose logs api` during development. AI is bring-your-own-key: sign in and add a key in Settings (⌘,).
+Create an account from the sidebar (email + password) to try sync. AI is bring-your-own-key: sign in and add a key in Settings (⌘,).
 
 ## Tests
 

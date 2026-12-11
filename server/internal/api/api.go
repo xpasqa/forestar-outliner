@@ -42,7 +42,6 @@ type API struct {
 
 	loginIP    *limiter
 	loginEmail *limiter
-	verifyIP   *limiter
 	pushUser   *limiter
 	aiUser     *limiter
 }
@@ -50,9 +49,8 @@ type API struct {
 func New(cfg config.Config, pool *pgxpool.Pool, a *auth.Service, s *syncsvc.Service, hub *realtime.Hub, secrets *secret.Box) *API {
 	return &API{
 		cfg: cfg, pool: pool, auth: a, sync: s, hub: hub, secrets: secrets, aiHTTP: ai.SafeHTTPClient(cfg.AIAllowPrivate),
-		loginIP:    newLimiter(12*time.Second, 5), // ~5/min per IP
-		loginEmail: newLimiter(3*time.Minute, 3),  // ~3 per 10 min per address
-		verifyIP:   newLimiter(3*time.Second, 20),
+		loginIP:    newLimiter(6*time.Second, 10), // ~10/min per IP
+		loginEmail: newLimiter(30*time.Second, 5), // bursts of 5, then 2/min per address
 		pushUser:   newLimiter(50*time.Millisecond, 100),
 		aiUser:     newLimiter(3*time.Second, 10), // bursts of 10, then one every 3 s
 	}
@@ -60,7 +58,7 @@ func New(cfg config.Config, pool *pgxpool.Pool, a *auth.Service, s *syncsvc.Serv
 
 // Sweep drops idle rate-limit buckets. Call periodically.
 func (a *API) Sweep() {
-	for _, l := range []*limiter{a.loginIP, a.loginEmail, a.verifyIP, a.pushUser, a.aiUser} {
+	for _, l := range []*limiter{a.loginIP, a.loginEmail, a.pushUser, a.aiUser} {
 		l.sweep(time.Hour)
 	}
 }
@@ -70,8 +68,9 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, 200, map[string]string{"status": "ok"}) })
 	mux.HandleFunc("GET /readyz", a.ready)
 
-	mux.HandleFunc("POST /api/v1/auth/request", a.requestLogin)
-	mux.HandleFunc("POST /api/v1/auth/verify", a.verify)
+	mux.HandleFunc("POST /api/v1/auth/signup", a.signUp)
+	mux.HandleFunc("POST /api/v1/auth/login", a.signIn)
+	mux.Handle("POST /api/v1/auth/password", a.authed(a.changePassword))
 	mux.HandleFunc("POST /api/v1/auth/logout", a.logout)
 
 	mux.Handle("GET /api/v1/me", a.authed(a.me))
@@ -216,52 +215,74 @@ func (a *API) ready(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"status": "ready", "subscribers": a.hub.Subscribers()})
 }
 
-func (a *API) requestLogin(w http.ResponseWriter, r *http.Request) {
+type credentials struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+// readCredentials applies rate limits and validates the email. The custom
+// header requirement stops other sites from signing a visitor into an account
+// of theirs (login CSRF).
+func (a *API) readCredentials(w http.ResponseWriter, r *http.Request) (string, string, bool) {
+	if r.Header.Get(clientHeader) == "" {
+		writeError(w, http.StatusForbidden, "csrf", "Missing "+clientHeader+" header")
+		return "", "", false
+	}
 	if !a.loginIP.allow(a.clientIP(r)) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "Too many attempts, try again in a minute")
-		return
+		return "", "", false
 	}
-	var body struct {
-		Email string `json:"email"`
-	}
+	var body credentials
 	if !decode(w, r, maxJSONBody, &body) {
-		return
+		return "", "", false
 	}
 	email, err := auth.NormalizeEmail(body.Email)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, "invalid_email", "Enter a valid email address")
-		return
+		return "", "", false
 	}
-	// Same answer whether or not the address is throttled or known.
-	if a.loginEmail.allow(email) {
-		if err := a.auth.RequestLogin(r.Context(), email); err != nil {
-			a.internal(w, r, err)
-			return
-		}
+	if !a.loginEmail.allow(email) {
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "Too many attempts for this email, try again in a few minutes")
+		return "", "", false
 	}
-	writeJSON(w, http.StatusAccepted, map[string]string{"status": "sent"})
+	return email, body.Password, true
 }
 
-func (a *API) verify(w http.ResponseWriter, r *http.Request) {
-	if !a.verifyIP.allow(a.clientIP(r)) {
-		writeError(w, http.StatusTooManyRequests, "rate_limited", "Too many attempts, try again in a minute")
+func (a *API) signUp(w http.ResponseWriter, r *http.Request) {
+	email, password, ok := a.readCredentials(w, r)
+	if !ok {
 		return
 	}
-	var body struct {
-		Token string `json:"token"`
-	}
-	if !decode(w, r, maxJSONBody, &body) {
-		return
-	}
-	u, session, err := a.auth.Verify(r.Context(), body.Token, r.UserAgent())
-	if errors.Is(err, auth.ErrInvalidToken) {
-		writeError(w, http.StatusUnauthorized, "invalid_token", "This link is invalid or has expired")
-		return
-	}
-	if err != nil {
+	u, session, err := a.auth.SignUp(r.Context(), email, password, r.UserAgent())
+	switch {
+	case errors.Is(err, auth.ErrWeakPassword):
+		writeError(w, http.StatusBadRequest, "weak_password", "Use a password of at least 8 characters")
+	case errors.Is(err, auth.ErrEmailTaken):
+		writeError(w, http.StatusConflict, "email_taken", "An account with this email already exists. Sign in instead.")
+	case err != nil:
 		a.internal(w, r, err)
+	default:
+		a.startSession(w, r, u, session, http.StatusCreated)
+	}
+}
+
+func (a *API) signIn(w http.ResponseWriter, r *http.Request) {
+	email, password, ok := a.readCredentials(w, r)
+	if !ok {
 		return
 	}
+	u, session, err := a.auth.SignIn(r.Context(), email, password, r.UserAgent())
+	switch {
+	case errors.Is(err, auth.ErrWrongCredentials):
+		writeError(w, http.StatusUnauthorized, "wrong_credentials", "Wrong email or password")
+	case err != nil:
+		a.internal(w, r, err)
+	default:
+		a.startSession(w, r, u, session, http.StatusOK)
+	}
+}
+
+func (a *API) startSession(w http.ResponseWriter, r *http.Request, u auth.User, session string, status int) {
 	http.SetCookie(w, &http.Cookie{
 		Name: sessionCookie, Value: session, Path: "/",
 		HttpOnly: true, Secure: !a.cfg.Dev(), SameSite: http.SameSiteLaxMode,
@@ -273,7 +294,29 @@ func (a *API) verify(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get(clientHeader) == "native" {
 		resp["token"] = session
 	}
-	writeJSON(w, 200, resp)
+	writeJSON(w, status, resp)
+}
+
+func (a *API) changePassword(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Current string `json:"current"`
+		New     string `json:"new"`
+	}
+	if !decode(w, r, maxJSONBody, &body) {
+		return
+	}
+	token, _ := sessionToken(r)
+	err := a.auth.ChangePassword(r.Context(), userFrom(r).ID, body.Current, body.New, token)
+	switch {
+	case errors.Is(err, auth.ErrWeakPassword):
+		writeError(w, http.StatusBadRequest, "weak_password", "Use a password of at least 8 characters")
+	case errors.Is(err, auth.ErrWrongCredentials):
+		writeError(w, http.StatusUnauthorized, "wrong_password", "Your current password is not right")
+	case err != nil:
+		a.internal(w, r, err)
+	default:
+		w.WriteHeader(http.StatusNoContent)
+	}
 }
 
 func (a *API) logout(w http.ResponseWriter, r *http.Request) {

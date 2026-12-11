@@ -16,7 +16,6 @@ docker compose up --build
 
 - API: http://localhost:8080 (health: `/healthz`, `/readyz`)
 - Postgres: `localhost:5433`, user/password/db `bulet`
-- Magic-link emails are printed in the `api` container log in development.
 
 ## Principles
 
@@ -29,7 +28,7 @@ docker compose up --build
 | Table | Purpose |
 |---|---|
 | `users` | One row per account (email, case-insensitive unique). |
-| `login_tokens` | Magic-link tokens, stored as SHA-256 hashes, 15 min TTL, single use. |
+| `users.password_hash` | argon2id hash (salt and parameters stored with it). |
 | `sessions` | Opaque session tokens (SHA-256 hashed), 30 days, sliding. |
 | `workspaces` | A tree of bullets. `rev` is the workspace's change counter. |
 | `workspace_members` | `owner` / `editor` / `viewer` per user. Ready for sharing. |
@@ -59,10 +58,12 @@ Pull returns state, not ops, so a device that was offline for a month catches up
 
 ## Auth
 
-- **Magic link by email.** No passwords to store or leak. The request endpoint always answers 202 so it cannot be used to discover accounts.
-- **Browser/PWA:** `HttpOnly; SameSite=Lax` session cookie (`Secure` outside development). Mutating requests must also send the `X-Forestar-Client` header, which a cross-site form cannot set (CSRF protection).
-- **Electron / scripts:** `Authorization: Bearer <token>`. The verify endpoint returns the token in the body only when the client sends `X-Forestar-Client: native`.
-- **Rate limits** on login endpoints per IP and per email.
+- **Email and password.** Passwords are hashed with argon2id (19 MiB, 2 passes; parameters stored in each hash so they can be raised later). Sign-in answers "wrong email or password" with the same timing whether or not the account exists.
+- **Endpoints:** `POST /api/v1/auth/signup`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/password` (change; signs out every other session).
+- **Browser/PWA:** `HttpOnly; SameSite=Lax` session cookie (`Secure` outside development). Sign-in, sign-up and every cookie-authenticated write must send the `X-Forestar-Client` header, which a cross-site form cannot set (CSRF and login-CSRF protection).
+- **Electron / scripts:** `Authorization: Bearer <token>`. Sign-in returns the token in the body only when the client sends `X-Forestar-Client: native`.
+- **Rate limits** per IP and per email on sign-in and sign-up.
+- No password-reset email yet; it needs a mail provider.
 
 ## AI (bring your own key)
 

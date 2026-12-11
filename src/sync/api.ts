@@ -91,8 +91,9 @@ export interface AiSettingsInput {
 
 export const api = {
   me: () => call<{ user: User; workspaces: Workspace[] }>("GET", "/me"),
-  requestLogin: (email: string) => call<{ status: string }>("POST", "/auth/request", { email }),
-  verify: (token: string) => call<{ user: User }>("POST", "/auth/verify", { token }),
+  signUp: (email: string, password: string) => call<{ user: User }>("POST", "/auth/signup", { email, password }),
+  signIn: (email: string, password: string) => call<{ user: User }>("POST", "/auth/login", { email, password }),
+  changePassword: (current: string, next: string) => call<void>("POST", "/auth/password", { current, new: next }),
   logout: () => call<void>("POST", "/auth/logout", {}),
   push: (ws: string, ops: Op[]) => call<PushResult>("POST", `/workspaces/${ws}/ops`, { ops }),
   pull: (ws: string, since: number, limit = 1000) =>
