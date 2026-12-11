@@ -244,11 +244,17 @@ kbd { font-family: inherit; }
   white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .chip button, .chip-inner { display: inline-flex; align-items: center; gap: 4px; }
-.chip.prio { color: #fff; }
-.chip.p1 { background: var(--p1); }
-.chip.p2 { background: var(--p2); }
-.chip.p3 { background: var(--p3); }
-.chip.p4 { background: var(--p4); }
+/* Priority: tinted glass, a soft gradient of its color instead of a solid block. */
+.chip.prio {
+  --c: var(--p4);
+  color: var(--c);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 26%, transparent), color-mix(in srgb, var(--c) 12%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 22%, transparent);
+}
+.chip.p1 { --c: var(--p1); }
+.chip.p2 { --c: var(--p2); }
+.chip.p3 { --c: var(--p3); }
+.chip.p4 { --c: var(--p4); }
 .chip.due { background: var(--hover); color: var(--ink-2); font-weight: 550; }
 .chip.due.today { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
 .chip.due.overdue { background: color-mix(in srgb, var(--p1) 13%, transparent); color: var(--p1); }
