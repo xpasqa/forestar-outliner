@@ -1,4 +1,4 @@
-import { memo, useCallback, useLayoutEffect, useRef, type CSSProperties, type DragEvent, type KeyboardEvent } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type DragEvent, type KeyboardEvent } from "react";
 import { ancestors, useStore, type DropPos } from "../store";
 import { isProject, projectColor } from "../lib/project";
 import { parseInline } from "../lib/parse";
@@ -22,13 +22,28 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
 
-  // Textarea grows with its content.
+  // Textarea grows with its content, and re-fits when its width changes
+  // (sidebar toggled, window resized, web font finished loading).
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     el.style.height = "0px";
     el.style.height = el.scrollHeight + "px";
   }, [node?.text]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let width = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      el.style.height = "0px";
+      el.style.height = el.scrollHeight + "px";
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Move focus/caret when the store asks.
   useLayoutEffect(() => {

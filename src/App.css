@@ -165,21 +165,24 @@ kbd { font-family: inherit; }
 .empty-start:hover { color: var(--ink); }
 
 /* ───────── Node ───────── */
-.children { margin-left: 30px; position: relative; }
+.children { margin-left: 54px; position: relative; }
 .children::before {
-  content: ""; position: absolute; left: -16px; top: 2px; bottom: 2px;
+  content: ""; position: absolute; left: -42px; top: 2px; bottom: 2px; /* under the parent's dot */
   width: 1px; background: var(--line);
 }
 
 .row { position: relative; display: flex; align-items: flex-start; gap: 6px; min-height: 30px; padding: 2px 0; border-radius: 6px; }
 .caret-btn {
-  position: absolute; left: -24px; top: 6px;
-  width: 18px; height: 18px; display: grid; place-items: center; border-radius: 4px;
+  position: absolute; left: -14px; top: 7px;
+  width: 16px; height: 16px; display: grid; place-items: center; border-radius: 4px;
   color: var(--ink-3); opacity: 0; transition: opacity 0.12s, transform 0.15s;
   transform: rotate(90deg);
 }
 .caret-btn.is-collapsed { transform: rotate(0); }
 .caret-btn.is-empty { visibility: hidden; }
+/* Bullets with children always show their fold arrow (dimmed); hover brightens it. */
+.caret-btn:not(.is-empty) { opacity: .45; }
+.caret-btn svg { width: 10px; height: 10px; }
 .row:hover .caret-btn { opacity: 1; }
 .caret-btn:hover { background: var(--hover); color: var(--ink); }
 
@@ -193,7 +196,7 @@ kbd { font-family: inherit; }
   border: 1.5px solid var(--ink-3); border-radius: 5px; display: grid; place-items: center;
   color: transparent; transition: background 0.12s, border-color 0.12s;
 }
-.check svg { width: 12px; height: 12px; stroke-width: 2.2; }
+.check svg { width: 12px; height: 12px; }
 .check:hover { border-color: var(--ink); }
 .check.is-checked { background: var(--ok); border-color: var(--ok); color: #fff; }
 
@@ -256,7 +259,7 @@ kbd { font-family: inherit; }
 .ghost-actions { display: flex; gap: 2px; flex: none; padding-top: 1px; opacity: 0.5; transition: opacity 0.12s; }
 .is-ghost > .row:hover .ghost-actions { opacity: 1; }
 .mini { width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; }
-.mini svg { width: 13px; height: 13px; stroke-width: 2; }
+.mini svg { width: 13px; height: 13px; }
 .mini.ok:hover { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
 .mini.no:hover { background: color-mix(in srgb, var(--p1) 13%, transparent); color: var(--p1); }
 
@@ -600,13 +603,15 @@ html, body { overflow-x: clip; } /* nothing may push the page sideways and clip 
 }
 
 /* ───────── ••• bullet menu (Workflowy-style) ───────── */
+/* Leaf rows: ••• sits right next to the bullet (in the fold arrow's spot).
+   Rows with children: ••• goes left of the arrow, still inside the guide line. */
 .more-btn {
-  position: absolute; left: -50px; top: 3px; width: 24px; height: 24px; border-radius: 50%;
+  position: absolute; left: -15px; top: 6px; width: 18px; height: 18px; border-radius: 50%;
   display: grid; place-items: center; color: var(--ink-3); opacity: 0; transition: opacity .12s, background .12s;
 }
-.more-btn svg { stroke-width: 3.2; }
 .row:hover .more-btn, .row:focus-within .more-btn { opacity: 1; }
 .more-btn:hover { background: var(--hover); color: var(--ink); }
+.row:has(.caret-btn:not(.is-empty)) .more-btn { left: -33px; }
 .bullet-menu {
   position: fixed; z-index: 70; min-width: 230px; padding: 5px; border-radius: 12px;
   background: var(--menu); border: 1px solid var(--line); box-shadow: var(--shadow);
@@ -620,6 +625,10 @@ html, body { overflow-x: clip; } /* nothing may push the page sideways and clip 
 .bullet-menu-item.danger, .bullet-menu-item.danger svg { color: var(--p1); }
 .bullet-menu-item.danger:hover { background: color-mix(in srgb, var(--p1) 10%, transparent); }
 @media (max-width: 640px) {
-  .more-btn { left: -44px; }
+  .children { margin-left: 50px; }
+  .children::before { left: -38px; }
   .tree, .task-group { padding-left: 40px; }
 }
+
+/* No focus ring after a mouse click on the small row buttons (keyboard focus still shows one). */
+.more-btn:focus:not(:focus-visible), .caret-btn:focus:not(:focus-visible), .bullet:focus:not(:focus-visible) { outline: none; }
