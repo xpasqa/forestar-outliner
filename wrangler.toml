@@ -1,0 +1,5 @@
+# Cloudflare Pages project for the Forestar web app (homepage + /app/).
+# Deployed by deploy/pages.sh. API_ORIGIN and PROXY_SECRET are set there.
+name = "forestar"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"

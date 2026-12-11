@@ -126,6 +126,8 @@ Read more in [docs/backend-architecture.md](docs/backend-architecture.md).
 
 ## Self-hosting
 
+**Free hosting recipe:** Cloudflare Pages + an Oracle Cloud Always Free VM, step by step in [docs/deploy.md](docs/deploy.md).
+
 Forestar runs anywhere Docker does. `docker compose up -d` starts Postgres and the API; serve the built web app (`pnpm build` → `dist/`) from the same origin as the API, behind HTTPS.
 
 | Variable | Purpose |

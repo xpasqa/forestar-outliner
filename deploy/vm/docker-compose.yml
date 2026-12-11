@@ -1,0 +1,53 @@
+# Production stack on the VM: Postgres + Forestar API + Caddy (HTTPS).
+# Started by deploy/vm/deploy.sh; secrets come from ./.env on the VM.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: forestar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: forestar
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forestar -d forestar"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  api:
+    build: ../../server
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FORESTAR_ENV: prod
+      FORESTAR_ADDR: ":8080"
+      DATABASE_URL: postgres://forestar:${POSTGRES_PASSWORD}@db:5432/forestar?sslmode=disable
+      FORESTAR_BASE_URL: ${PUBLIC_URL:?}
+      FORESTAR_SECRET_KEY: ${FORESTAR_SECRET_KEY:?}
+      # Caddy sets X-Forwarded-For to the visitor IP passed on by Cloudflare Pages.
+      FORESTAR_TRUST_PROXY: "true"
+    restart: unless-stopped
+    # No published port: only Caddy can reach the API.
+
+  caddy:
+    image: caddy:2-alpine
+    depends_on: [api]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_HOST: ${API_HOST:?}
+      PROXY_SECRET: ${PROXY_SECRET:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

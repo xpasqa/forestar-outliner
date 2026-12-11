@@ -1,0 +1,17 @@
+# HTTPS for the API (Let's Encrypt via the free sslip.io hostname or your own domain).
+# Only Cloudflare Pages may call it: it adds the shared X-Forestar-Proxy secret.
+{$API_HOST} {
+	@fromPages header X-Forestar-Proxy {$PROXY_SECRET}
+
+	handle @fromPages {
+		reverse_proxy api:8080 {
+			# The visitor's IP, as seen by Cloudflare, for rate limits.
+			header_up X-Forwarded-For {http.request.header.X-Forestar-Client-IP}
+			header_up -X-Forestar-Proxy
+			# Stream server-sent events (live sync) without buffering.
+			flush_interval -1
+		}
+	}
+
+	respond "Forbidden" 403
+}

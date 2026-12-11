@@ -1,0 +1,2 @@
+# Cloudflare Pages: deep links inside the app load the app shell.
+/app/*  /app/  200
