@@ -44,7 +44,7 @@ export function Sidebar() {
       onClickCapture={(e) => (e.target as HTMLElement).closest(".nav button, .search-btn") && closeDrawer()}
     >
       <div className="brand">
-        <img className="logo" src="/logo.svg" alt="" width={22} height={22} />
+        <img className="logo" src="/logo.svg" alt="" width={32} height={32} />
         Forestar
         <CollapseButton />
       </div>

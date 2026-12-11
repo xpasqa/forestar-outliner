@@ -97,11 +97,11 @@ kbd { font-family: inherit; }
   user-select: none;
 }
 .brand {
-  display: flex; align-items: center; gap: 9px;
-  height: 52px; padding: 0 8px; margin-top: 18px;
-  font-weight: 650; font-size: 15px; letter-spacing: -0.01em;
+  display: flex; align-items: center; gap: 11px;
+  height: 56px; padding: 0 6px; margin-top: 16px;
+  font-weight: 700; font-size: 19px; letter-spacing: -0.02em;
 }
-.logo { width: 22px; height: 22px; border-radius: 6px; flex: none; }
+.logo { width: 32px; height: 32px; border-radius: 9px; flex: none; }
 
 .nav { display: flex; flex-direction: column; gap: 1px; }
 .nav button {

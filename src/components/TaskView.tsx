@@ -12,7 +12,7 @@ export const VIEW_META: Record<Exclude<View, "outline">, { title: string; empty:
   today: { title: "Today", empty: "Nothing due today. Enjoy the break ☕", icon: "sun" },
   week: { title: "This week", empty: "Nothing planned this week.", icon: "calendar" },
   board: { title: "Board", empty: "", icon: "board" },
-  p1: { title: "Priority 1", empty: "No P1 tasks yet. Type !1 in any bullet.", icon: "flag" },
+  p1: { title: "Important", empty: "Nothing important yet. Type !1 in any bullet to mark it.", icon: "flag" },
   overdue: { title: "Overdue", empty: "Nothing overdue 🎉", icon: "alert" },
   all: { title: "All todos", empty: "No todos yet.", icon: "list" },
 };
