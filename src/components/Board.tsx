@@ -8,8 +8,8 @@ import { Icon } from "./Icon";
 import { MenuButton } from "./Drawer";
 
 const COLUMNS: { status: Status; title: string; empty: string }[] = [
-  { status: "todo", title: "To do", empty: "Nothing waiting" },
-  { status: "doing", title: "Doing", empty: "Drag a card here when you start it" },
+  { status: "todo", title: "Task", empty: "Nothing waiting" },
+  { status: "doing", title: "Process", empty: "Drag a card here when you start it" },
   { status: "done", title: "Bloomed", empty: "Finished tasks bloom here" },
 ];
 
