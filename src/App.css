@@ -523,15 +523,22 @@ mark { background: color-mix(in srgb, var(--p2) 28%, transparent); color: inheri
 /* ───────── Sync & sign-in ───────── */
 .splash { height: 100%; background: var(--bg); }
 .sync { position: relative; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
-.sync-btn { width: 100%; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 7px; font-size: 12.5px; color: var(--ink-2); text-align: left; }
+.sync-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 9px; color: var(--ink-2); text-align: left; }
+.sync-avatar {
+  position: relative; flex: none; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12.5px; font-weight: 650; color: var(--accent);
+  background: var(--accent-soft);
+}
+.sync-avatar .sync-dot { position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; box-shadow: 0 0 0 2px var(--sidebar); }
+.sync-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .sync-btn:hover { background: var(--hover); }
 .sync-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
 .sync-dot.ok { background: var(--ok); }
 .sync-dot.busy { background: var(--accent); animation: sync-pulse 1s ease-in-out infinite alternate; }
 .sync-dot.warn { background: var(--p2); }
 @keyframes sync-pulse { from { opacity: 0.35; } to { opacity: 1; } }
-.sync-label { flex: none; }
-.sync-user { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); text-align: right; }
+.sync-label { font-size: 11.5px; color: var(--ink-3); }
+.sync-user { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 550; color: var(--ink); }
 .sync-menu {
   position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); padding: 10px; border-radius: 10px;
   background: var(--bg); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); font-size: 13px;
@@ -618,7 +625,7 @@ mark { background: color-mix(in srgb, var(--p2) 28%, transparent); color: inheri
 .btn.small { padding: 4px 10px; font-size: 12.5px; border-radius: 7px; }
 
 /* ───────── Settings ───────── */
-.sidebar-foot { margin-top: auto; display: flex; align-items: flex-end; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; }
+.sidebar-foot { margin-top: auto; display: flex; align-items: center; gap: 2px; border-top: 1px solid var(--line); padding-top: 10px; }
 .sidebar-foot .sync { flex: 1; min-width: 0; margin-top: 0; padding-top: 0; border-top: 0; }
 .gear { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 7px; color: var(--ink-3); }
 .gear:hover { background: var(--hover); color: var(--ink); }
@@ -670,10 +677,10 @@ html, body { overflow-x: clip; } /* nothing may push the page sideways and clip 
   }
   :root[data-sidebar="closed"] .sidebar > * { width: 216px; flex-shrink: 0; }
   :root[data-sidebar="closed"] .sidebar.is-peek { width: 240px; box-shadow: 12px 0 40px rgba(0, 0, 0, .28); }
-  :root[data-sidebar="closed"] .sidebar :is(.brand-name, .collapse-btn, .search-btn span, .search-btn kbd, .nav button > span:not(.dot), .nav em, .nav-label, .sync-label, .sync-user, .gear) {
+  :root[data-sidebar="closed"] .sidebar :is(.brand-name, .collapse-btn, .search-btn span, .search-btn kbd, .nav button > span:not(.dot), .nav em, .nav-label, .sync-text, .gear) {
     transition: opacity .16s ease;
   }
-  :root[data-sidebar="closed"] .sidebar:not(.is-peek) :is(.brand-name, .collapse-btn, .search-btn span, .search-btn kbd, .nav button > span:not(.dot), .nav em, .nav-label, .sync-label, .sync-user, .gear) {
+  :root[data-sidebar="closed"] .sidebar:not(.is-peek) :is(.brand-name, .collapse-btn, .search-btn span, .search-btn kbd, .nav button > span:not(.dot), .nav em, .nav-label, .sync-text, .gear) {
     opacity: 0; pointer-events: none;
   }
   :root[data-sidebar="closed"] .sidebar .search-btn { transition: border-color .16s ease, background .16s ease; }

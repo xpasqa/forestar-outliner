@@ -15,9 +15,14 @@ export function SyncBadge() {
   return (
     <div className="sync">
       <button className="sync-btn" title={describe()} onClick={() => (user ? setOpen((o) => !o) : openLogin())}>
-        <span className={`sync-dot ${tone}`} />
-        <span className="sync-label">{label}</span>
-        {user ? <span className="sync-user">{user.email}</span> : <span className="sync-user sync-cta">Sign in to sync</span>}
+        <span className="sync-avatar" aria-hidden>
+          {user ? user.email.charAt(0).toUpperCase() : "·"}
+          <span className={`sync-dot ${tone}`} />
+        </span>
+        <span className="sync-text">
+          {user ? <span className="sync-user">{user.email}</span> : <span className="sync-user sync-cta">Sign in to sync</span>}
+          <span className="sync-label">{label}</span>
+        </span>
       </button>
       {open && (
         <div className="sync-menu">
