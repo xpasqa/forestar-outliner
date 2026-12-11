@@ -18,8 +18,9 @@ export default defineConfig({
         short_name: "Forestar",
         description: "Grow your forest of knowledge: outline your projects, plan your todos, and let AI help them grow",
         lang: "en",
-        start_url: "/",
-        scope: "/",
+        start_url: "/app/",
+        scope: "/app/",
+        id: "/app/",
         display: "standalone",
         orientation: "any",
         background_color: "#fbfaf7",
@@ -30,11 +31,13 @@ export default defineConfig({
           { src: "pwa-512x512.png", sizes: "512x512", type: "image/png" },
           { src: "maskable-icon-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
-        shortcuts: [{ name: "Quick add", short_name: "Add", url: "/?add=1" }],
+        shortcuts: [{ name: "Quick add", short_name: "Add", url: "/app/?add=1" }],
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
-        navigateFallback: "/index.html",
+        // Offline navigation inside the app falls back to the app shell; the homepage is just cached.
+        navigateFallback: "/app/index.html",
+        navigateFallbackAllowlist: [/^\/app\//],
         // The API is never cached: sync, auth and AI always go to the network.
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [{ urlPattern: ({ url }) => url.pathname.startsWith("/api/"), handler: "NetworkOnly" }],
@@ -42,6 +45,8 @@ export default defineConfig({
       },
     }),
   ],
+  // Two pages: the homepage (/) and the app (/app/).
+  build: { rollupOptions: { input: { home: "index.html", app: "app/index.html" } } },
   clearScreen: false,
   server: { port: 1420, strictPort: true, proxy: api },
   preview: { port: 4173, strictPort: true, proxy: api },

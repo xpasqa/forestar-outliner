@@ -14,7 +14,7 @@ Design notes: [docs/backend-architecture.md](docs/backend-architecture.md).
 ```bash
 pnpm install
 docker compose up --build -d   # Postgres + API on :8080 (sign-in links appear in `docker compose logs api`)
-pnpm dev                       # web app on http://localhost:1420
+pnpm dev                       # homepage on http://localhost:1420, app on /app/
 ```
 
 First run: create `.env` with an encryption secret for users' AI keys:

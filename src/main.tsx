@@ -13,7 +13,7 @@ setupPwa();
 
 // Home-screen shortcut "Quick add" opens /?add=1.
 if (new URLSearchParams(location.search).has("add")) {
-  history.replaceState(null, "", "/");
+  history.replaceState(null, "", "/app/");
   setTimeout(openCapture, 300);
 }
 

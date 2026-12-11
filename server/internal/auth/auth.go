@@ -79,7 +79,7 @@ func (s *Service) RequestLogin(ctx context.Context, email string) error {
 	); err != nil {
 		return err
 	}
-	link := s.BaseURL + "/auth/verify?token=" + url.QueryEscape(token)
+	link := s.BaseURL + "/app/?verify=" + url.QueryEscape(token)
 	return s.Mailer.SendLoginLink(ctx, email, link)
 }
 

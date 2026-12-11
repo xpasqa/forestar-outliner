@@ -48,10 +48,10 @@ func (m *captureMailer) token(t *testing.T, email string) string {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	u, err := url.Parse(m.links[email])
-	if err != nil || u.Query().Get("token") == "" {
+	if err != nil || u.Query().Get("verify") == "" {
 		t.Fatalf("no login link captured for %s", email)
 	}
-	return u.Query().Get("token")
+	return u.Query().Get("verify")
 }
 
 type env struct {

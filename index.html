@@ -4,33 +4,131 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Forestar | Grow your forest of knowledge</title>
-    <meta name="description" content="Grow your forest of knowledge: outline your projects, plan your todos, and let AI help them grow" />
+    <meta name="description" content="An outliner for projects, todos and ideas. Write the trunk first, then let the details grow on it." />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" content="#151413" />
     <!-- Link previews (WhatsApp, X, Slack, LinkedIn…). Make og:image absolute once the domain is set. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Forestar" />
     <meta property="og:title" content="Forestar | Grow your forest of knowledge" />
-    <meta property="og:description" content="Outline your projects, plan your todos, and let AI help them grow" />
+    <meta property="og:description" content="An outliner for projects, todos and ideas. Write the trunk first, then let the details grow on it." />
     <meta property="og:image" content="/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Forestar logo, a white tree, next to the tagline Grow your forest of knowledge" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Forestar | Grow your forest of knowledge" />
-    <meta name="twitter:description" content="Outline your projects, plan your todos, and let AI help them grow" />
+    <meta name="twitter:description" content="An outliner for projects, todos and ideas. Write the trunk first, then let the details grow on it." />
     <meta name="twitter:image" content="/og.png" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <meta name="theme-color" content="#fbfaf7" />
-    <!-- iOS home-screen app -->
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Forestar" />
   </head>
 
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header class="nav">
+      <a class="brand" href="/">
+        <img src="/logo.svg" alt="" width="28" height="28" />
+        Forestar
+      </a>
+      <a class="btn ghost" href="/app/">Open app</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Grow your forest of knowledge</h1>
+        <p class="lead">
+          Forestar is an outliner for projects, todos and ideas. Write the trunk first, then let the details grow on it.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="/app/">Start growing</a>
+          <span class="muted">Free · works offline · syncs to every device</span>
+        </div>
+      </section>
+
+      <section class="what">
+        <h2>What is Forestar?</h2>
+        <p>
+          A place to think in outlines. Every top-level bullet is a project; nest ideas, notes and todos under it as deep as
+          you like. Priorities, dates, Today and This week views, and a board are built in.
+        </p>
+        <div class="parts">
+          <div class="part">
+            <span class="part-tag">Outline</span>
+            <h3>Write it as a tree</h3>
+            <p>Indent with Tab, fold branches, zoom into any bullet. Type <code>!1</code> or <code>@tom</code> to plan as you write.</p>
+          </div>
+          <div class="part">
+            <span class="part-tag">Anywhere</span>
+            <h3>Phone, browser, desktop</h3>
+            <p>Works offline and syncs in real time once you sign in. Install it like an app.</p>
+          </div>
+          <div class="part">
+            <span class="part-tag">AI</span>
+            <h3>Your key, your AI</h3>
+            <p>Bring a key from SumoPod, OpenAI or OpenRouter. AI suggests, recommends and tidies inside your outline.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tree">
+        <h2>Knowledge is a tree</h2>
+        <p>
+          Elon Musk once shared how he learns so much, so fast: treat knowledge as a
+          <em>semantic tree</em>. Understand the fundamental principles first,
+          “the trunk and big branches, before you get into the leaves”, or the details
+          have nothing to hang on to.
+        </p>
+        <div class="parts">
+          <div class="part">
+            <span class="part-tag">Trunk</span>
+            <h3>The fundamentals</h3>
+            <p>Your projects and the core ideas they rest on.</p>
+          </div>
+          <div class="part">
+            <span class="part-tag">Branches</span>
+            <h3>The big pieces</h3>
+            <p>Areas, milestones and the questions worth answering.</p>
+          </div>
+          <div class="part">
+            <span class="part-tag">Leaves</span>
+            <h3>The details</h3>
+            <p>Tasks, notes and dates. Easy to add, because a branch is there to hold them.</p>
+          </div>
+        </div>
+        <p class="muted">
+          Forestar is built in that shape. Every top-level bullet is a project, a trunk. Everything you nest under it
+          grows from it, so nothing is ever floating on its own.
+        </p>
+      </section>
+
+      <section class="demo">
+        <h2>AI inside your outline</h2>
+        <p class="muted">Try it. This is a demo: nothing here is saved or sent anywhere.</p>
+
+        <div class="demo-actions">
+          <button class="demo-btn" data-demo="suggest"><b>✦ Suggest</b><span>Break a branch into steps</span></button>
+          <button class="demo-btn" data-demo="recommend"><b>✦ Recommend</b><span>What should I do now?</span></button>
+          <button class="demo-btn" data-demo="tidy"><b>✦ Tidy</b><span>Turn a quick note into a task</span></button>
+        </div>
+
+        <div class="window" aria-label="Forestar demo">
+          <div class="window-bar"><i></i><i></i><i></i><span>Forestar · demo</span><button class="reset" id="reset">Reset</button></div>
+          <div class="capture" id="capture" hidden><span class="plus">＋</span><span id="capture-text"></span><span class="caret-blink"></span></div>
+          <div class="focus" id="focus" hidden></div>
+          <div class="outline" id="demo"></div>
+          <p class="explain" id="explain">Pick one of the three above to see what the AI does.</p>
+        </div>
+      </section>
+
+      <section class="end">
+        <img src="/logo.svg" alt="" width="64" height="64" />
+        <h2>Plant your first tree</h2>
+        <p class="muted">No account needed to start. Sign in later to sync your phone, browser and desktop.</p>
+        <a class="btn primary" href="/app/">Open Forestar</a>
+      </section>
+    </main>
+
+    <footer>Forestar · Grow your forest of knowledge</footer>
+    <script type="module" src="/src/landing/main.ts"></script>
   </body>
 </html>

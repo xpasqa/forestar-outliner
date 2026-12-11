@@ -140,9 +140,11 @@ function claimLeadership() {
 }
 
 async function handleMagicLink() {
-  if (location.pathname !== "/auth/verify") return;
-  const token = new URLSearchParams(location.search).get("token");
-  history.replaceState(null, "", "/");
+  // Magic links open /app/?verify=TOKEN (older links: /auth/verify?token=…).
+  const params = new URLSearchParams(location.search);
+  const token = params.get("verify") ?? (location.pathname.endsWith("/auth/verify") ? params.get("token") : null);
+  if (token === null) return;
+  history.replaceState(null, "", "/app/");
   if (!token) return;
   try {
     await api.verify(token);
