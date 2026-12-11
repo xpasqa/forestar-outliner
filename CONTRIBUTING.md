@@ -1,4 +1,4 @@
-# Contributing to Forestar
+# Contributing to Forestar Outliner
 
 Thanks for helping Forestar grow. Bug reports, ideas, docs, translations and code are all welcome.
 
@@ -10,7 +10,7 @@ Thanks for helping Forestar grow. Bug reports, ideas, docs, translations and cod
 
 ## Run it locally
 
-You need Node 20+, pnpm, Go 1.26+ and Docker.
+You need Node 20+, pnpm, Go 1.26+ and Docker. Clone https://github.com/xpasqa/forestar-outliner, then:
 
 ```bash
 pnpm install
