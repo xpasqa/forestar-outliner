@@ -41,7 +41,7 @@ export function Board() {
 
   return (
     <div className="outline">
-      <header className="topbar">
+      <header className="topbar wide">
         <MenuButton />
         <span className="crumb-static">
           <Icon name="board" size={14} /> Board

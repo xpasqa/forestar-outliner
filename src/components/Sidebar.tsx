@@ -75,8 +75,8 @@ export function Sidebar() {
         ))}
         {/* Phones: the top bar holds only the page title, so this toggle lives here. */}
         <button className="nav-leaves" onClick={() => useStore.getState().setHideCompleted(!hideCompleted)}>
-          <Icon name={hideCompleted ? "eyeOff" : "eye"} size={15} />
-          <span>{hideCompleted ? "Show fallen leaves" : "Hide fallen leaves"}</span>
+          <Icon name={hideCompleted ? "eye" : "eyeOff"} size={15} />
+          <span>{hideCompleted ? "Show completed" : "Hide completed"}</span>
         </button>
       </nav>
 

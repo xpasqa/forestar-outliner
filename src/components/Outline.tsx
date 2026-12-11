@@ -128,11 +128,10 @@ export function Outline() {
         <button
           className={`tool${hideCompleted ? " is-on" : ""}`}
           onClick={() => useStore.getState().setHideCompleted(!hideCompleted)}
-          title={hideCompleted ? "Show fallen leaves" : "Hide fallen leaves"}
-          aria-label={hideCompleted ? "Show fallen leaves" : "Hide fallen leaves"}
+          aria-label={hideCompleted ? "Show completed" : "Hide completed"}
         >
-          <Icon name={hideCompleted ? "eyeOff" : "eye"} size={15} />
-          <span className="tool-label">{hideCompleted ? "Fallen leaves hidden" : "Showing all"}</span>
+          <Icon name={hideCompleted ? "eye" : "eyeOff"} size={15} />
+          <span className="tool-label">{hideCompleted ? "Show completed" : "Hide completed"}</span>
         </button>
       </header>
 
