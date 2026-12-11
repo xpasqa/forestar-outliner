@@ -660,9 +660,28 @@ html, body { overflow-x: clip; } /* nothing may push the page sideways and clip 
 .collapse-btn:hover { background: var(--hover); color: var(--ink); }
 @media (min-width: 641px) {
   .sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; }
-  :root[data-sidebar="closed"] .app { grid-template-columns: 1fr; }
-  :root[data-sidebar="closed"] .sidebar { display: none; }
-  :root[data-sidebar="closed"] .menu-btn { display: grid; }
+  /* Collapsed: an icon rail. Labels, counts and shortcuts hide; tooltips name each icon. */
+  .app, .sidebar { transition: grid-template-columns .2s ease; }
+  :root[data-sidebar="closed"] .app { grid-template-columns: 64px 1fr; }
+  :root[data-sidebar="closed"] .sidebar { padding: 0 10px 12px; align-items: center; overflow-x: hidden; }
+  :root[data-sidebar="closed"] .brand { flex-direction: column; height: auto; gap: 10px; padding: 14px 0 12px; margin-top: 0; }
+  :root[data-sidebar="closed"] .brand-name,
+  :root[data-sidebar="closed"] .search-btn span,
+  :root[data-sidebar="closed"] .search-btn kbd,
+  :root[data-sidebar="closed"] .nav button > span:not(.dot),
+  :root[data-sidebar="closed"] .nav em,
+  :root[data-sidebar="closed"] .nav-label,
+  :root[data-sidebar="closed"] .sync-label,
+  :root[data-sidebar="closed"] .sync-user { display: none; }
+  :root[data-sidebar="closed"] .collapse-btn { margin-left: 0; }
+  :root[data-sidebar="closed"] .search-btn { width: 40px; height: 36px; padding: 0; justify-content: center; margin-bottom: 8px; }
+  :root[data-sidebar="closed"] .nav { width: 100%; align-items: center; }
+  :root[data-sidebar="closed"] .nav button { width: 40px; height: 36px; padding: 0; justify-content: center; }
+  :root[data-sidebar="closed"] .nav.pages { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  :root[data-sidebar="closed"] .nav .dot { width: 9px; height: 9px; margin: 0; }
+  :root[data-sidebar="closed"] .sidebar-foot { flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+  :root[data-sidebar="closed"] .sidebar-foot .sync { flex: none; }
+  :root[data-sidebar="closed"] .sync-btn { justify-content: center; padding: 6px; }
 }
 
 /* No focus ring after a mouse click on the small row buttons (keyboard focus still shows one). */

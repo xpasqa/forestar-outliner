@@ -25,10 +25,12 @@ export function MenuButton() {
   );
 }
 
-/** In the sidebar header: hide it. */
+/** In the sidebar header: shrink it to an icon rail, or expand it again. */
 export function CollapseButton() {
+  const open = usePrefs((p) => p.sidebar) === "open";
+  const label = open ? "Collapse sidebar" : "Expand sidebar";
   return (
-    <button className="collapse-btn" aria-label="Hide sidebar" title="Hide sidebar (⌘\)" onClick={toggleSidebar}>
+    <button className="collapse-btn" aria-label={label} title={`${label} (⌘\\)`} onClick={toggleSidebar}>
       <Icon name="panel" size={16} />
     </button>
   );

@@ -45,29 +45,29 @@ export function Sidebar() {
     >
       <div className="brand">
         <img className="logo" src="/logo.svg" alt="" width={32} height={32} />
-        Forestar
+        <span className="brand-name">Forestar</span>
         <CollapseButton />
       </div>
 
-      <button className="search-btn capture-btn" onClick={openCapture}>
+      <button className="search-btn capture-btn" title="Plant a seed (Q)" onClick={openCapture}>
         <Icon name="plus" size={14} />
         <span>Plant a seed</span>
         <kbd>Q</kbd>
       </button>
 
-      <button className="search-btn" onClick={() => useStore.getState().setSearchOpen(true)}>
+      <button className="search-btn" title="Search (⌘K)" onClick={() => useStore.getState().setSearchOpen(true)}>
         <Icon name="search" size={14} />
         <span>Search</span>
         <kbd>⌘K</kbd>
       </button>
 
       <nav className="nav">
-        <button className={view === "outline" && zoomId === ROOT ? "is-active" : ""} onClick={() => go("outline")}>
+        <button title="Home" className={view === "outline" && zoomId === ROOT ? "is-active" : ""} onClick={() => go("outline")}>
           <Icon name="home" size={15} />
           <span>Home</span>
         </button>
         {views.map((v) => (
-          <button key={v} className={view === v ? "is-active" : ""} onClick={() => go(v)}>
+          <button key={v} title={VIEW_META[v].title} className={view === v ? "is-active" : ""} onClick={() => go(v)}>
             <Icon name={VIEW_META[v].icon} size={15} />
             <span>{VIEW_META[v].title}</span>
             {counts[v] > 0 && <em className={v === "overdue" ? "warn" : ""}>{counts[v]}</em>}
@@ -96,6 +96,7 @@ export function Sidebar() {
             return (
               <button
                 key={n.id}
+                title={n.text}
                 className={isInside(n.id) ? "is-active" : ""}
                 onClick={() => useStore.getState().zoomTo(n.id)}
               >
