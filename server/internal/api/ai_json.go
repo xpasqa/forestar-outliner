@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/xpasqa/ranting/server/internal/ai"
+	"github.com/xpasqa/forestar/server/internal/ai"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"

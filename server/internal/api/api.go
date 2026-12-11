@@ -12,11 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xpasqa/ranting/server/internal/ai"
-	"github.com/xpasqa/ranting/server/internal/auth"
-	"github.com/xpasqa/ranting/server/internal/config"
-	"github.com/xpasqa/ranting/server/internal/realtime"
-	"github.com/xpasqa/ranting/server/internal/syncsvc"
+	"github.com/xpasqa/forestar/server/internal/ai"
+	"github.com/xpasqa/forestar/server/internal/auth"
+	"github.com/xpasqa/forestar/server/internal/config"
+	"github.com/xpasqa/forestar/server/internal/realtime"
+	"github.com/xpasqa/forestar/server/internal/syncsvc"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -24,8 +24,8 @@ import (
 )
 
 const (
-	sessionCookie = "ranting_session"
-	clientHeader  = "X-Ranting-Client"
+	sessionCookie = "forestar_session"
+	clientHeader  = "X-Forestar-Client"
 	maxJSONBody   = 1 << 20  // 1 MiB
 	maxOpsBody    = 16 << 20 // 16 MiB: 500 ops with long text
 )
@@ -146,7 +146,7 @@ func sessionToken(r *http.Request) (token, via string) {
 }
 
 // authed requires a valid session. Cookie-authenticated writes must also carry
-// the X-Ranting-Client header, which cross-site forms cannot send (CSRF guard).
+// the X-Forestar-Client header, which cross-site forms cannot send (CSRF guard).
 func (a *API) authed(h http.HandlerFunc) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		token, via := sessionToken(r)

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xpasqa/ranting/server/internal/ai"
-	"github.com/xpasqa/ranting/server/internal/config"
+	"github.com/xpasqa/forestar/server/internal/ai"
+	"github.com/xpasqa/forestar/server/internal/config"
 )
 
 // fakeProvider streams an OpenAI-style chat completion whose content is split

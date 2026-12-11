@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "ranting-web",
+      "name": "forestar-web",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "dev"
@@ -10,7 +10,7 @@
       "port": 1420
     },
     {
-      "name": "ranting-pwa",
+      "name": "forestar-pwa",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "preview"

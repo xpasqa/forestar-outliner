@@ -1,4 +1,4 @@
-// Command ranting runs the Ranting API server.
+// Command forestar runs the Forestar API server.
 package main
 
 import (
@@ -12,13 +12,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/xpasqa/ranting/server/internal/ai"
-	"github.com/xpasqa/ranting/server/internal/api"
-	"github.com/xpasqa/ranting/server/internal/auth"
-	"github.com/xpasqa/ranting/server/internal/config"
-	"github.com/xpasqa/ranting/server/internal/db"
-	"github.com/xpasqa/ranting/server/internal/realtime"
-	"github.com/xpasqa/ranting/server/internal/syncsvc"
+	"github.com/xpasqa/forestar/server/internal/ai"
+	"github.com/xpasqa/forestar/server/internal/api"
+	"github.com/xpasqa/forestar/server/internal/auth"
+	"github.com/xpasqa/forestar/server/internal/config"
+	"github.com/xpasqa/forestar/server/internal/db"
+	"github.com/xpasqa/forestar/server/internal/realtime"
+	"github.com/xpasqa/forestar/server/internal/syncsvc"
 )
 
 func main() {

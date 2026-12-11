@@ -110,7 +110,7 @@ export function Settings() {
             <h2>App</h2>
             {pwa.canInstall ? (
               <button className="btn primary" onClick={() => void installApp()}>
-                Install Ranting
+                Install Forestar
               </button>
             ) : (
               <p className="set-note">On iPhone: tap Share, then “Add to Home Screen”.</p>

@@ -18,12 +18,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/xpasqa/ranting/server/internal/ai"
-	"github.com/xpasqa/ranting/server/internal/auth"
-	"github.com/xpasqa/ranting/server/internal/config"
-	"github.com/xpasqa/ranting/server/internal/db"
-	"github.com/xpasqa/ranting/server/internal/realtime"
-	"github.com/xpasqa/ranting/server/internal/syncsvc"
+	"github.com/xpasqa/forestar/server/internal/ai"
+	"github.com/xpasqa/forestar/server/internal/auth"
+	"github.com/xpasqa/forestar/server/internal/config"
+	"github.com/xpasqa/forestar/server/internal/db"
+	"github.com/xpasqa/forestar/server/internal/realtime"
+	"github.com/xpasqa/forestar/server/internal/syncsvc"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -114,7 +114,7 @@ func (c *client) do(method, path string, body any, out any) int {
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	req.Header.Set("X-Ranting-Client", "native")
+	req.Header.Set("X-Forestar-Client", "native")
 	if c.token != "" {
 		req.Header.Set("Authorization", "Bearer "+c.token)
 	}

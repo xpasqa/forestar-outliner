@@ -33,23 +33,23 @@ func (c Config) Dev() bool { return c.Env == "dev" }
 
 func Load() (Config, error) {
 	c := Config{
-		Env:            env("RANTING_ENV", "dev"),
-		Addr:           env("RANTING_ADDR", ":8080"),
+		Env:            env("FORESTAR_ENV", "dev"),
+		Addr:           env("FORESTAR_ADDR", ":8080"),
 		DatabaseURL:    os.Getenv("DATABASE_URL"),
-		BaseURL:        strings.TrimRight(env("RANTING_BASE_URL", "http://localhost:1420"), "/"),
-		AllowedOrigins: splitList(env("RANTING_ALLOWED_ORIGINS", "http://localhost:1420")),
+		BaseURL:        strings.TrimRight(env("FORESTAR_BASE_URL", "http://localhost:1420"), "/"),
+		AllowedOrigins: splitList(env("FORESTAR_ALLOWED_ORIGINS", "http://localhost:1420")),
 		SessionTTL:     30 * 24 * time.Hour,
 		LoginTokenTTL:  15 * time.Minute,
-		TrustProxy:     os.Getenv("RANTING_TRUST_PROXY") == "true",
-		AIBaseURL:      env("RANTING_AI_BASE_URL", "https://ai.sumopod.com/v1"),
-		AIAPIKey:       env("SUMOPOD_API_KEY", os.Getenv("RANTING_AI_API_KEY")),
-		AIModel:        env("RANTING_AI_MODEL", "gpt-4o-mini"),
+		TrustProxy:     os.Getenv("FORESTAR_TRUST_PROXY") == "true",
+		AIBaseURL:      env("FORESTAR_AI_BASE_URL", "https://ai.sumopod.com/v1"),
+		AIAPIKey:       env("SUMOPOD_API_KEY", os.Getenv("FORESTAR_AI_API_KEY")),
+		AIModel:        env("FORESTAR_AI_MODEL", "gpt-4o-mini"),
 		AIDailyLimit:   200,
 	}
-	if v := os.Getenv("RANTING_AI_DAILY_LIMIT"); v != "" {
+	if v := os.Getenv("FORESTAR_AI_DAILY_LIMIT"); v != "" {
 		n, err := strconv.Atoi(v)
 		if err != nil || n < 0 {
-			return c, errors.New("RANTING_AI_DAILY_LIMIT must be a non-negative integer")
+			return c, errors.New("FORESTAR_AI_DAILY_LIMIT must be a non-negative integer")
 		}
 		c.AIDailyLimit = n
 	}
@@ -57,7 +57,7 @@ func Load() (Config, error) {
 		return c, errors.New("DATABASE_URL is required")
 	}
 	if c.Env != "dev" && c.Env != "prod" {
-		return c, errors.New(`RANTING_ENV must be "dev" or "prod"`)
+		return c, errors.New(`FORESTAR_ENV must be "dev" or "prod"`)
 	}
 	return c, nil
 }

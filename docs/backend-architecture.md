@@ -1,4 +1,4 @@
-# Ranting backend architecture
+# Forestar backend architecture
 
 Clients: web/PWA (phone) and Electron (desktop), all offline-first, all syncing to one Go API backed by Postgres.
 
@@ -60,16 +60,16 @@ Pull returns state, not ops, so a device that was offline for a month catches up
 ## Auth
 
 - **Magic link by email.** No passwords to store or leak. The request endpoint always answers 202 so it cannot be used to discover accounts.
-- **Browser/PWA:** `HttpOnly; SameSite=Lax` session cookie (`Secure` outside development). Mutating requests must also send the `X-Ranting-Client` header, which a cross-site form cannot set (CSRF protection).
-- **Electron / scripts:** `Authorization: Bearer <token>`. The verify endpoint returns the token in the body only when the client sends `X-Ranting-Client: native`.
+- **Browser/PWA:** `HttpOnly; SameSite=Lax` session cookie (`Secure` outside development). Mutating requests must also send the `X-Forestar-Client` header, which a cross-site form cannot set (CSRF protection).
+- **Electron / scripts:** `Authorization: Bearer <token>`. The verify endpoint returns the token in the body only when the client sends `X-Forestar-Client: native`.
 - **Rate limits** on login endpoints per IP and per email.
 
 ## AI
 
 - `POST /api/v1/ai` with `{action: guide|breakdown|explore, context, variant}` streams suggestions as SSE (`draft` events, then `done` or `error`).
-- Provider: any OpenAI-compatible API, SumoPod by default (`RANTING_AI_BASE_URL`, `SUMOPOD_API_KEY`, `RANTING_AI_MODEL`). The key lives only on the server.
+- Provider: any OpenAI-compatible API, SumoPod by default (`FORESTAR_AI_BASE_URL`, `SUMOPOD_API_KEY`, `FORESTAR_AI_MODEL`). The key lives only on the server.
 - The model answers in JSON Lines, so each suggestion reaches the client as soon as its line is complete. Lines are validated and cleaned (length, priority 1-4, depth 2).
-- Limits: a per-user rate limit and a daily quota (`RANTING_AI_DAILY_LIMIT`, default 200) in `ai_usage`, which also records tokens. Failed answers do not use quota.
+- Limits: a per-user rate limit and a daily quota (`FORESTAR_AI_DAILY_LIMIT`, default 200) in `ai_usage`, which also records tokens. Failed answers do not use quota.
 - No key configured: the endpoint answers 503 and the app falls back to its offline suggestions.
 
 ## Operations

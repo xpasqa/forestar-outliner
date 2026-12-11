@@ -14,8 +14,8 @@ export default defineConfig({
       injectRegister: false, // registered in src/pwa.ts
       includeAssets: ["favicon.ico", "apple-touch-icon-180x180.png"],
       manifest: {
-        name: "Ranting",
-        short_name: "Ranting",
+        name: "Forestar",
+        short_name: "Forestar",
         description: "Outline your projects, plan your todos, and let AI help you break things down.",
         lang: "en",
         start_url: "/",

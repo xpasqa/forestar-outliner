@@ -1,4 +1,4 @@
-/** Thin client for the Ranting Go API (same origin; the Vite dev server proxies /api). */
+/** Thin client for the Forestar Go API (same origin; the Vite dev server proxies /api). */
 import type { ServerNode } from "./model";
 
 export interface User {
@@ -56,7 +56,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
       credentials: "same-origin",
       headers: {
         // Required on writes: proves the request comes from our app (CSRF guard).
-        "X-Ranting-Client": "web",
+        "X-Forestar-Client": "web",
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,

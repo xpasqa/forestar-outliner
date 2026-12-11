@@ -166,7 +166,7 @@ export function seed(): { nodes: Nodes } {
     return n.id;
   };
 
-  const welcome = add(ROOT, "Welcome to Ranting 👋");
+  const welcome = add(ROOT, "Welcome to Forestar 👋");
   add(welcome, "Enter for a new bullet, Tab to indent, Shift+Tab to outdent");
   add(welcome, "Click a bullet dot to zoom in, ⌘[ to go back");
   add(welcome, "Type !1 or @tom then space to set priority & date");
@@ -174,11 +174,11 @@ export function seed(): { nodes: Nodes } {
   add(welcome, "⌘Enter to complete, ⌘↑/⌘↓ to collapse/expand");
 
   // First-level bullets are projects; everything nested inside belongs to them.
-  const proj = add(ROOT, "Ship Ranting v0.1", { section: true });
+  const proj = add(ROOT, "Ship Forestar v0.1", { section: true });
   add(proj, "Build the outline editor", { todo: true, done: true, priority: 1 });
   add(proj, "Add todos, priorities & dates", { todo: true, priority: 1, due: t });
   add(proj, "AI integration: guide, break down, explore", { todo: true, priority: 2, due: addDays(t, 2) });
-  add(proj, "Install Ranting on your phone (Add to Home Screen)", { todo: true, due: addDays(t, 5) });
+  add(proj, "Install Forestar on your phone (Add to Home Screen)", { todo: true, due: addDays(t, 5) });
   add(proj, "Find 5 people to test it", { todo: true, priority: 3, due: addDays(t, -1) });
 
   const ideas = add(ROOT, "Ideas");

@@ -238,7 +238,7 @@ func clean(d Draft, depth int) (Draft, bool) {
 	return d, true
 }
 
-const systemPrompt = `You are the assistant inside Ranting, an outliner with todos and projects.
+const systemPrompt = `You are the assistant inside Forestar, an outliner with todos and projects.
 You answer ONLY in JSON Lines: one JSON object per line, nothing else.
 Each object: {"text": string, "todo": boolean (optional), "priority": 1-4 (optional, 1 = most urgent), "children": [objects of the same shape] (optional)}.
 Rules:

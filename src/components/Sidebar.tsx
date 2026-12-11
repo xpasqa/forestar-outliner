@@ -46,7 +46,7 @@ export function Sidebar() {
         <span className="logo">
           <span />
         </span>
-        Ranting
+        Forestar
       </div>
 
       <button className="search-btn capture-btn" onClick={openCapture}>

@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/xpasqa/ranting/server/internal/ai"
+	"github.com/xpasqa/forestar/server/internal/ai"
 
 	"github.com/jackc/pgx/v5"
 )

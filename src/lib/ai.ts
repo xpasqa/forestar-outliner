@@ -1,7 +1,7 @@
 import type { AiAction, Priority } from "../types";
 
 /**
- * AI layer. `runAi` streams suggestions from the Ranting server (which calls
+ * AI layer. `runAi` streams suggestions from the Forestar server (which calls
  * SumoPod). When the server has no AI key, you are not signed in, or the
  * server is unreachable, it falls back to the built-in offline suggestions.
  */
@@ -145,7 +145,7 @@ export async function aiJson<T>(path: "parse" | "focus" | "triage", body: unknow
     res = await fetch("/api/v1/ai/" + path, {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json", "X-Ranting-Client": "web" },
+      headers: { "Content-Type": "application/json", "X-Forestar-Client": "web" },
       body: JSON.stringify(body),
       signal,
     });
@@ -186,7 +186,7 @@ async function* runRemote(action: AiAction, ctx: AiContext, variant: number, sig
     res = await fetch("/api/v1/ai", {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json", "X-Ranting-Client": "web" },
+      headers: { "Content-Type": "application/json", "X-Forestar-Client": "web" },
       body: JSON.stringify({ action, context: ctx, variant }),
       signal,
     });

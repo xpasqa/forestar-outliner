@@ -1,4 +1,4 @@
-# Ranting
+# Forestar
 
 An outliner where every first-level bullet is a project, with todos (priorities, dates, Today / This week / Board views) and AI that helps you break work down, tidy quick notes, pick what to do next and sort your Inbox.
 

@@ -1,4 +1,4 @@
-# Local development stack: Postgres + Ranting API.
+# Local development stack: Postgres + Forestar API.
 #   docker compose up --build -d
 #   docker compose logs -f api      # magic-link emails are printed here
 services:
@@ -25,16 +25,16 @@ services:
       db:
         condition: service_healthy
     environment:
-      RANTING_ENV: dev
-      RANTING_ADDR: ":8080"
+      FORESTAR_ENV: dev
+      FORESTAR_ADDR: ":8080"
       DATABASE_URL: postgres://bulet:bulet@db:5432/bulet?sslmode=disable
-      RANTING_BASE_URL: http://localhost:1420
-      RANTING_ALLOWED_ORIGINS: http://localhost:1420
+      FORESTAR_BASE_URL: http://localhost:1420
+      FORESTAR_ALLOWED_ORIGINS: http://localhost:1420
       # AI (SumoPod, OpenAI-compatible). Put the key in ./.env, never in this file.
       SUMOPOD_API_KEY: ${SUMOPOD_API_KEY:-}
-      RANTING_AI_BASE_URL: ${RANTING_AI_BASE_URL:-https://ai.sumopod.com/v1}
-      RANTING_AI_MODEL: ${RANTING_AI_MODEL:-gpt-4o-mini}
-      RANTING_AI_DAILY_LIMIT: ${RANTING_AI_DAILY_LIMIT:-200}
+      FORESTAR_AI_BASE_URL: ${FORESTAR_AI_BASE_URL:-https://ai.sumopod.com/v1}
+      FORESTAR_AI_MODEL: ${FORESTAR_AI_MODEL:-gpt-4o-mini}
+      FORESTAR_AI_DAILY_LIMIT: ${FORESTAR_AI_DAILY_LIMIT:-200}
     ports:
       - "127.0.0.1:8080:8080"
     restart: unless-stopped

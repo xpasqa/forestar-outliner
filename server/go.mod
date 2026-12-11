@@ -1,4 +1,4 @@
-module github.com/xpasqa/ranting/server
+module github.com/xpasqa/forestar/server
 
 go 1.26.5
 

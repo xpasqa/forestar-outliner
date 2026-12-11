@@ -35,7 +35,7 @@ export function Login() {
           <span className="logo">
             <span />
           </span>
-          Ranting
+          Forestar
         </div>
 
         {stage === "sent" ? (

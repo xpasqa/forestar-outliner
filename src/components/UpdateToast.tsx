@@ -6,7 +6,7 @@ export function UpdateToast() {
   if (!needRefresh) return null;
   return (
     <div className="toast" role="status">
-      <span>A new version of Ranting is ready.</span>
+      <span>A new version of Forestar is ready.</span>
       <button className="link" onClick={applyUpdate}>
         Reload
       </button>
