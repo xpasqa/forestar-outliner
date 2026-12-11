@@ -45,22 +45,19 @@ export function Login() {
         <button className="login-close" aria-label="Close" onClick={closeLogin}>
           ×
         </button>
-        <div className="brand login-brand">
-          <img className="logo" src="/logo.svg" alt="" width={22} height={22} />
-          Forestar
-        </div>
-        <p className="tagline">Grow your forest of knowledge</p>
-
-        <form onSubmit={submit}>
-          <h1>{expired ? "Sign in again" : signup ? "Create your account" : "Sign in to sync"}</h1>
+        <div className="login-hero">
+          <img className="login-logo" src="/logo.svg" alt="" width={64} height={64} />
+          <h1>Forestar</h1>
           <p className="login-lead">
             {expired
-              ? "Your session ended. Your outline is still on this device; sign in to keep it in sync."
+              ? "Your session ended. Sign in again to keep syncing."
               : signup
-                ? "Everything you wrote on this device comes with you, and syncs to your phone, browser and desktop."
-                : "Keep your outline on your phone, browser and desktop."}
+                ? "Create an account to sync everywhere."
+                : "Grow your forest of knowledge"}
           </p>
+        </div>
 
+        <form onSubmit={submit}>
           <label className="field">
             <span>Email</span>
             <input

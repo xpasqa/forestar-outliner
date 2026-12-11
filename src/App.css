@@ -518,9 +518,10 @@ mark { background: color-mix(in srgb, var(--p2) 28%, transparent); color: inheri
 .login-card { position: relative; width: 100%; max-width: 420px; padding: 28px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.3); }
 .login-close { position: absolute; top: 12px; right: 14px; width: 28px; height: 28px; border-radius: 7px; font-size: 20px; line-height: 1; color: var(--ink-3); }
 .login-close:hover { background: var(--hover); color: var(--ink); }
-.login-brand { margin-bottom: 28px; }
-.login h1 { margin: 0 0 8px; font-size: 26px; letter-spacing: -0.02em; }
-.login-lead { margin: 0 0 22px; color: var(--ink-2); line-height: 1.5; }
+.login-hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 12px 0 26px; }
+.login-logo { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.login h1 { margin: 0 0 6px; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; }
+.login-lead { margin: 0; color: var(--ink-3); line-height: 1.5; font-size: 14.5px; }
 .login-hint { margin: -10px 0 20px; font-size: 13px; color: var(--ink-3); }
 .login-hint code, .login-lead strong { color: var(--ink); }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 13px; color: var(--ink-2); }
