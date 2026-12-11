@@ -771,3 +771,11 @@ body.has-kbd-bar .main { padding-bottom: 72px; }
 :root[data-width="full"] .topbar { max-width: none; }
 .topbar.wide { max-width: 1180px; }
 :root[data-width="full"] .topbar.wide { max-width: none; }
+
+/* Home: the only way to start a new trunk (Enter on a trunk goes inside it). */
+.add-trunk {
+  display: flex; align-items: center; gap: 8px; margin: 18px 0 0 2px; padding: 6px 10px 6px 6px;
+  border-radius: 8px; color: var(--ink-3); font-size: calc(var(--text-size) + 1px); font-weight: 600;
+}
+.add-trunk:hover { background: var(--hover); color: var(--ink); }
+.add-trunk svg { flex: none; }

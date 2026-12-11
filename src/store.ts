@@ -69,6 +69,8 @@ interface State {
   remove: (id: string) => void;
   /** Copy a bullet and everything under it, right below the original. */
   duplicate: (id: string) => void;
+  /** Remove a top-level trunk that was left with no name and nothing inside. */
+  dropEmptyTrunk: (id: string) => void;
   addChild: (parentId: string, atStart?: boolean) => void;
   requestFocus: (id: string, caret?: number | "end") => void;
   zoomTo: (id: string) => void;
@@ -315,6 +317,19 @@ export const useStore = create<State>()(
           const parent = n?.parentId ? s.nodes[n.parentId] : null;
           if (!n || !parent) return;
           const idx = parent.children.indexOf(id);
+
+          // A trunk never spawns another trunk on Enter: its first bullet goes inside.
+          // New trunks come only from "Add trunk".
+          if (parent.id === ROOT) {
+            const after = caret > 0 ? n.text.slice(caret) : "";
+            if (caret > 0) n.text = n.text.slice(0, caret);
+            const child = makeNode(id, { text: after });
+            s.nodes[child.id] = child;
+            n.children.unshift(child.id);
+            n.collapsed = false;
+            focusReq(s, child.id, 0);
+            return;
+          }
 
           if (caret === 0 && n.text.length > 0) {
             const above = makeNode(parent.id);
@@ -570,6 +585,15 @@ export const useStore = create<State>()(
           const neighbour = vis.slice(0, i).reverse().find((v) => s.nodes[v]) ?? vis.slice(i + 1).find((v) => s.nodes[v]);
           if (neighbour) focusReq(s, neighbour, "end");
           if (!s.nodes[s.zoomId]) s.zoomId = ROOT;
+        });
+      },
+
+      dropEmptyTrunk: (id) => {
+        const n = get().nodes[id];
+        if (!n || n.parentId !== ROOT || n.text.trim() || n.children.length) return;
+        // No focus move: the user is already going wherever they tapped.
+        set((s) => {
+          removeSubtree(s.nodes, id);
         });
       },
 

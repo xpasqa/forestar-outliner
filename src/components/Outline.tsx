@@ -90,6 +90,8 @@ export function Outline() {
     const last = children[children.length - 1];
     const lastNode = last ? st.nodes[last] : null;
     if (lastNode && !lastNode.text && !lastNode.children.length) st.requestFocus(last, "end");
+    // Home: clicking empty space must not create a trunk; "Add trunk" does that.
+    else if (zoomId === ROOT) return;
     else st.addChild(zoomId);
   };
 
@@ -148,9 +150,15 @@ export function Outline() {
           {children.map((c) => (
             <NodeItem key={c} id={c} depth={0} />
           ))}
-          {visibleCount === 0 && (
+          {visibleCount === 0 && zoomId !== ROOT && (
             <button className="empty-start" onClick={() => useStore.getState().addChild(zoomId)}>
               Start writing…
+            </button>
+          )}
+          {zoomId === ROOT && (
+            <button className="add-trunk" onClick={() => useStore.getState().addChild(ROOT)}>
+              <Icon name="plus" size={15} />
+              Add trunk
             </button>
           )}
         </div>

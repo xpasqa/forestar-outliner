@@ -338,6 +338,9 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
           onBlur={() => {
             composing.current = false;
             flush(true);
+            // A trunk left empty (no name, nothing inside) is dropped, so stray
+            // "Trunk name…" rows do not pile up.
+            useStore.getState().dropEmptyTrunk(id);
           }}
           onKeyDown={onKeyDown}
           onPaste={(e) => {
