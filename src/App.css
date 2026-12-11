@@ -418,7 +418,6 @@ kbd { font-family: inherit; }
   /* 16px inputs stop iOS from zooming in on focus. */
   .title, .capture-row input, .field input { font-size: 16px; }
   .fab { right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); }
-  .capture-backdrop { padding-top: calc(10px + env(safe-area-inset-top)); }
 }
 
 /* Touch screens have no hover: show collapse arrows; the AI button appears on the row being edited. */
@@ -563,19 +562,20 @@ mark { background: color-mix(in srgb, var(--p2) 28%, transparent); color: inheri
 /* ───────── Quick capture ───────── */
 .capture-btn { margin-bottom: 6px; color: var(--accent); }
 .capture-btn kbd { margin-left: auto; }
-.capture-backdrop { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: center; align-items: flex-start; padding: 14vh 16px 16px; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(4px); }
-.capture { width: 100%; max-width: 620px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.3); overflow: hidden; }
-.capture-row { display: flex; align-items: center; gap: 10px; padding: 14px 16px; color: var(--accent); }
-.capture-row input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; }
+.capture-backdrop { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: center; align-items: center; padding: 16px 16px 8vh; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(4px); }
+.capture { width: 100%; max-width: 760px; background: var(--bg); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.35); overflow: hidden; }
+.capture-row { display: flex; align-items: center; gap: 14px; padding: 22px 24px; color: var(--accent); }
+.capture-row > svg { width: 24px; height: 24px; flex: none; }
+.capture-row input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 21px; letter-spacing: -0.01em; }
 .capture-row kbd { font-size: 12px; color: var(--ink-3); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
 .capture-busy { font-size: 12.5px; color: var(--accent); animation: sync-pulse .8s ease-in-out infinite alternate; }
-.capture-error { margin: 0; padding: 0 16px 10px 42px; font-size: 12.5px; color: var(--p2); }
-.capture-added { list-style: none; margin: 0; padding: 6px 10px 8px; border-top: 1px solid var(--line); }
-.capture-added li { display: flex; align-items: center; gap: 8px; padding: 5px 6px; font-size: 13.5px; color: var(--ink-2); }
+.capture-error { margin: 0; padding: 0 24px 12px 62px; font-size: 12.5px; color: var(--p2); }
+.capture-added { list-style: none; margin: 0; padding: 8px 16px 10px; border-top: 1px solid var(--line); }
+.capture-added li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; font-size: 15px; color: var(--ink-2); }
 .capture-added li > svg { color: var(--ok); flex: none; }
 .capture-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 .capture-added .task-proj { font-size: 12px; }
-.capture-hint { margin: 0; padding: 8px 16px 10px; font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--line); }
+.capture-hint { margin: 0; padding: 12px 24px 14px; font-size: 13px; color: var(--ink-3); border-top: 1px solid var(--line); }
 .fab { position: fixed; right: 22px; bottom: 22px; z-index: 30; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 40%, transparent); transition: transform .12s; }
 .fab:hover { transform: scale(1.06); }
 .fab:active { transform: scale(.96); }
@@ -729,3 +729,12 @@ body.has-kbd-bar .main { padding-bottom: 72px; }
 .width-glyph i { display: block; height: 3px; border-radius: 2px; background: var(--ink-3); }
 .width-glyph.centered i { margin: 0 9px; }
 @media (max-width: 640px) { .set-group:has(.set-widths) { display: none; } }
+
+/* Quick capture on phones: stay at the top, clear of the keyboard; a bit smaller. */
+@media (max-width: 640px) {
+  .capture-backdrop { align-items: flex-start; padding-top: calc(10px + env(safe-area-inset-top)); }
+  .capture-row { padding: 16px; gap: 10px; }
+  .capture-row input { font-size: 17px; }
+  .capture-error { padding-left: 50px; }
+  .capture-hint { padding: 10px 16px 12px; }
+}
