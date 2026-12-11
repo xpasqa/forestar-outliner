@@ -32,3 +32,5 @@ export type Status = "todo" | "doing" | "done";
 export type Nodes = Record<string, OutlineNode>;
 
 export const ROOT = "root";
+/** The Vault trunk: hidden everywhere until unlocked with the Vault PIN. Same id on every device. */
+export const VAULT = "vault";

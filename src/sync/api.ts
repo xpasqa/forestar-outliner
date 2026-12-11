@@ -102,5 +102,8 @@ export const api = {
   aiSettings: () => call<AiSettings>("GET", "/ai/settings"),
   saveAiSettings: (input: AiSettingsInput) => call<AiSettings>("PUT", "/ai/settings", input),
   deleteAiSettings: () => call<AiSettings>("DELETE", "/ai/settings"),
+  vault: () => call<{ configured: boolean; retryIn?: number }>("GET", "/vault"),
+  unlockVault: (pin: string) => call<void>("POST", "/vault/unlock", { pin }),
+  setVaultPin: (body: { pin: string; current?: string; password?: string }) => call<void>("PUT", "/vault/pin", body),
   testAiSettings: (input: AiSettingsInput) => call<{ ok: boolean; message?: string }>("POST", "/ai/settings/test", input),
 };

@@ -373,9 +373,12 @@ kbd { font-family: inherit; }
 .task-wrap { position: relative; }
 .task-group.is-past h2 { opacity: 0.55; }
 .day-empty { margin: 0 0 4px; font-size: 13px; color: var(--ink-3); opacity: 0.7; }
-.task-caret { left: -22px; top: 10px; opacity: 0.55; }
+/* A task's sub-items arrow sits at the right end of its row (▶ closed, ▼ open). */
+.task-wrap > .task-caret { position: absolute; left: auto; right: -4px; top: 9px; opacity: 0.55; z-index: 1; }
+.task-wrap:has(> .task-caret) > .task { padding-right: 28px; }
+.task-caret:focus:not(:focus-visible) { outline: none; }
 .task-wrap:hover > .task-caret { opacity: 1; }
-.task-sub { margin: 0 0 8px 27px; padding-left: 14px; border-left: 1px solid var(--line); }
+.task-sub { margin: 0 0 8px 8px; padding-left: 10px; border-left: 1px solid var(--line); } /* under the task text */
 
 ::selection { background: var(--accent-soft); }
 .main::-webkit-scrollbar, .sidebar::-webkit-scrollbar { width: 8px; }
@@ -844,8 +847,7 @@ body.has-kbd-bar .main { padding-bottom: 72px; }
 
 /* Phones: a task's sub-items arrow sits at the right end of its row (like the outline). */
 @media (max-width: 640px) {
-  .task-wrap > .task-caret { position: absolute; order: 0; right: -4px; left: auto; top: 6px; margin: 0; }
-  .task-wrap:has(> .task-caret) > .task { padding-right: 24px; }
+  .task-wrap > .task-caret { order: 0; top: 6px; margin: 0; }
   .focus { margin-left: 2px; }
 }
 
@@ -855,3 +857,28 @@ body.has-kbd-bar .main { padding-bottom: 72px; }
   .board-page .home-head { margin-left: 2px; }
   .board-filter, .board { margin-left: -8px; margin-right: -8px; padding-left: 10px; padding-right: 10px; scroll-padding: 0 10px; }
 }
+
+/* ── Vault PIN screen ── */
+.vault-lock { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6vh 20px 40px; }
+.vault-badge { width: 60px; height: 60px; border-radius: 18px; display: grid; place-items: center; margin-bottom: 16px; color: var(--accent); background: var(--accent-soft); }
+.vault-lock h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+.vault-lead { margin: 0 0 22px; max-width: 340px; color: var(--ink-3); font-size: 14px; line-height: 1.5; }
+.vault-password { width: 100%; max-width: 280px; margin-bottom: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--hover); color: var(--ink); font: inherit; font-size: 16px; }
+.vault-dots { display: flex; gap: 14px; margin-bottom: 8px; }
+.vault-dots i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--ink-3); transition: background .12s, border-color .12s, transform .12s; }
+.vault-dots i.is-on { background: var(--ink); border-color: var(--ink); transform: scale(1.05); }
+.vault-dots.is-error { animation: vault-shake .35s; }
+.vault-dots.is-error i { border-color: var(--p1); }
+@keyframes vault-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.vault-error { min-height: 20px; margin: 0 0 14px; color: var(--p1); font-size: 13px; }
+.vault-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px 22px; }
+.vault-pad button {
+  width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--hover); color: var(--ink);
+  font-size: 26px; font-weight: 500; font-variant-numeric: tabular-nums;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .1s, transform .1s;
+}
+.vault-pad button:active:not(:disabled) { background: color-mix(in srgb, var(--ink) 16%, transparent); transform: scale(.94); }
+.vault-pad .vault-back { background: none; font-size: 22px; color: var(--ink-2); }
+.vault-pad button:disabled { opacity: .45; }
+.vault-foot { margin: 22px 0 0; min-height: 20px; font-size: 13px; color: var(--ink-3); max-width: 320px; }
+.topbar .vault-lock-btn { margin-left: auto; }

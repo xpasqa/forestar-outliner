@@ -4,7 +4,7 @@ import { aiJson, AiUnavailable } from "../lib/ai";
 import { findInbox, projectColor } from "../lib/project";
 import { openLogin, useSync } from "../sync/engine";
 import { openSettings } from "./Settings";
-import { ROOT } from "../types";
+import { ROOT, VAULT } from "../types";
 import { Icon } from "./Icon";
 
 interface Move {
@@ -23,6 +23,7 @@ export function InboxTriage() {
   const inbox = findInbox(nodes);
   const tasks = (inbox?.children ?? []).map((id) => nodes[id]).filter((n) => n && !n.ghost && n.text.trim());
   const projects = (nodes[ROOT]?.children ?? [])
+      .filter((id) => id !== VAULT)
     .map((id) => nodes[id])
     .filter((p) => p && p.id !== inbox?.id && !p.ghost && p.text.trim());
   if (!inbox || (!tasks.length && !moves) || !projects.length) return null;

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { readyToLog, useCalmNodes, useStore } from "../store";
-import { projectColor, projectOf } from "../lib/project";
+import { inVault, projectColor, projectOf } from "../lib/project";
 import type { OutlineNode } from "../types";
 import { Icon } from "./Icon";
 import { MenuButton } from "./Drawer";
@@ -21,7 +21,7 @@ export function Logbook() {
   const waiting = useMemo(() => readyToLog(nodes).length, [nodes]);
 
   const months = useMemo(() => {
-    const logged = Object.values(nodes).filter((n) => n.logged && !n.ghost);
+    const logged = Object.values(nodes).filter((n) => n.logged && !n.ghost && !inVault(nodes, n.id));
     logged.sort((a, b) => dayOf(b).localeCompare(dayOf(a)) || b.createdAt - a.createdAt);
     const now = new Date().getFullYear();
     const groups: { label: string; items: OutlineNode[] }[] = [];

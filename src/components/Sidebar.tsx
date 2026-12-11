@@ -1,7 +1,8 @@
+import { inVault } from "../lib/project";
 import { useEffect, useRef, useState } from "react";
 import { usePrefs } from "../lib/prefs";
 import { useStore, useCalmNodes } from "../store";
-import { ROOT, type View } from "../types";
+import { ROOT, VAULT, type View } from "../types";
 import { projectColor, projectOf, projectStats } from "../lib/project";
 import { Icon } from "./Icon";
 import { CollapseButton, closeDrawer, useDrawer } from "./Drawer";
@@ -15,7 +16,8 @@ const EMPTY: string[] = [];
 export function Sidebar() {
   const view = useStore((s) => s.view);
   const zoomId = useStore((s) => s.zoomId);
-  const top = useStore((s) => s.nodes[ROOT]?.children ?? EMPTY);
+  const allTop = useStore((s) => s.nodes[ROOT]?.children ?? EMPTY);
+  const top = allTop.filter((id) => id !== VAULT);
   const nodes = useCalmNodes();
   const counts = useViewCounts();
   const drawerOpen = useDrawer((s) => s.open);
@@ -26,6 +28,7 @@ export function Sidebar() {
     if (!collapsed) setPeek(false);
   }, [collapsed]);
   const hideCompleted = useStore((s) => s.hideCompleted);
+  const inVaultNow = useStore((s) => s.view === "outline" && inVault(s.nodes, s.zoomId));
 
   const go = (v: View) => {
     const st = useStore.getState();
@@ -90,6 +93,10 @@ export function Sidebar() {
             {counts[v] > 0 && <em className={v === "overdue" ? "warn" : ""}>{counts[v]}</em>}
           </button>
         ))}
+        <button title="Vault" className={inVaultNow ? "is-active" : ""} onClick={() => useStore.getState().openVault()}>
+          <Icon name="lock" size={15} />
+          <span>Vault</span>
+        </button>
         {/* Phones: the top bar holds only the page title, so this toggle lives here. */}
         <button className="nav-leaves" onClick={() => useStore.getState().setHideCompleted(!hideCompleted)}>
           <Icon name={hideCompleted ? "eye" : "eyeOff"} size={15} />

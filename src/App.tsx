@@ -1,3 +1,6 @@
+import { VaultLock } from "./components/VaultLock";
+import { inVault } from "./lib/project";
+import { useVault } from "./lib/vault";
 import { Logbook } from "./components/Logbook";
 import { InstallSheet } from "./components/InstallSheet";
 import { TabBar } from "./components/TabBar";
@@ -20,6 +23,10 @@ import "./App.css";
 
 export default function App() {
   const view = useStore((s) => s.view);
+  // Inside the Vault without the PIN: show the lock instead of the notes.
+  const inVaultPage = useStore((s) => s.view === "outline" && inVault(s.nodes, s.zoomId));
+  const vaultOpen = useVault((s) => s.open);
+  const vaultLocked = inVaultPage && !vaultOpen;
   const status = useSync((s) => s.status);
   const showLogin = useSync((s) => s.status === "login" || s.loginOpen);
 
@@ -71,7 +78,7 @@ export default function App() {
     <div className="app">
       <Sidebar />
       <DrawerBackdrop />
-      <main className="main">{view === "outline" ? <Outline /> : view === "board" ? <Board /> : view === "logbook" ? <Logbook /> : <TaskView view={view} />}</main>
+      <main className="main">{vaultLocked ? <VaultLock /> : view === "outline" ? <Outline /> : view === "board" ? <Board /> : view === "logbook" ? <Logbook /> : <TaskView view={view} />}</main>
       <CommandMenu />
       <SearchPalette />
       <QuickCapture />

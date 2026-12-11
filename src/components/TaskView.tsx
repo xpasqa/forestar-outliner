@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ancestors, useStore, useCalmNodes } from "../store";
 import { addDays, diffDays, formatDay, formatDue, todayISO, weekStart } from "../lib/dates";
-import { ROOT, type Nodes, type OutlineNode, type View } from "../types";
+import { ROOT, VAULT, type Nodes, type OutlineNode, type View } from "../types";
 import { projectColor, projectOf } from "../lib/project";
 import { Icon } from "./Icon";
 import { MenuButton } from "./Drawer";
@@ -23,7 +23,7 @@ export function collectTasks(nodes: Nodes): OutlineNode[] {
   const walk = (id: string) => {
     for (const c of nodes[id]?.children ?? []) {
       const n = nodes[c];
-      if (!n || n.ghost || n.logged) continue; // logged work lives in the Logbook
+      if (!n || n.ghost || n.logged || c === VAULT) continue; // logged work lives in the Logbook; the Vault stays out
       if (n.todo) out.push(n);
       walk(c);
     }

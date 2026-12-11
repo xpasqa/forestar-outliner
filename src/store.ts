@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
-import { ROOT, type AiAction, type Nodes, type OutlineNode, type Priority, type Status, type View } from "./types";
+import { ROOT, VAULT, type AiAction, type Nodes, type OutlineNode, type Priority, type Status, type View } from "./types";
 import { AiError, runAi, type AiContext, type DraftNode } from "./lib/ai";
 import { addDays, todayISO } from "./lib/dates";
-import { findInbox, migrateTopLevelTasks, normalizeProjects, renameInboxToSeeds } from "./lib/project";
+import { findInbox, inVault, migrateTopLevelTasks, normalizeProjects, renameInboxToSeeds } from "./lib/project";
 
 export interface FocusRequest {
   id: string;
@@ -73,6 +73,8 @@ interface State {
   logCompleted: () => number;
   /** Take a todo out of the Logbook: back in the outline, not done. */
   unlog: (id: string) => void;
+  /** Go to the Vault trunk (created on first use). The PIN gate is in the UI. */
+  openVault: () => void;
   /** Remove a top-level trunk that was left with no name and nothing inside. */
   dropEmptyTrunk: (id: string) => void;
   addChild: (parentId: string, atStart?: boolean) => void;
@@ -124,7 +126,7 @@ export function readyToLog(nodes: Nodes): string[] {
   const walk = (id: string) => {
     for (const c of nodes[id]?.children ?? []) {
       const n = nodes[c];
-      if (!n || n.ghost || n.logged) continue;
+      if (!n || n.ghost || n.logged || c === VAULT) continue;
       if (n.todo && n.done) out.push(c);
       walk(c);
     }
@@ -138,7 +140,7 @@ export function visibleOrder(nodes: Nodes, zoomId: string, hideCompleted: boolea
   const walk = (id: string) => {
     for (const c of nodes[id]?.children ?? []) {
       const n = nodes[c];
-      if (!n || n.logged || (hideCompleted && n.done)) continue;
+      if (!n || n.logged || (zoomId === ROOT && c === VAULT) || (hideCompleted && n.done)) continue;
       out.push(c);
       if (!n.collapsed) walk(c);
     }
@@ -644,6 +646,17 @@ export const useStore = create<State>()(
         });
       },
 
+      openVault: () => {
+        if (!get().nodes[VAULT]) {
+          set((s) => {
+            const v = makeNode(ROOT, { id: VAULT, text: "Vault", section: true });
+            s.nodes[VAULT] = v;
+            s.nodes[ROOT].children.push(VAULT);
+          });
+        }
+        get().zoomTo(VAULT);
+      },
+
       dropEmptyTrunk: (id) => {
         const n = get().nodes[id];
         if (!n || n.parentId !== ROOT || n.text.trim() || n.children.length) return;
@@ -747,6 +760,7 @@ export const useStore = create<State>()(
         const st = get();
         const node = st.nodes[id];
         if (!node || st.aiRunning[id]) return;
+        if (inVault(st.nodes, id)) return; // Vault notes are never sent to AI
 
         const path = ancestors(st.nodes, id)
           .filter((a) => a.id !== ROOT)

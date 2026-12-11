@@ -86,6 +86,9 @@ func (a *API) Handler() http.Handler {
 	mux.Handle("PUT /api/v1/ai/settings", a.authed(a.putAISettings))
 	mux.Handle("DELETE /api/v1/ai/settings", a.authed(a.deleteAISettings))
 	mux.Handle("POST /api/v1/ai/settings/test", a.authed(a.testAISettings))
+	mux.Handle("GET /api/v1/vault", a.authed(a.getVault))
+	mux.Handle("POST /api/v1/vault/unlock", a.authed(a.unlockVault))
+	mux.Handle("PUT /api/v1/vault/pin", a.authed(a.setVaultPin))
 
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "No such endpoint")

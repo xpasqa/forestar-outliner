@@ -1,4 +1,4 @@
-import { ROOT, type Nodes, type OutlineNode } from "../types";
+import { ROOT, VAULT, type Nodes, type OutlineNode } from "../types";
 
 /**
  * A project is a first-level bullet (a direct child of ROOT). Everything nested
@@ -98,3 +98,13 @@ export function migrateTopLevelTasks(nodes: Nodes, makeId: () => string): void {
     inbox.children.push(id);
   }
 }
+
+/** Is this bullet the Vault or inside it? */
+export function inVault(nodes: Nodes, id: string | null | undefined): boolean {
+  for (let n = id ? nodes[id] : undefined; n; n = n.parentId ? nodes[n.parentId] : undefined) {
+    if (n.id === VAULT) return true;
+    if (n.parentId === ROOT || n.id === ROOT) return false;
+  }
+  return false;
+}
+

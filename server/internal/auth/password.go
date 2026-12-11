@@ -68,6 +68,18 @@ func checkPassword(pw, encoded string) bool {
 	return subtle.ConstantTimeCompare(got, want) == 1
 }
 
+// CheckHash reports whether secret matches an encoded HashPassword value.
+func CheckHash(secret, encoded string) bool { return checkPassword(secret, encoded) }
+
+// CheckUserPassword reports whether pw is the user's account password.
+func (s *Service) CheckUserPassword(ctx context.Context, user uuid.UUID, pw string) (bool, error) {
+	var hash *string
+	if err := s.Pool.QueryRow(ctx, `SELECT password_hash FROM users WHERE id = $1`, user).Scan(&hash); err != nil {
+		return false, err
+	}
+	return hash != nil && checkPassword(pw, *hash), nil
+}
+
 // A hash of a random password, compared against when the email is unknown so
 // sign-in takes the same time whether or not an account exists.
 var dummyHash, _ = HashPassword("dummy-password-for-timing")

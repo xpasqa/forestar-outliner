@@ -2,7 +2,7 @@ import { useMemo, useState, type DragEvent } from "react";
 import { ancestors, useStore, useCalmNodes } from "../store";
 import { formatDue } from "../lib/dates";
 import { projectColor, projectOf } from "../lib/project";
-import { ROOT, type OutlineNode, type Status } from "../types";
+import { ROOT, VAULT, type OutlineNode, type Status } from "../types";
 import { collectTasks } from "./TaskView";
 import { Icon } from "./Icon";
 import { MenuButton } from "./Drawer";
@@ -24,7 +24,7 @@ export function Board() {
   const [dragId, setDragId] = useState<string | null>(null);
   const [overCol, setOverCol] = useState<Status | null>(null);
 
-  const projects = (nodes[ROOT]?.children ?? []).map((id) => nodes[id]).filter((p) => p && !p.ghost && p.text);
+  const projects = (nodes[ROOT]?.children ?? []).filter((id) => id !== VAULT).map((id) => nodes[id]).filter((p) => p && !p.ghost && p.text);
 
   const cols = useMemo(() => {
     const all = collectTasks(nodes).filter((n) => !project || projectOf(nodes, n.id)?.id === project);

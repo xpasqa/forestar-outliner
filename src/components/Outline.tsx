@@ -1,7 +1,9 @@
+import { inVault } from "../lib/project";
+import { lockVault } from "../lib/vault";
 import { DEFAULT_SPACE_TITLE, setPref, usePrefs } from "../lib/prefs";
 import { Fragment, useLayoutEffect, useMemo, useRef } from "react";
 import { ancestors, useStore, useCalmNodes } from "../store";
-import { ROOT } from "../types";
+import { ROOT, VAULT } from "../types";
 import { NodeItem } from "./NodeItem";
 import { Chips } from "./Chips";
 import { Icon } from "./Icon";
@@ -79,7 +81,9 @@ function Title({ id }: { id: string }) {
 
 export function Outline() {
   const zoomId = useStore((s) => s.zoomId);
-  const children = useStore((s) => s.nodes[s.zoomId]?.children ?? EMPTY);
+  const allChildren = useStore((s) => s.nodes[s.zoomId]?.children ?? EMPTY);
+  // The Vault trunk never shows on Home; it opens from the sidebar with its PIN.
+  const children = useMemo(() => (zoomId === ROOT ? allChildren.filter((c) => c !== VAULT) : allChildren), [allChildren, zoomId]);
   const nodes = useCalmNodes();
   const hideCompleted = useStore((s) => s.hideCompleted);
   const trail = useMemo(() => ancestors(nodes, zoomId), [nodes, zoomId]);
@@ -126,6 +130,12 @@ export function Outline() {
             </span>
           )}
         </nav>
+        {inVault(nodes, zoomId) && (
+          <button className="tool vault-lock-btn" onClick={lockVault} aria-label="Lock the Vault" title="Lock the Vault">
+            <Icon name="lock" size={15} />
+            <span className="tool-label">Lock</span>
+          </button>
+        )}
         <button
           className={`tool${hideCompleted ? " is-on" : ""}`}
           onClick={() => useStore.getState().setHideCompleted(!hideCompleted)}

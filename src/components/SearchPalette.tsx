@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ancestors, useStore, useCalmNodes } from "../store";
 import { diffDays, formatDue } from "../lib/dates";
-import { ROOT, type Nodes, type OutlineNode } from "../types";
+import { ROOT, VAULT, type Nodes, type OutlineNode } from "../types";
 import { Icon } from "./Icon";
 
 const LIMIT = 60;
@@ -35,7 +35,7 @@ function search(nodes: Nodes, q: Query): OutlineNode[] {
     for (const c of nodes[id]?.children ?? []) {
       if (out.length >= LIMIT) return;
       const n = nodes[c];
-      if (!n || n.ghost) continue;
+      if (!n || n.ghost || c === VAULT) continue; // never search inside the Vault
       const text = n.text.toLowerCase();
       if (q.terms.every((t) => text.includes(t)) && q.filters.every((f) => f(n))) out.push(n);
       walk(c);

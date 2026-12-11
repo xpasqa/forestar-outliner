@@ -5,7 +5,7 @@ import { aiJson, AiUnavailable } from "../lib/ai";
 import { parseInline } from "../lib/parse";
 import { formatDue, todayISO } from "../lib/dates";
 import { findInbox, projectColor } from "../lib/project";
-import { ROOT, type Priority } from "../types";
+import { ROOT, VAULT, type Priority } from "../types";
 import { Icon } from "./Icon";
 
 /** Open/close from anywhere (shortcut, sidebar, floating button). */
@@ -64,6 +64,7 @@ export function QuickCapture() {
     setBusy(true);
     const st = useStore.getState();
     const projects = (st.nodes[ROOT]?.children ?? [])
+      .filter((id) => id !== VAULT)
       .map((id) => st.nodes[id])
       .filter((p) => p && !p.ghost && p.text.trim());
 
