@@ -53,6 +53,10 @@ interface Persisted {
 
 const MAX_BATCH = 500;
 const DIFF_DELAY = 250;
+/** Edits are recorded (and saved on the device) right away, but sent to the
+ *  server at most this often, so typing does not mean a request every second.
+ *  Leaving the page or backgrounding the app sends them immediately. */
+const PUSH_INTERVAL = 30_000;
 const SAVE_DELAY = 400;
 
 let state: Persisted = { mode: null, ws: null, cursor: 0, mirror: {}, outbox: [], deviceId: randomId(8) };
@@ -107,8 +111,15 @@ export async function bootstrap(): Promise<void> {
 
   window.addEventListener("online", () => kick());
   window.addEventListener("focus", () => syncing() && void pull());
-  window.addEventListener("pagehide", () => void flushSaves());
-  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && void flushSaves());
+  window.addEventListener("pagehide", () => {
+    pushNow();
+    void flushSaves();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "hidden") return;
+    pushNow();
+    void flushSaves();
+  });
 
   // A sign-in completed in another tab: connect here too.
   if (typeof BroadcastChannel !== "undefined") {
@@ -235,6 +246,16 @@ export function continueWithoutAccount() {
 }
 
 export async function signOut() {
+  // Edits wait up to PUSH_INTERVAL before being sent: send them first.
+  try {
+    clearTimeout(diffTimer);
+    runDiff();
+    clearTimeout(pushTimer);
+    pushTimer = undefined;
+    if (syncing() && state.outbox.length) await push();
+  } catch {
+    /* offline: they stay on this device */
+  }
   try {
     await api.logout();
   } catch {
@@ -270,6 +291,26 @@ function runDiff() {
   for (const c of changes) enqueue(c.id, c.set);
   ui({ pending: state.outbox.length });
   void saveSync();
+  schedulePush();
+}
+
+let pushTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Send queued edits within PUSH_INTERVAL; more edits meanwhile join the same send. */
+function schedulePush() {
+  if (pushTimer !== undefined) return;
+  pushTimer = setTimeout(() => {
+    pushTimer = undefined;
+    kick();
+  }, PUSH_INTERVAL);
+}
+
+/** Send now: the page is going away or into the background. */
+function pushNow() {
+  clearTimeout(diffTimer);
+  runDiff();
+  clearTimeout(pushTimer);
+  pushTimer = undefined;
   kick();
 }
 
