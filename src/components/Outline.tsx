@@ -103,12 +103,18 @@ export function Outline() {
         <nav className="crumbs">
           {zoomId !== ROOT ? (
             <>
-              {trail.map((a) => (
+              {trail.map((a, i) => (
+                // On phones only the nearest parent is shown (the rest are "far").
                 <Fragment key={a.id}>
-                  <button onClick={() => useStore.getState().zoomTo(a.id)}>
+                  <button
+                    className={i < trail.length - 1 ? "crumb-far" : "crumb-parent"}
+                    aria-label={a.id === ROOT ? "Home" : undefined}
+                    onClick={() => useStore.getState().zoomTo(a.id)}
+                  >
+                    <span className="crumb-back" aria-hidden>‹</span>
                     {a.id === ROOT ? <Icon name="home" size={14} /> : a.text || "Untitled"}
                   </button>
-                  <span className="sep">/</span>
+                  <span className={`sep${i < trail.length - 1 ? " crumb-far" : ""}`}>/</span>
                 </Fragment>
               ))}
               <span className="crumb-current">{nodes[zoomId]?.text || "Untitled"}</span>
@@ -123,9 +129,10 @@ export function Outline() {
           className={`tool${hideCompleted ? " is-on" : ""}`}
           onClick={() => useStore.getState().setHideCompleted(!hideCompleted)}
           title={hideCompleted ? "Show fallen leaves" : "Hide fallen leaves"}
+          aria-label={hideCompleted ? "Show fallen leaves" : "Hide fallen leaves"}
         >
           <Icon name={hideCompleted ? "eyeOff" : "eye"} size={15} />
-          {hideCompleted ? "Fallen leaves hidden" : "Showing all"}
+          <span className="tool-label">{hideCompleted ? "Fallen leaves hidden" : "Showing all"}</span>
         </button>
       </header>
 
