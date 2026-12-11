@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { usePrefs } from "../lib/prefs";
-import { useStore } from "../store";
+import { useStore, useCalmNodes } from "../store";
 import { ROOT, type View } from "../types";
 import { projectColor, projectOf, projectStats } from "../lib/project";
 import { Icon } from "./Icon";
@@ -16,7 +16,7 @@ export function Sidebar() {
   const view = useStore((s) => s.view);
   const zoomId = useStore((s) => s.zoomId);
   const top = useStore((s) => s.nodes[ROOT]?.children ?? EMPTY);
-  const nodes = useStore((s) => s.nodes);
+  const nodes = useCalmNodes();
   const counts = useViewCounts();
   const drawerOpen = useDrawer((s) => s.open);
   const collapsed = usePrefs((p) => p.sidebar) === "closed";

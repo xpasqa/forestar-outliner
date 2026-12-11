@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ancestors, useStore } from "../store";
+import { ancestors, useStore, useCalmNodes } from "../store";
 import { diffDays, formatDue } from "../lib/dates";
 import { ROOT, type Nodes, type OutlineNode } from "../types";
 import { Icon } from "./Icon";
@@ -53,7 +53,7 @@ function highlight(text: string, terms: string[]): ReactNode {
 
 export function SearchPalette() {
   const open = useStore((s) => s.searchOpen);
-  const nodes = useStore((s) => s.nodes);
+  const nodes = useCalmNodes();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ancestors, useStore } from "../store";
+import { ancestors, useStore, useCalmNodes } from "../store";
 import { addDays, diffDays, formatDay, formatDue, todayISO, weekStart } from "../lib/dates";
 import { ROOT, type Nodes, type OutlineNode, type View } from "../types";
 import { projectColor, projectOf } from "../lib/project";
@@ -49,7 +49,7 @@ export function matches(view: Exclude<View, "outline">, n: OutlineNode): boolean
 }
 
 export function useViewCounts() {
-  const nodes = useStore((s) => s.nodes);
+  const nodes = useCalmNodes();
   return useMemo(() => {
     const tasks = collectTasks(nodes);
     return {
@@ -69,7 +69,7 @@ const sortTasks = (a: OutlineNode, b: OutlineNode) =>
   (a.priority ?? 9) - (b.priority ?? 9);
 
 export function TaskView({ view }: { view: Exclude<View, "outline"> }) {
-  const nodes = useStore((s) => s.nodes);
+  const nodes = useCalmNodes();
   const meta = VIEW_META[view];
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const toggle = (id: string) =>

@@ -1,5 +1,5 @@
 import { useMemo, useState, type DragEvent } from "react";
-import { ancestors, useStore } from "../store";
+import { ancestors, useStore, useCalmNodes } from "../store";
 import { formatDue } from "../lib/dates";
 import { projectColor, projectOf } from "../lib/project";
 import { ROOT, type OutlineNode, type Status } from "../types";
@@ -19,7 +19,7 @@ const sortCards = (a: OutlineNode, b: OutlineNode) =>
   (a.priority ?? 9) - (b.priority ?? 9) || (a.due ?? "9999").localeCompare(b.due ?? "9999") || a.createdAt - b.createdAt;
 
 export function Board() {
-  const nodes = useStore((s) => s.nodes);
+  const nodes = useCalmNodes();
   const [project, setProject] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [overCol, setOverCol] = useState<Status | null>(null);

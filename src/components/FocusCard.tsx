@@ -1,7 +1,7 @@
 import { useAiReady } from "../lib/aiStatus";
 import { openSettings } from "./Settings";
 import { useState } from "react";
-import { useStore } from "../store";
+import { useStore, useCalmNodes } from "../store";
 import { aiJson, AiUnavailable } from "../lib/ai";
 import { diffDays, todayISO } from "../lib/dates";
 import { projectColor, projectOf } from "../lib/project";
@@ -56,7 +56,7 @@ function fallbackPicks(list: OutlineNode[]): Pick[] {
 
 /** "What should I do now?" — up to three tasks with a one-line reason each. */
 export function FocusCard() {
-  const nodes = useStore((s) => s.nodes);
+  const nodes = useCalmNodes();
   const [picks, setPicks] = useState<Pick[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);

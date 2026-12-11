@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useStore } from "../store";
+import { useStore, useCalmNodes } from "../store";
 import { aiJson, AiUnavailable } from "../lib/ai";
 import { findInbox, projectColor } from "../lib/project";
 import { openLogin, useSync } from "../sync/engine";
@@ -14,7 +14,7 @@ interface Move {
 
 /** Suggest a trunk for each seed; graft them with one click. */
 export function InboxTriage() {
-  const nodes = useStore((s) => s.nodes);
+  const nodes = useCalmNodes();
   const signedIn = useSync((s) => !!s.user);
   const [moves, setMoves] = useState<Move[] | null>(null);
   const [busy, setBusy] = useState(false);

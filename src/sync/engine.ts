@@ -52,12 +52,12 @@ interface Persisted {
 }
 
 const MAX_BATCH = 500;
-const DIFF_DELAY = 250;
+const DIFF_DELAY = 1000;
 /** Edits are recorded (and saved on the device) right away, but sent to the
  *  server at most this often, so typing does not mean a request every second.
  *  Leaving the page or backgrounding the app sends them immediately. */
 const PUSH_INTERVAL = 30_000;
-const SAVE_DELAY = 400;
+const SAVE_DELAY = 1500;
 
 let state: Persisted = { mode: null, ws: null, cursor: 0, mirror: {}, outbox: [], deviceId: randomId(8) };
 let clock: Clock;

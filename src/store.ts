@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { ROOT, type AiAction, type Nodes, type OutlineNode, type Priority, type Status, type View } from "./types";
@@ -739,3 +740,65 @@ export const useStore = create<State>()(
 );
 
 // Persistence and sync live in sync/engine.ts.
+
+// ───────────────────────── Calm view of the outline ─────────────────────────
+//
+// Heavy readers (sidebar counts, task lists, board, focus card) do not need
+// every keystroke. useCalmNodes() follows structural changes (add, move,
+// delete, done, dates, priority) at once, but picks up text-only edits only
+// once typing pauses, so typing re-renders just the bullet being edited.
+
+const CALM_TEXT_DELAY = 1500;
+let calmNodes: Nodes = useStore.getState().nodes;
+let calmTimer: ReturnType<typeof setTimeout> | undefined;
+const calmListeners = new Set<() => void>();
+
+/** True when b differs from a only in the text of one bullet below the top level. */
+function textOnlyChange(a: Nodes, b: Nodes): boolean {
+  let changed: string | null = null;
+  const countA = Object.keys(a).length;
+  let countB = 0;
+  for (const k in b) {
+    countB++;
+    if (a[k] !== b[k]) {
+      if (changed !== null) return false;
+      changed = k;
+    }
+  }
+  if (countA !== countB) return false;
+  if (changed === null) return true;
+  const x = a[changed];
+  const y = b[changed];
+  if (!x || !y || y.parentId === ROOT) return false; // trunk names show in the sidebar right away
+  for (const f of new Set([...Object.keys(x), ...Object.keys(y)]) as Set<keyof OutlineNode>) {
+    if (f !== "text" && x[f] !== y[f]) return false;
+  }
+  return true;
+}
+
+function publishCalm(nodes: Nodes) {
+  clearTimeout(calmTimer);
+  calmTimer = undefined;
+  if (calmNodes === nodes) return;
+  calmNodes = nodes;
+  calmListeners.forEach((l) => l());
+}
+
+useStore.subscribe((s) => {
+  if (s.nodes === calmNodes) return;
+  if (textOnlyChange(calmNodes, s.nodes)) {
+    clearTimeout(calmTimer);
+    calmTimer = setTimeout(() => publishCalm(useStore.getState().nodes), CALM_TEXT_DELAY);
+  } else {
+    publishCalm(s.nodes);
+  }
+});
+
+const subscribeCalm = (l: () => void) => {
+  calmListeners.add(l);
+  return () => calmListeners.delete(l);
+};
+
+export function useCalmNodes(): Nodes {
+  return useSyncExternalStore(subscribeCalm, () => calmNodes);
+}

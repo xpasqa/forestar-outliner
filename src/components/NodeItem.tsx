@@ -70,7 +70,7 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
   );
   const scheduleFlush = useCallback(() => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => flush(false), 300);
+    timer.current = setTimeout(() => flush(false), 700);
   }, [flush]);
 
   useEffect(() => {

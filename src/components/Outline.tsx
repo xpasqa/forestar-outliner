@@ -1,6 +1,6 @@
 import { DEFAULT_SPACE_TITLE, setPref, usePrefs } from "../lib/prefs";
 import { Fragment, useLayoutEffect, useMemo, useRef } from "react";
-import { ancestors, useStore } from "../store";
+import { ancestors, useStore, useCalmNodes } from "../store";
 import { ROOT } from "../types";
 import { NodeItem } from "./NodeItem";
 import { Chips } from "./Chips";
@@ -78,7 +78,7 @@ function Title({ id }: { id: string }) {
 export function Outline() {
   const zoomId = useStore((s) => s.zoomId);
   const children = useStore((s) => s.nodes[s.zoomId]?.children ?? EMPTY);
-  const nodes = useStore((s) => s.nodes);
+  const nodes = useCalmNodes();
   const hideCompleted = useStore((s) => s.hideCompleted);
   const trail = useMemo(() => ancestors(nodes, zoomId), [nodes, zoomId]);
   const visibleCount = children.filter((c) => !(hideCompleted && nodes[c]?.done)).length;
