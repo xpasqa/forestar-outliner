@@ -18,8 +18,8 @@ export function VaultLock() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (configured === null) void refreshVault();
-  }, [configured]);
+    void refreshVault();
+  }, []);
   const current: Mode = mode ?? (configured ? "unlock" : "create");
 
   const submit = async (value: string) => {
@@ -66,6 +66,31 @@ export function VaultLock() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  // Signed in but the PIN status is unknown (offline, server down): don't offer
+  // "Choose a PIN" to someone who may already have one.
+  if (signedIn && configured === null) {
+    return (
+      <div className="outline">
+        <header className="topbar">
+          <MenuButton />
+          <span className="crumb-static">
+            <Icon name="lock" size={14} /> Vault
+          </span>
+        </header>
+        <div className="vault-lock">
+          <div className="vault-badge">
+            <Icon name="lock" size={26} />
+          </div>
+          <h1>Can’t reach the server</h1>
+          <p className="vault-lead">The Vault needs a connection to check your PIN.</p>
+          <button className="btn-log" onClick={() => void refreshVault()}>
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const title = {
     unlock: "Enter your Vault PIN",
