@@ -11,6 +11,7 @@ import { QuickCapture, openCapture } from "./components/QuickCapture";
 import { Icon } from "./components/Icon";
 import { Settings, openSettings } from "./components/Settings";
 import { DrawerBackdrop, toggleSidebar } from "./components/Drawer";
+import { BulletMenu } from "./components/BulletMenu";
 import { UpdateToast } from "./components/UpdateToast";
 import { useSync } from "./sync/engine";
 import "./App.css";
@@ -73,6 +74,7 @@ export default function App() {
       <SearchPalette />
       <QuickCapture />
       <Settings />
+      <BulletMenu />
       <UpdateToast />
       <button className="fab" aria-label="Plant a seed (Q)" title="Plant a seed (Q)" onClick={openCapture}>
         <Icon name="plus" size={22} />

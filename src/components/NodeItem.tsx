@@ -5,6 +5,7 @@ import { parseInline } from "../lib/parse";
 import { AI_LABEL } from "../lib/ai";
 import { Chips } from "./Chips";
 import { Icon } from "./Icon";
+import { openBulletMenu } from "./BulletMenu";
 
 const isMac = navigator.platform.toLowerCase().includes("mac");
 
@@ -207,6 +208,17 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
         onDragOver={onDragOver}
         onDrop={onDrop}
       >
+        {!node.ghost && (
+          <button
+            className="more-btn"
+            tabIndex={-1}
+            aria-label="More actions"
+            title="More actions"
+            onClick={(e) => openBulletMenu(id, e.currentTarget)}
+          >
+            <Icon name="more" size={16} />
+          </button>
+        )}
         <button
           className={`caret-btn${node.children.length ? "" : " is-empty"}${node.collapsed ? " is-collapsed" : ""}`}
           tabIndex={-1}

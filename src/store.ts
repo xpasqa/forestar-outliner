@@ -64,6 +64,10 @@ interface State {
   moveToProject: (id: string, projectId: string) => void;
   setStatus: (id: string, status: Status) => void;
   toggleSection: (id: string) => void;
+  /** Delete a bullet and everything under it (undoable). */
+  remove: (id: string) => void;
+  /** Copy a bullet and everything under it, right below the original. */
+  duplicate: (id: string) => void;
   addChild: (parentId: string, atStart?: boolean) => void;
   requestFocus: (id: string, caret?: number | "end") => void;
   zoomTo: (id: string) => void;
@@ -517,6 +521,39 @@ export const useStore = create<State>()(
           n.done = status === "done";
           if (status === "doing") n.doing = true;
           else delete n.doing;
+        }),
+
+      remove: (id) => {
+        const { nodes, zoomId, hideCompleted } = get();
+        const n = nodes[id];
+        if (!n || !n.parentId) return;
+        const vis = visibleOrder(nodes, zoomId, hideCompleted);
+        const i = vis.indexOf(id);
+        commit((s) => {
+          removeSubtree(s.nodes, id);
+          s.menu = null;
+          const neighbour = vis.slice(0, i).reverse().find((v) => s.nodes[v]) ?? vis.slice(i + 1).find((v) => s.nodes[v]);
+          if (neighbour) focusReq(s, neighbour, "end");
+          if (!s.nodes[s.zoomId]) s.zoomId = ROOT;
+        });
+      },
+
+      duplicate: (id) =>
+        commit((s) => {
+          const n = s.nodes[id];
+          const parent = n?.parentId ? s.nodes[n.parentId] : null;
+          if (!n || !parent) return;
+          const copy = (srcId: string, parentId: string): string => {
+            const src = s.nodes[srcId];
+            const c = makeNode(parentId, { ...src, id: uid(), parentId, children: [], ghost: undefined, createdAt: Date.now() });
+            s.nodes[c.id] = c;
+            c.children = src.children.filter((k) => !s.nodes[k]?.ghost).map((k) => copy(k, c.id));
+            return c.id;
+          };
+          const newId = copy(id, parent.id);
+          parent.children.splice(parent.children.indexOf(id) + 1, 0, newId);
+          s.menu = null;
+          focusReq(s, newId, "end");
         }),
 
       toggleSection: (id) =>
