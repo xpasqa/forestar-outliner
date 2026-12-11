@@ -4,10 +4,8 @@
 #   cp /opt/infra/Caddyfile /opt/infra/Caddyfile.bak-$(date +%Y%m%d%H%M%S)
 #   docker exec infra-caddy-1 caddy validate --config /etc/caddy/Caddyfile
 #   docker exec infra-caddy-1 caddy reload --config /etc/caddy/Caddyfile
-forestar.my.id, www.forestar.my.id {
+forestar.my.id {
 	encode zstd gzip
-	@www host www.forestar.my.id
-	redir @www https://forestar.my.id{uri} 308
 	reverse_proxy forestar-app:8080 {
 		# Behind Cloudflare: pass the real visitor IP for rate limits.
 		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
