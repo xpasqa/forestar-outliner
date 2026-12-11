@@ -12,7 +12,8 @@ export function MobileToolbar() {
   // Phones and small tablets only, not touch laptops or desktops.
   const [touch] = useState(() => window.matchMedia("(pointer: coarse) and (max-width: 820px)").matches);
   const [nodeId, setNodeId] = useState<string | null>(null);
-  const [bottom, setBottom] = useState(0);
+  // Bottom edge of what is visible, in page coordinates (keyboard excluded).
+  const [visibleBottom, setVisibleBottom] = useState(() => window.innerHeight);
   const [keyboard, setKeyboard] = useState(false);
 
   // Which bullet is being edited.
@@ -37,7 +38,9 @@ export function MobileToolbar() {
     let tallest = Math.max(window.innerHeight, vv.height);
     const place = () => {
       tallest = Math.max(tallest, window.innerHeight, vv.height);
-      setBottom(Math.max(0, window.innerHeight - vv.height - vv.offsetTop));
+      // Measured from the top: on iOS the page's own height does not always shrink
+      // with the keyboard, so anchoring to the bottom put the bar behind it.
+      setVisibleBottom(vv.offsetTop + vv.height);
       setKeyboard(tallest - vv.height > 120);
     };
     const reset = () => {
@@ -61,6 +64,16 @@ export function MobileToolbar() {
     return () => document.body.classList.remove("has-kbd-bar");
   }, [open]);
 
+  // Keep the line being edited above the bar and the keyboard.
+  useEffect(() => {
+    if (!open) return;
+    const el = document.activeElement as HTMLElement | null;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const limit = visibleBottom - (window.visualViewport?.offsetTop ?? 0) - 72;
+    if (r.bottom > limit) el.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [open, visibleBottom, nodeId]);
+
   if (!open) return null;
 
   const caret = () => {
@@ -77,7 +90,7 @@ export function MobileToolbar() {
   const st = () => useStore.getState();
 
   return (
-    <div className="kbd-bar" style={{ bottom }} role="toolbar" aria-label="Editing">
+    <div className="kbd-bar" style={{ top: visibleBottom }} role="toolbar" aria-label="Editing">
       <Btn label="Outdent" icon="outdent" onClick={run((id) => st().outdent(id, caret()))} />
       <Btn label="Indent" icon="indent" onClick={run((id) => st().indent(id, caret()))} />
       <Sep />

@@ -707,8 +707,9 @@ html, body { overflow-x: clip; } /* nothing may push the page sideways and clip 
 
 /* ── Mobile editing bar (above the on-screen keyboard) ── */
 .kbd-bar {
+  /* top is set to the bottom of the visible area; lift the bar above it. */
   position: fixed; left: 8px; right: 8px; z-index: 60;
-  margin-bottom: 8px; padding: 4px;
+  transform: translateY(calc(-100% - 6px)); padding: 4px;
   display: flex; align-items: center; justify-content: space-between;
   background: var(--menu); color: var(--ink-2);
   border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
