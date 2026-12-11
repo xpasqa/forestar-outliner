@@ -7,6 +7,7 @@ import {
   ArrowsOutSimpleIcon,
   ArrowsSplitIcon,
   CalendarBlankIcon,
+  CaretLeftIcon,
   CaretRightIcon,
   CheckIcon,
   ClipboardTextIcon,
@@ -75,6 +76,7 @@ const ICONS: Record<string, ComponentType<IconProps>> = {
   up: ArrowUpIcon,
   down: ArrowDownIcon,
   keyboard: KeyboardIcon,
+  back: CaretLeftIcon,
 };
 
 // Tiny marks need a little more weight to stay crisp.

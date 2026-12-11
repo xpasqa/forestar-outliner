@@ -17,6 +17,7 @@ export function Sidebar() {
   const nodes = useStore((s) => s.nodes);
   const counts = useViewCounts();
   const drawerOpen = useDrawer((s) => s.open);
+  const hideCompleted = useStore((s) => s.hideCompleted);
 
   const go = (v: View) => {
     const st = useStore.getState();
@@ -72,6 +73,11 @@ export function Sidebar() {
             {counts[v] > 0 && <em className={v === "overdue" ? "warn" : ""}>{counts[v]}</em>}
           </button>
         ))}
+        {/* Phones: the top bar holds only the page title, so this toggle lives here. */}
+        <button className="nav-leaves" onClick={() => useStore.getState().setHideCompleted(!hideCompleted)}>
+          <Icon name={hideCompleted ? "eyeOff" : "eye"} size={15} />
+          <span>{hideCompleted ? "Show fallen leaves" : "Hide fallen leaves"}</span>
+        </button>
       </nav>
 
       <div className="nav-label with-action">
