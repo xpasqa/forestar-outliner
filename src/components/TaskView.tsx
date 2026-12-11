@@ -4,6 +4,7 @@ import { addDays, diffDays, formatDay, formatDue, todayISO, weekStart } from "..
 import { ROOT, type Nodes, type OutlineNode, type View } from "../types";
 import { projectColor, projectOf } from "../lib/project";
 import { Icon } from "./Icon";
+import { MenuButton } from "./Drawer";
 import { NodeItem } from "./NodeItem";
 import { FocusCard } from "./FocusCard";
 
@@ -110,7 +111,8 @@ export function TaskView({ view }: { view: Exclude<View, "outline"> }) {
 
   return (
     <div className="outline">
-      <header className="topbar" data-tauri-drag-region>
+      <header className="topbar">
+        <MenuButton />
         <span className="crumb-static">
           <Icon name={meta.icon} size={14} /> {meta.title}
         </span>

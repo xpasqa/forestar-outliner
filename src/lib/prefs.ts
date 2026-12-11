@@ -35,6 +35,9 @@ function apply({ theme, font, accent }: Prefs) {
   el.dataset.theme = theme === "system" ? (dark.matches ? "dark" : "light") : theme;
   el.dataset.font = font;
   el.dataset.accent = accent;
+  // Match the phone's status bar / browser chrome to the theme background.
+  const bg = getComputedStyle(el).getPropertyValue("--bg").trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || "#fbfaf7");
 }
 
 export function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {

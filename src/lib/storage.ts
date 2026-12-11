@@ -1,8 +1,8 @@
 import { ROOT, type Nodes } from "../types";
 
 /**
- * Local persistence. The prototype uses localStorage; in Tauri, swap this
- * for SQLite (tauri-plugin-sql) without changing the store.
+ * Legacy localStorage persistence. Data now lives in IndexedDB (see
+ * sync/engine.ts); this is only read once to migrate older saves.
  */
 
 export interface Persisted {

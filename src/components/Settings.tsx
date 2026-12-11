@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { setPref, usePrefs, type Accent, type Font, type Theme } from "../lib/prefs";
 import { Icon } from "./Icon";
+import { installApp, isIos, usePwa } from "../pwa";
 
 export const useSettings = create<{ open: boolean }>(() => ({ open: false }));
 export const openSettings = () => useSettings.setState({ open: true });
@@ -32,6 +33,7 @@ const ACCENTS: { value: Accent; label: string; color: string }[] = [
 export function Settings() {
   const open = useSettings((s) => s.open);
   const prefs = usePrefs();
+  const pwa = usePwa();
 
   useEffect(() => {
     if (!open) return;
@@ -102,6 +104,19 @@ export function Settings() {
             ))}
           </div>
         </section>
+
+        {!pwa.installed && (pwa.canInstall || isIos) && (
+          <section className="set-group">
+            <h2>App</h2>
+            {pwa.canInstall ? (
+              <button className="btn primary" onClick={() => void installApp()}>
+                Install Ranting
+              </button>
+            ) : (
+              <p className="set-note">On iPhone: tap Share, then “Add to Home Screen”.</p>
+            )}
+          </section>
+        )}
 
         <p className="set-note">Saved on this device.</p>
       </div>

@@ -10,6 +10,8 @@ import { Login } from "./components/Login";
 import { QuickCapture, openCapture } from "./components/QuickCapture";
 import { Icon } from "./components/Icon";
 import { Settings, openSettings } from "./components/Settings";
+import { DrawerBackdrop } from "./components/Drawer";
+import { UpdateToast } from "./components/UpdateToast";
 import { useSync } from "./sync/engine";
 import "./App.css";
 
@@ -59,11 +61,13 @@ export default function App() {
   return (
     <div className="app">
       <Sidebar />
+      <DrawerBackdrop />
       <main className="main">{view === "outline" ? <Outline /> : view === "board" ? <Board /> : <TaskView view={view} />}</main>
       <CommandMenu />
       <SearchPalette />
       <QuickCapture />
       <Settings />
+      <UpdateToast />
       <button className="fab" aria-label="Quick add (Q)" title="Quick add (Q)" onClick={openCapture}>
         <Icon name="plus" size={22} />
       </button>

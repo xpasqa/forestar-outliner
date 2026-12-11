@@ -4,6 +4,7 @@ import { ROOT } from "../types";
 import { NodeItem } from "./NodeItem";
 import { Chips } from "./Chips";
 import { Icon } from "./Icon";
+import { MenuButton } from "./Drawer";
 import { InboxTriage } from "./InboxTriage";
 import { findInbox } from "../lib/project";
 
@@ -97,8 +98,9 @@ export function Outline() {
 
   return (
     <div className="outline">
-      <header className="topbar" data-tauri-drag-region>
-        <nav className="crumbs" data-tauri-drag-region>
+      <header className="topbar">
+        <MenuButton />
+        <nav className="crumbs">
           {zoomId !== ROOT ? (
             <>
               {trail.map((a) => (

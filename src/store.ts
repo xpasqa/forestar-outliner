@@ -178,7 +178,7 @@ export function seed(): { nodes: Nodes } {
   add(proj, "Build the outline editor", { todo: true, done: true, priority: 1 });
   add(proj, "Add todos, priorities & dates", { todo: true, priority: 1, due: t });
   add(proj, "AI integration: guide, break down, explore", { todo: true, priority: 2, due: addDays(t, 2) });
-  add(proj, "Wrap it as a Mac app with Tauri", { todo: true, due: addDays(t, 5) });
+  add(proj, "Install Ranting on your phone (Add to Home Screen)", { todo: true, due: addDays(t, 5) });
   add(proj, "Find 5 people to test it", { todo: true, priority: 3, due: addDays(t, -1) });
 
   const ideas = add(ROOT, "Ideas");
@@ -186,9 +186,9 @@ export function seed(): { nodes: Nodes } {
   add(ideas, "Sync across devices (local-first)");
   add(ideas, "Weekly review template");
 
-  const rust = add(ROOT, "Learn Rust basics for Tauri", { section: true });
-  add(rust, "Read the Tauri 2 getting-started guide", { todo: true, due: addDays(t, 7) });
-  add(rust, "Write a command that talks to the frontend", { todo: true });
+  const personal = add(ROOT, "Personal", { section: true });
+  add(personal, "Plan the week", { todo: true, due: addDays(t, 7) });
+  add(personal, "Read 20 pages", { todo: true });
   return { nodes };
 }
 

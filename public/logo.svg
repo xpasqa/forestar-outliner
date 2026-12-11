@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ranting: a twig whose branches end in bullets, like an outline. -->
+  <rect width="512" height="512" rx="112" fill="#5b4bf0"/>
+  <g fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M176 112v288"/>
+    <path d="M176 190c0 40 30 60 78 60"/>
+    <path d="M176 300c0 40 30 60 78 60"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="176" cy="112" r="34"/>
+    <circle cx="300" cy="250" r="34"/>
+    <circle cx="300" cy="360" r="34"/>
+  </g>
+  <rect x="352" y="236" width="70" height="28" rx="14" fill="#fff" opacity=".55"/>
+  <rect x="352" y="346" width="48" height="28" rx="14" fill="#fff" opacity=".55"/>
+</svg>

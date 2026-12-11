@@ -5,6 +5,7 @@ import { projectColor, projectOf } from "../lib/project";
 import { ROOT, type OutlineNode, type Status } from "../types";
 import { collectTasks } from "./TaskView";
 import { Icon } from "./Icon";
+import { MenuButton } from "./Drawer";
 
 const COLUMNS: { status: Status; title: string; empty: string }[] = [
   { status: "todo", title: "To do", empty: "Nothing waiting" },
@@ -40,7 +41,8 @@ export function Board() {
 
   return (
     <div className="outline">
-      <header className="topbar" data-tauri-drag-region>
+      <header className="topbar">
+        <MenuButton />
         <span className="crumb-static">
           <Icon name="board" size={14} /> Board
         </span>

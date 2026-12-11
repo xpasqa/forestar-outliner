@@ -1,54 +1,50 @@
 # Ranting
 
-A Workflowy-style outliner with todos (priority, due dates, todo sections) and AI actions (guide, break down, explore).
-Prototype: React + TypeScript + Zustand, wrapped with Tauri 2 for the Mac app.
+An outliner where every first-level bullet is a project, with todos (priorities, dates, Today / This week / Board views) and AI that helps you break work down, tidy quick notes, pick what to do next and sort your Inbox.
 
-## Run
+- **Web app / PWA**: React + TypeScript + Zustand. Installable on phones and desktop, works offline (IndexedDB + service worker).
+- **API**: Go + Postgres. Magic-link sign-in, offline-first sync with realtime updates, AI proxy (SumoPod, OpenAI-compatible).
+
+Design notes: [docs/backend-architecture.md](docs/backend-architecture.md).
+
+## Run locally
 
 ```bash
 pnpm install
-pnpm dev          # web version at http://localhost:1420
-pnpm tauri dev    # Mac app (needs Rust: https://rustup.rs)
-pnpm tauri build  # build .app / .dmg
+docker compose up --build -d   # Postgres + API on :8080 (sign-in links appear in `docker compose logs api`)
+pnpm dev                       # web app on http://localhost:1420
 ```
 
-## Structure
+AI needs a key: run `bash scripts/set-ai-key.sh` (saves it to the git-ignored `.env` and restarts the API).
 
-| File | What it does |
-|---|---|
-| `src/store.ts` | All outline data & actions (normalized tree, undo/redo, AI streaming into ghost nodes) |
-| `src/lib/parse.ts` | Inline syntax: `# ` (or `[] `) to make a todo, `!1`–`!4`, `@today`, `@tom`, `@weekend`, `@nextweek`, `@nextmonth`, `@fri`, `@20/12`, `@+3` |
-| `src/lib/ai.ts` | AI layer (mocked). Replace `runAi` with a backend call |
-| `src/lib/storage.ts` | Persistence (localStorage now, SQLite via Tauri later) |
-| `src/components/NodeItem.tsx` | Per-bullet editor + all keyboard shortcuts |
-| `src/components/CommandMenu.tsx` | ⌘J menu: AI and bullet actions |
-| `src/components/SearchPalette.tsx` | ⌘K search palette with filters |
-| `src/components/TaskView.tsx` | Today / Priority 1 / Overdue / All todos views |
+PWA (service worker, install, offline) only runs in a production build:
+
+```bash
+pnpm build && pnpm preview     # http://localhost:4173
+```
+
+## Tests
+
+```bash
+pnpm test                                                                  # sync model (Vitest)
+cd server && TEST_DATABASE_URL='postgres://bulet:bulet@localhost:5433/bulet_test?sslmode=disable' go test ./...
+```
 
 ## Shortcuts
 
 | Key | Action |
 |---|---|
+| Q | Quick add (AI tidies dates, priority and project) |
 | Enter / Tab / ⇧Tab | New bullet / indent / outdent |
-| ⌫ at line start | Merge into previous bullet / delete empty bullet |
 | ⌘Enter | Complete (or turn into a todo) |
-| ⌘K / ⌘F | Search (filters: `!1`, `is:open`, `is:done`, `is:todo`, `@today`, `@overdue`) |
-| ⌘J | AI & bullet actions (G = guide, B = break down, E = explore) |
-| Drag a bullet dot | Move it: drop on the top half = above, bottom half = below, bottom-right = inside |
+| ⌘K | Search (filters: `!1`, `is:open`, `is:done`, `is:todo`, `@today`, `@overdue`) |
+| ⌘J | AI & bullet actions (guide, break down, explore) |
 | ⌘] / ⌘[ | Zoom in / out |
 | ⌘↑ / ⌘↓ | Collapse / expand |
 | ⌘⇧↑ / ⌘⇧↓ | Move bullet up / down |
 | ⌘Z / ⌘⇧Z | Undo / redo |
+| ⌘, | Settings (theme, font, accent) |
 
-## Date tokens
+## Inline syntax
 
-| Token | Resolves to |
-|---|---|
-| `@today` | Today |
-| `@tom`, `@tmr`, `@tomorrow` | Tomorrow |
-| `@weekend` | Coming Saturday (today if it's the weekend) |
-| `@nextweek` | Next Monday |
-| `@nextmonth` | 1st of next month |
-| `@mon` … `@sun` | Next occurrence of that weekday |
-| `@+3` | 3 days from now |
-| `@20/12`, `@2027-01-05` | That date (day/month) |
+`# ` or `[] ` at the start makes a todo. `!1`–`!4` sets priority. Dates: `@today`, `@tom`, `@weekend`, `@nextweek`, `@nextmonth`, `@mon`…`@sun`, `@+3`, `@20/12`, `@2027-01-05`.

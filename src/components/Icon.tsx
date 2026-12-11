@@ -16,6 +16,7 @@ const PATHS: Record<string, string> = {
   split: "M3 3h4v4H3zM9 9h4v4H9zM5 7v4h4",
   board: "M2.5 3h3.5v10H2.5zM6.5 3H10v6H6.5zM10.5 3H14v8h-3.5z",
   gear: "M8 5.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1",
+  menu: "M2.5 4h11M2.5 8h11M2.5 12h11",
   plus: "M8 3v10M3 8h10",
   search:"M7 2.5a4.5 4.5 0 110 9 4.5 4.5 0 010-9zM10.5 10.5L14 14",
 };

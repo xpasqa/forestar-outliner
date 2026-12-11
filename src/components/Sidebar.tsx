@@ -2,6 +2,7 @@ import { useStore } from "../store";
 import { ROOT, type View } from "../types";
 import { projectColor, projectOf, projectStats } from "../lib/project";
 import { Icon } from "./Icon";
+import { closeDrawer, useDrawer } from "./Drawer";
 import { SyncBadge } from "./SyncBadge";
 import { openCapture } from "./QuickCapture";
 import { openSettings } from "./Settings";
@@ -15,6 +16,7 @@ export function Sidebar() {
   const top = useStore((s) => s.nodes[ROOT]?.children ?? EMPTY);
   const nodes = useStore((s) => s.nodes);
   const counts = useViewCounts();
+  const drawerOpen = useDrawer((s) => s.open);
 
   const go = (v: View) => {
     const st = useStore.getState();
@@ -35,8 +37,12 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="sidebar">
-      <div className="brand" data-tauri-drag-region>
+    <aside
+      className={`sidebar${drawerOpen ? " is-open" : ""}`}
+      // On phones, picking a page closes the drawer.
+      onClickCapture={(e) => (e.target as HTMLElement).closest(".nav button, .search-btn") && closeDrawer()}
+    >
+      <div className="brand">
         <span className="logo">
           <span />
         </span>
