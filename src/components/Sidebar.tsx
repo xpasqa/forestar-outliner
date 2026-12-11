@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+import { usePrefs } from "../lib/prefs";
 import { useStore } from "../store";
 import { ROOT, type View } from "../types";
 import { projectColor, projectOf, projectStats } from "../lib/project";
@@ -17,6 +19,12 @@ export function Sidebar() {
   const nodes = useStore((s) => s.nodes);
   const counts = useViewCounts();
   const drawerOpen = useDrawer((s) => s.open);
+  const collapsed = usePrefs((p) => p.sidebar) === "closed";
+  const [peek, setPeek] = useState(false);
+  const peekTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => {
+    if (!collapsed) setPeek(false);
+  }, [collapsed]);
   const hideCompleted = useStore((s) => s.hideCompleted);
 
   const go = (v: View) => {
@@ -39,7 +47,16 @@ export function Sidebar() {
 
   return (
     <aside
-      className={`sidebar${drawerOpen ? " is-open" : ""}`}
+      className={`sidebar${drawerOpen ? " is-open" : ""}${peek ? " is-peek" : ""}`}
+      // Collapsed on desktop: resting on the rail opens the full sidebar over the page.
+      onMouseEnter={() => {
+        clearTimeout(peekTimer.current);
+        if (collapsed) peekTimer.current = setTimeout(() => setPeek(true), 150);
+      }}
+      onMouseLeave={() => {
+        clearTimeout(peekTimer.current);
+        setPeek(false);
+      }}
       // On phones, picking a page closes the drawer.
       onClickCapture={(e) => (e.target as HTMLElement).closest(".nav button, .search-btn") && closeDrawer()}
     >
