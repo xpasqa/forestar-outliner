@@ -165,15 +165,15 @@ kbd { font-family: inherit; }
 .empty-start:hover { color: var(--ink); }
 
 /* ───────── Node ───────── */
-.children { margin-left: 54px; position: relative; }
+.children { margin-left: 30px; position: relative; }
 .children::before {
-  content: ""; position: absolute; left: -42px; top: 2px; bottom: 2px; /* under the parent's dot */
+  content: ""; position: absolute; left: -16px; top: 2px; bottom: 2px;
   width: 1px; background: var(--line);
 }
 
 .row { position: relative; display: flex; align-items: flex-start; gap: 6px; min-height: 30px; padding: 2px 0; border-radius: 6px; }
 .caret-btn {
-  position: absolute; left: -14px; top: 7px;
+  position: absolute; left: -23px; top: 7px;
   width: 16px; height: 16px; display: grid; place-items: center; border-radius: 4px;
   color: var(--ink-3); opacity: 0; transition: opacity 0.12s, transform 0.15s;
   transform: rotate(90deg);
@@ -602,33 +602,5 @@ html, body { overflow-x: clip; } /* nothing may push the page sideways and clip 
   :root[data-sidebar="closed"] .menu-btn { display: grid; }
 }
 
-/* ───────── ••• bullet menu (Workflowy-style) ───────── */
-/* Leaf rows: ••• sits right next to the bullet (in the fold arrow's spot).
-   Rows with children: ••• goes left of the arrow, still inside the guide line. */
-.more-btn {
-  position: absolute; left: -15px; top: 6px; width: 18px; height: 18px; border-radius: 50%;
-  display: grid; place-items: center; color: var(--ink-3); opacity: 0; transition: opacity .12s, background .12s;
-}
-.row:hover .more-btn, .row:focus-within .more-btn { opacity: 1; }
-.more-btn:hover { background: var(--hover); color: var(--ink); }
-.row:has(.caret-btn:not(.is-empty)) .more-btn { left: -33px; }
-.bullet-menu {
-  position: fixed; z-index: 70; min-width: 230px; padding: 5px; border-radius: 12px;
-  background: var(--menu); border: 1px solid var(--line); box-shadow: var(--shadow);
-}
-.bullet-menu-group + .bullet-menu-group { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--line); }
-.bullet-menu-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 8px; font-size: 13.5px; text-align: left; color: var(--ink); }
-.bullet-menu-item svg { color: var(--ink-3); flex: none; }
-.bullet-menu-item span { flex: 1; }
-.bullet-menu-item kbd { font-size: 11.5px; color: var(--ink-3); }
-.bullet-menu-item:hover { background: var(--hover); }
-.bullet-menu-item.danger, .bullet-menu-item.danger svg { color: var(--p1); }
-.bullet-menu-item.danger:hover { background: color-mix(in srgb, var(--p1) 10%, transparent); }
-@media (max-width: 640px) {
-  .children { margin-left: 50px; }
-  .children::before { left: -38px; }
-  .tree, .task-group { padding-left: 40px; }
-}
-
 /* No focus ring after a mouse click on the small row buttons (keyboard focus still shows one). */
-.more-btn:focus:not(:focus-visible), .caret-btn:focus:not(:focus-visible), .bullet:focus:not(:focus-visible) { outline: none; }
+.caret-btn:focus:not(:focus-visible), .bullet:focus:not(:focus-visible) { outline: none; }
