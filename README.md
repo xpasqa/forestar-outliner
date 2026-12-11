@@ -68,3 +68,15 @@ cd server && TEST_DATABASE_URL='postgres://bulet:bulet@localhost:5433/bulet_test
 ## Inline syntax
 
 `# ` or `[] ` at the start makes a todo. `!1`–`!4` sets priority. Dates: `@today`, `@tom`, `@weekend`, `@nextweek`, `@nextmonth`, `@mon`…`@sun`, `@+3`, `@20/12`, `@2027-01-05`.
+
+## Self-hosting
+
+Forestar runs anywhere Docker does: `docker compose up -d` starts Postgres and the API. Serve the built web app (`pnpm build` → `dist/`) from the same origin as the API, set `FORESTAR_ENV=prod`, `FORESTAR_BASE_URL` and `FORESTAR_SECRET_KEY`, and put it behind HTTPS. See [SECURITY.md](SECURITY.md) for hardening notes.
+
+## Contributing
+
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); look for **good first issue** labels if you're new. Please follow the [code of conduct](CODE_OF_CONDUCT.md) and report security problems privately ([SECURITY.md](SECURITY.md)).
+
+## License
+
+Forestar is free software under the [GNU Affero General Public License v3.0](LICENSE). You can use, study, change and self-host it. If you run a modified version as a service for others, you must share your changes under the same license.
