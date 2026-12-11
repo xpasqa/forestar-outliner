@@ -417,7 +417,6 @@ kbd { font-family: inherit; }
   .home-head, .title-row { margin-left: 2px; } /* lines up with the bullets */
   /* 16px inputs stop iOS from zooming in on focus. */
   .title, .capture-row input, .field input { font-size: 16px; }
-  .fab { right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); }
 }
 
 /* Touch screens have no hover: show collapse arrows; the AI button appears on the row being edited. */
@@ -576,9 +575,6 @@ mark { background: color-mix(in srgb, var(--p2) 28%, transparent); color: inheri
 .capture-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 .capture-added .task-proj { font-size: 12px; }
 .capture-hint { margin: 0; padding: 12px 24px 14px; font-size: 13px; color: var(--ink-3); border-top: 1px solid var(--line); }
-.fab { position: fixed; right: 22px; bottom: 22px; z-index: 30; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 40%, transparent); transition: transform .12s; }
-.fab:hover { transform: scale(1.06); }
-.fab:active { transform: scale(.96); }
 
 /* ───────── Focus ───────── */
 .focus { margin: 0 0 24px 30px; }
@@ -694,7 +690,6 @@ html, body { overflow-x: clip; } /* nothing may push the page sideways and clip 
 }
 .kbd-btn:active { background: var(--hover); color: var(--ink); }
 .kbd-sep { flex: none; width: 1px; height: 22px; background: var(--line); }
-body.has-kbd-bar .fab { display: none; }
 body.has-kbd-bar .main { padding-bottom: 72px; }
 
 /* ── Phone tab bar: five icons at thumb reach ── */
@@ -715,7 +710,6 @@ body.has-kbd-bar .main { padding-bottom: 72px; }
   .tab:active:not(:disabled) { transform: scale(.9); color: var(--ink); }
   .tab:disabled { opacity: .3; }
   .tab.is-active { color: var(--accent); }
-  .fab { display: none; }
   .main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   body.has-kbd-bar .tabbar { display: none; }
 }

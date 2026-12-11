@@ -10,7 +10,6 @@ import { CommandMenu } from "./components/CommandMenu";
 import { SearchPalette } from "./components/SearchPalette";
 import { Login } from "./components/Login";
 import { QuickCapture, openCapture } from "./components/QuickCapture";
-import { Icon } from "./components/Icon";
 import { Settings, openSettings } from "./components/Settings";
 import { DrawerBackdrop, toggleSidebar } from "./components/Drawer";
 import { UpdateToast } from "./components/UpdateToast";
@@ -78,9 +77,6 @@ export default function App() {
       <TabBar />
       <Settings />
       <UpdateToast />
-      <button className="fab" aria-label="Plant a seed (Q)" title="Plant a seed (Q)" onClick={openCapture}>
-        <Icon name="plus" size={22} />
-      </button>
       {showLogin && <Login />}
     </div>
   );
