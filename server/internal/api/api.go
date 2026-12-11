@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xpasqa/forestar/server/internal/ai"
-	"github.com/xpasqa/forestar/server/internal/auth"
-	"github.com/xpasqa/forestar/server/internal/config"
-	"github.com/xpasqa/forestar/server/internal/realtime"
-	"github.com/xpasqa/forestar/server/internal/secret"
-	"github.com/xpasqa/forestar/server/internal/syncsvc"
+	"github.com/xpasqa/forestar-outliner/server/internal/ai"
+	"github.com/xpasqa/forestar-outliner/server/internal/auth"
+	"github.com/xpasqa/forestar-outliner/server/internal/config"
+	"github.com/xpasqa/forestar-outliner/server/internal/realtime"
+	"github.com/xpasqa/forestar-outliner/server/internal/secret"
+	"github.com/xpasqa/forestar-outliner/server/internal/syncsvc"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"

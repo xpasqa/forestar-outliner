@@ -9,7 +9,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/xpasqa/forestar/server/internal/config"
+	"github.com/xpasqa/forestar-outliner/server/internal/config"
 )
 
 func TestAIKeyIsNeverReturnedAndStoredEncrypted(t *testing.T) {

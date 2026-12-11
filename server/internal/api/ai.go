@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/xpasqa/forestar/server/internal/ai"
+	"github.com/xpasqa/forestar-outliner/server/internal/ai"
 )
 
 // aiSuggest streams AI suggestions for a bullet as Server-Sent Events,

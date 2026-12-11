@@ -18,12 +18,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/xpasqa/forestar/server/internal/auth"
-	"github.com/xpasqa/forestar/server/internal/config"
-	"github.com/xpasqa/forestar/server/internal/db"
-	"github.com/xpasqa/forestar/server/internal/realtime"
-	"github.com/xpasqa/forestar/server/internal/secret"
-	"github.com/xpasqa/forestar/server/internal/syncsvc"
+	"github.com/xpasqa/forestar-outliner/server/internal/auth"
+	"github.com/xpasqa/forestar-outliner/server/internal/config"
+	"github.com/xpasqa/forestar-outliner/server/internal/db"
+	"github.com/xpasqa/forestar-outliner/server/internal/realtime"
+	"github.com/xpasqa/forestar-outliner/server/internal/secret"
+	"github.com/xpasqa/forestar-outliner/server/internal/syncsvc"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )

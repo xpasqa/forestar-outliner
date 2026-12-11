@@ -1,4 +1,4 @@
-module github.com/xpasqa/forestar/server
+module github.com/xpasqa/forestar-outliner/server
 
 go 1.26.5
 

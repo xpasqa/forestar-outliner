@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/xpasqa/forestar/server/internal/ai"
+	"github.com/xpasqa/forestar-outliner/server/internal/ai"
 
 	"github.com/google/uuid"
 )

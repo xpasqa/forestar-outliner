@@ -11,7 +11,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/xpasqa/forestar/server/internal/ai"
+	"github.com/xpasqa/forestar-outliner/server/internal/ai"
 )
 
 // Bring your own key: every user plugs in their own OpenAI-compatible provider.
