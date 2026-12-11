@@ -1,0 +1,67 @@
+# Builds Forestar for macOS (Apple Silicon + Intel) and publishes a GitHub Release.
+# Release = bump desktop/package.json "version", commit, then push a matching tag:
+#   git tag desktop-v0.1.0 && git push origin desktop-v0.1.0
+name: Desktop release
+
+on:
+  push:
+    tags: ['desktop-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: corepack enable
+
+      - name: Tag matches package version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          v="$(node -p 'require("./package.json").version')"
+          [ "desktop-v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != desktop-v$v"; exit 1; }
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forestar-mac
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(node -p 'require("./package.json").version')"
+          cat > notes.md <<NOTES
+          Forestar for macOS ${v}.
+
+          **Download:** \`Forestar-${v}-arm64.dmg\` for Apple Silicon (M1 and newer), \`Forestar-${v}-x64.dmg\` for Intel Macs.
+
+          The app opens https://forestar.my.id and stays in sync with the web app and your other devices. After the first launch it also works offline.
+
+          **First launch:** the app is not notarized by Apple yet, so macOS blocks it the first time. Open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Or run:
+          \`\`\`
+          xattr -dr com.apple.quarantine /Applications/Forestar.app
+          \`\`\`
+          NOTES
+          sed -i '' 's/^          //' notes.md
+          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/*.zip \
+            --title "Forestar for macOS ${v}" --notes-file notes.md

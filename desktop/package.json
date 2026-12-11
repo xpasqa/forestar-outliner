@@ -1,0 +1,48 @@
+{
+  "name": "forestar-desktop",
+  "productName": "Forestar",
+  "version": "0.1.0",
+  "description": "Forestar for macOS: grow your forest of knowledge",
+  "license": "AGPL-3.0-only",
+  "author": "Forestar",
+  "private": true,
+  "main": "main.js",
+  "packageManager": "pnpm@12.9.1",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac --arm64 --x64 --publish never"
+  },
+  "build": {
+    "appId": "id.my.forestar.desktop",
+    "productName": "Forestar",
+    "copyright": "Forestar contributors, AGPL-3.0",
+    "files": [
+      "main.js",
+      "offline.html",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Forestar-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "Forestar ${version}",
+      "artifactName": "Forestar-${version}-${arch}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

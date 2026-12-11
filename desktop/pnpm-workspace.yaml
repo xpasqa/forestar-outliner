@@ -1,0 +1,5 @@
+# Own workspace root (separate from the web app). Install scripts allowed:
+allowBuilds:
+  electron: true          # downloads the Electron binary
+  electron-winstaller: false
+  dmg-license: false

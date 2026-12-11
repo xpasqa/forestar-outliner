@@ -12,3 +12,4 @@ server/**/*_test.go
 .claude
 .vscode
 .wrangler
+desktop

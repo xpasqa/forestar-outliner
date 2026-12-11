@@ -47,6 +47,12 @@ Forestar is built in that shape:
 - **Yours to shape.** System, Light, Dark and Cream themes, two fonts, six accent colours.
 - **Private by design.** Passwords are hashed with argon2id, sessions live in HttpOnly cookies, and your AI key is encrypted on the server and never shown again.
 
+## Desktop app (macOS)
+
+Download the `.dmg` for your Mac from [Releases](https://github.com/xpasqa/forestar-outliner/releases): `arm64` for Apple Silicon, `x64` for Intel. The app is not notarized yet, so on first launch open **System Settings → Privacy & Security** and click **Open Anyway**.
+
+To build it yourself: `cd desktop && pnpm install && pnpm dist`. Set `FORESTAR_URL` when running `pnpm start` to point it at your own server.
+
 ## Quick start
 
 Requirements: Node 20+, [pnpm](https://pnpm.io), Go 1.26+ and Docker.
@@ -122,6 +128,8 @@ Read more in [docs/backend-architecture.md](docs/backend-architecture.md).
 | `app/index.html`, `src/` | The app |
 | `src/sync/` | Offline-first sync engine |
 | `server/` | Go API (auth, sync, realtime, AI) |
+| `desktop/` | macOS app (Electron) |
+| `deploy/fisip/` | Production deploy (GHCR image, shared Caddy + Postgres) |
 | `docs/` | Design notes |
 
 ## Self-hosting
