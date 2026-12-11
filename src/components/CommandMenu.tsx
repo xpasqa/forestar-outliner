@@ -29,12 +29,12 @@ export function CommandMenu() {
     const id = node.id;
     return [
       { key: "guide", group: "AI", icon: "compass", label: "Guide me", hint: "Suggest next steps", shortcut: "G", run: () => st.startAi(id, "guide") },
-      { key: "breakdown", group: "AI", icon: "split", label: "Break down", hint: "Split into concrete subtasks", shortcut: "B", run: () => st.startAi(id, "breakdown") },
-      { key: "explore", group: "AI", icon: "search", label: "Explore", hint: "Questions, angles, risks", shortcut: "E", run: () => st.startAi(id, "explore") },
+      { key: "breakdown", group: "AI", icon: "split", label: "Grow branches", hint: "Split into concrete subtasks", shortcut: "B", run: () => st.startAi(id, "breakdown") },
+      { key: "explore", group: "AI", icon: "search", label: "Grow leaves", hint: "Questions, angles, risks", shortcut: "E", run: () => st.startAi(id, "explore") },
       node.todo
         ? { key: "untodo", group: "Edit", icon: "x", label: "Remove checkbox", run: () => st.patch(id, { todo: undefined, done: undefined }) }
         : { key: "todo", group: "Edit", icon: "check", label: "Make todo", hint: "# at start", run: () => st.patch(id, { todo: true }) },
-      { key: "section", group: "Edit", icon: "section", label: node.section ? "Unmake todo section" : "Make todo section", hint: "Children become tasks", run: () => st.toggleSection(id) },
+      { key: "section", group: "Edit", icon: "section", label: node.section ? "Unmake branch" : "Make branch", hint: "Bold, shows how many leaves bloomed", run: () => st.toggleSection(id) },
       { key: "p1", group: "Edit", icon: "flag", label: "Priority P1", hint: "!1", run: () => st.patch(id, { priority: 1, todo: true }) },
       { key: "p2", group: "Edit", icon: "flag", label: "Priority P2", hint: "!2", run: () => st.patch(id, { priority: 2, todo: true }) },
       { key: "p3", group: "Edit", icon: "flag", label: "Priority P3", hint: "!3", run: () => st.patch(id, { priority: 3, todo: true }) },

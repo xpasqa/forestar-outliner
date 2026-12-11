@@ -37,7 +37,7 @@ export function Chips({ node, doneCount }: { node: OutlineNode; doneCount: numbe
   return (
     <span className="chips">
       {showProgress && (
-        <span className="chip progress" title={`${done} of ${total} done`}>
+        <span className="chip progress" title={`${done} of ${total} bloomed`}>
           <span className="bar">
             <span style={{ width: `${(done / total) * 100}%` }} />
           </span>

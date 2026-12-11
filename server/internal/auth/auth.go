@@ -128,7 +128,7 @@ func (s *Service) Verify(ctx context.Context, token, userAgent string) (User, st
 			return err
 		}
 		if created {
-			if _, err := CreateWorkspace(ctx, tx, u.ID, "Personal"); err != nil {
+			if _, err := CreateWorkspace(ctx, tx, u.ID, "My forest"); err != nil {
 				return err
 			}
 		}

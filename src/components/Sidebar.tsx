@@ -49,7 +49,7 @@ export function Sidebar() {
 
       <button className="search-btn capture-btn" onClick={openCapture}>
         <Icon name="plus" size={14} />
-        <span>Quick add</span>
+        <span>Plant a seed</span>
         <kbd>Q</kbd>
       </button>
 

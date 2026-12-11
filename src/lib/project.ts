@@ -6,13 +6,23 @@ import { ROOT, type Nodes, type OutlineNode } from "../types";
  * derived from the tree, never stored, so moving a bullet re-homes it for free.
  */
 
-/** The Inbox project, where quick-captured tasks land. */
+/** The Seeds trunk, where newly planted ideas land ("Inbox" in older data). */
 export function findInbox(nodes: Nodes): OutlineNode | null {
   for (const id of nodes[ROOT]?.children ?? []) {
     const n = nodes[id];
-    if (n && !n.ghost && n.text.trim().toLowerCase() === "inbox") return n;
+    if (n && !n.ghost && SEED_NAMES.includes(n.text.trim().toLowerCase())) return n;
   }
   return null;
+}
+
+export const SEED_NAMES = ["seeds", "inbox"];
+
+/** Rename an older "Inbox" trunk to "Seeds" (once, when the tree loads). */
+export function renameInboxToSeeds(nodes: Nodes): void {
+  for (const id of nodes[ROOT]?.children ?? []) {
+    const n = nodes[id];
+    if (n && n.text.trim() === "Inbox") n.text = "Seeds";
+  }
 }
 
 export const isProject = (n: OutlineNode | undefined): boolean => !!n && n.parentId === ROOT;
@@ -75,10 +85,10 @@ export function migrateTopLevelTasks(nodes: Nodes, makeId: () => string): void {
   const loose = root.children.filter((id) => nodes[id]?.todo);
   if (!loose.length) return;
 
-  let inbox = root.children.map((id) => nodes[id]).find((n) => n && !n.todo && n.text.trim().toLowerCase() === "inbox");
+  let inbox = root.children.map((id) => nodes[id]).find((n) => n && !n.todo && SEED_NAMES.includes(n.text.trim().toLowerCase()));
   if (!inbox) {
     const id = makeId();
-    inbox = { id, text: "Inbox", parentId: ROOT, children: [], section: true, createdAt: Date.now() };
+    inbox = { id, text: "Seeds", parentId: ROOT, children: [], section: true, createdAt: Date.now() };
     nodes[id] = inbox;
     root.children.unshift(id);
   }

@@ -110,7 +110,7 @@ export function FocusCard() {
           </header>
           {note && <p className="focus-note">{note}</p>}
           {shown.length === 0 ? (
-            <p className="focus-note">{picks.length ? "All done. Nice." : "No open tasks yet."}</p>
+            <p className="focus-note">{picks.length ? "Everything bloomed. Nice." : "No open tasks yet."}</p>
           ) : (
             <ol className="focus-list">
               {shown.map((p) => {

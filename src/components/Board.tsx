@@ -10,7 +10,7 @@ import { MenuButton } from "./Drawer";
 const COLUMNS: { status: Status; title: string; empty: string }[] = [
   { status: "todo", title: "To do", empty: "Nothing waiting" },
   { status: "doing", title: "Doing", empty: "Drag a card here when you start it" },
-  { status: "done", title: "Done", empty: "Finished tasks land here" },
+  { status: "done", title: "Bloomed", empty: "Finished tasks bloom here" },
 ];
 
 const statusOf = (n: OutlineNode): Status => (n.done ? "done" : n.doing ? "doing" : "todo");

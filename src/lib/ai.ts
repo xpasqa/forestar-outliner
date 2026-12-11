@@ -23,8 +23,8 @@ export interface AiContext {
 
 export const AI_LABEL: Record<AiAction, string> = {
   guide: "Guiding",
-  breakdown: "Breaking down",
-  explore: "Exploring",
+  breakdown: "Growing branches",
+  explore: "Growing leaves",
 };
 
 const sleep = (ms: number, signal?: AbortSignal) =>

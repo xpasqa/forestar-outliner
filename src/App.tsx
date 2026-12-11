@@ -40,7 +40,7 @@ export default function App() {
       // Undo/redo when focus is outside the editor.
       const target = e.target as HTMLElement;
       if (target.closest("textarea, input")) return;
-      // Q: quick add (like Todoist), when not typing somewhere.
+      // Q: plant a seed (quick add), when not typing somewhere.
       if (!mod && !e.altKey && key === "q") {
         e.preventDefault();
         openCapture();
@@ -68,7 +68,7 @@ export default function App() {
       <QuickCapture />
       <Settings />
       <UpdateToast />
-      <button className="fab" aria-label="Quick add (Q)" title="Quick add (Q)" onClick={openCapture}>
+      <button className="fab" aria-label="Plant a seed (Q)" title="Plant a seed (Q)" onClick={openCapture}>
         <Icon name="plus" size={22} />
       </button>
       {showLogin && <Login />}

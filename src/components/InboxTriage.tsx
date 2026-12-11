@@ -12,7 +12,7 @@ interface Move {
   project: string;
 }
 
-/** Suggest a project for each Inbox task; move them with one click. */
+/** Suggest a trunk for each seed; graft them with one click. */
 export function InboxTriage() {
   const nodes = useStore((s) => s.nodes);
   const signedIn = useSync((s) => !!s.user);
@@ -38,13 +38,13 @@ export function InboxTriage() {
         projects: projects.map((p) => ({ id: p.id, name: p.text })),
       });
       setMoves(res);
-      if (!res.length) setNote("No clear match. These tasks can stay in Inbox for now.");
+      if (!res.length) setNote("No clear match. These seeds can wait here for now.");
     } catch (e) {
       setNote(
         e instanceof AiUnavailable
           ? signedIn
-            ? "Add your AI key in Settings to sort with AI."
-            : "Sign in to let AI sort your Inbox."
+            ? "Add your AI key in Settings to graft with AI."
+            : "Sign in to let AI graft your seeds."
           : (e as Error).message,
       );
     } finally {
@@ -61,10 +61,10 @@ export function InboxTriage() {
         <div className="triage-bar">
           <Icon name="sparkle" size={14} />
           <span>
-            {tasks.length} task{tasks.length === 1 ? "" : "s"} in Inbox
+            {tasks.length} seed{tasks.length === 1 ? "" : "s"} waiting
           </span>
           <button className="link" onClick={ask} disabled={busy}>
-            {busy ? "Sorting…" : "Sort into trunks"}
+            {busy ? "Grafting…" : "Graft into trunks"}
           </button>
           {note && (
             <span className="triage-note">
@@ -86,9 +86,9 @@ export function InboxTriage() {
         <div className="triage-panel">
           <header>
             <Icon name="sparkle" size={14} />
-            <span>Suggested moves</span>
+            <span>Suggested grafts</span>
             <button className="btn primary small" onClick={() => pending.forEach(move)}>
-              Move all ({pending.length})
+              Graft all ({pending.length})
             </button>
             <button className="link" onClick={() => setMoves(null)}>
               Close
@@ -105,10 +105,10 @@ export function InboxTriage() {
                     <i style={{ background: projectColor(p.id) }} />
                     {p.text}
                   </span>
-                  <button className="mini ok" title="Move" onClick={() => move(m)}>
+                  <button className="mini ok" title="Graft" onClick={() => move(m)}>
                     <Icon name="check" />
                   </button>
-                  <button className="mini no" title="Keep in Inbox" onClick={() => skip(m)}>
+                  <button className="mini no" title="Keep as a seed" onClick={() => skip(m)}>
                     <Icon name="x" />
                   </button>
                 </li>

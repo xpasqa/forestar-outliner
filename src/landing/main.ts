@@ -103,7 +103,7 @@ function renderItem(it: Item, project: boolean): string {
     </div>
     ${hasKids ? `<div class="kids">
       ${(it.kids ?? []).map((k) => renderItem(k, false)).join("")}
-      ${thinking === it.id ? `<div class="thinking"><i></i><i></i><i></i> Breaking down…</div>` : ""}
+      ${thinking === it.id ? `<div class="thinking"><i></i><i></i><i></i> Growing branches…</div>` : ""}
       ${ghostKids && !thinking ? `<div class="ai-bar"><span>✦ AI draft</span><button data-act="accept">Accept all</button><button data-act="discard">Discard</button></div>` : ""}
     </div>` : ""}
   </div>`;

@@ -89,7 +89,7 @@ export function QuickCapture() {
     const id = st.capture(item);
     const nodes = useStore.getState().nodes;
     const project = nodes[nodes[id]?.parentId ?? ""] ?? findInbox(nodes);
-    setAdded((a) => [{ id, text: item.text, project: project?.text ?? "Inbox", projectId: project?.id ?? "", due: item.due, priority: item.priority }, ...a].slice(0, 5));
+    setAdded((a) => [{ id, text: item.text, project: project?.text ?? "Seeds", projectId: project?.id ?? "", due: item.due, priority: item.priority }, ...a].slice(0, 5));
     setText("");
     setBusy(false);
     inputRef.current?.focus();
@@ -97,14 +97,14 @@ export function QuickCapture() {
 
   return (
     <div className="capture-backdrop" onMouseDown={(e) => e.target === e.currentTarget && closeCapture()}>
-      <div className="capture" role="dialog" aria-label="Quick add">
+      <div className="capture" role="dialog" aria-label="Plant a seed">
         <div className="capture-row">
           <Icon name="plus" size={16} />
           <input
             ref={inputRef}
             autoFocus
             value={text}
-            placeholder="Add a task… e.g. besok jam 3 meeting tim, penting"
+            placeholder="Plant a seed… e.g. besok jam 3 meeting tim, penting"
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.nativeEvent.isComposing) {
@@ -138,7 +138,7 @@ export function QuickCapture() {
             })}
           </ul>
         )}
-        <p className="capture-hint">Enter to add · keep typing to add more · Esc to close</p>
+        <p className="capture-hint">Enter to plant · keep typing to plant more · Esc to close</p>
       </div>
     </div>
   );

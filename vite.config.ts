@@ -31,7 +31,7 @@ export default defineConfig({
           { src: "pwa-512x512.png", sizes: "512x512", type: "image/png" },
           { src: "maskable-icon-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
-        shortcuts: [{ name: "Quick add", short_name: "Add", url: "/app/?add=1" }],
+        shortcuts: [{ name: "Plant a seed", short_name: "Plant", url: "/app/?add=1" }],
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],

@@ -103,7 +103,7 @@ export function TaskView({ view }: { view: Exclude<View, "outline"> }) {
     if (view === "all") {
       return [
         { label: "Open", items: list.filter((n) => !n.done) },
-        { label: "Done", items: list.filter((n) => n.done) },
+        { label: "Bloomed", items: list.filter((n) => n.done) },
       ].filter((g) => g.items.length);
     }
     return list.length ? [{ label: "", items: list }] : [];

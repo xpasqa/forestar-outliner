@@ -243,7 +243,7 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
           rows={1}
           spellCheck={false}
           value={node.text}
-          placeholder={isProject(node) ? "Trunk name…" : node.section ? "Section name…" : ""}
+          placeholder={isProject(node) ? "Trunk name…" : node.section ? "Branch name…" : ""}
           onChange={(e) => applyText(e.target.value, e.target.selectionStart, false)}
           onBlur={(e) => applyText(e.target.value, e.target.selectionStart, true)}
           onKeyDown={onKeyDown}

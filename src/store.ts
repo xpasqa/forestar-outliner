@@ -3,7 +3,7 @@ import { immer } from "zustand/middleware/immer";
 import { ROOT, type AiAction, type Nodes, type OutlineNode, type Priority, type Status, type View } from "./types";
 import { AiError, runAi, type AiContext, type DraftNode } from "./lib/ai";
 import { addDays, todayISO } from "./lib/dates";
-import { findInbox, migrateTopLevelTasks, normalizeProjects } from "./lib/project";
+import { findInbox, migrateTopLevelTasks, normalizeProjects, renameInboxToSeeds } from "./lib/project";
 
 export interface FocusRequest {
   id: string;
@@ -58,7 +58,7 @@ interface State {
   moveNode: (id: string, targetId: string, pos: DropPos) => void;
   setSearchOpen: (open: boolean) => void;
   toggleDone: (id: string) => void;
-  /** Add a todo to a project (Inbox by default, created if needed). Returns its id. */
+  /** Plant a todo on a trunk (Seeds by default, created if needed). Returns its id. */
   capture: (input: { text: string; due?: string; priority?: Priority; projectId?: string }) => string;
   /** Move a bullet to the end of a project. */
   moveToProject: (id: string, projectId: string) => void;
@@ -204,6 +204,7 @@ export function emptyTree(): Nodes {
 export function prepareTree(nodes: Nodes): Nodes {
   if (!nodes[ROOT]) Object.assign(nodes, emptyTree());
   migrateTopLevelTasks(nodes, uid);
+  renameInboxToSeeds(nodes);
   normalizeProjects(nodes);
   return nodes;
 }
@@ -484,7 +485,7 @@ export const useStore = create<State>()(
         commit((s) => {
           let pid = projectId && s.nodes[projectId]?.parentId === ROOT ? projectId : findInbox(s.nodes)?.id;
           if (!pid) {
-            const inbox = makeNode(ROOT, { text: "Inbox", section: true });
+            const inbox = makeNode(ROOT, { text: "Seeds", section: true });
             s.nodes[inbox.id] = inbox;
             s.nodes[ROOT].children.unshift(inbox.id);
             pid = inbox.id;
