@@ -196,13 +196,13 @@ kbd { font-family: inherit; }
 
 /* Checkbox: soft rounded square, gentle hover, a small pop when ticked. */
 .check {
-  flex: none; width: 18px; height: 18px; margin-top: 4px;
-  border: 1.25px solid color-mix(in srgb, var(--ink-3) 75%, transparent); border-radius: 6px;
+  flex: none; width: 15px; height: 15px; margin: calc(var(--text-size) * 0.86 - 7.5px) 2px 0; /* centered on the first line */
+  border: 1px solid color-mix(in srgb, var(--ink-3) 70%, transparent); border-radius: 5px;
   display: grid; place-items: center; color: transparent;
   background: color-mix(in srgb, var(--ink-3) 6%, transparent);
   transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .12s ease;
 }
-.check svg { width: 12px; height: 12px; transform: scale(.4); opacity: 0; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), opacity .15s; }
+.check svg { width: 10px; height: 10px; transform: scale(.4); opacity: 0; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), opacity .15s; }
 .check:hover { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
 .check:active { transform: scale(.88); }
 .check.is-checked {
