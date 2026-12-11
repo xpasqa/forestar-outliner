@@ -367,7 +367,7 @@ kbd { font-family: inherit; }
 .task-path > span:not(.task-proj) { overflow: hidden; text-overflow: ellipsis; }
 .task-proj { display: inline-flex; align-items: center; gap: 5px; flex: none; color: var(--ink-2); font-weight: 550; }
 .task-proj i { width: 6px; height: 6px; border-radius: 50%; }
-.task-proj + span::before { content: "›"; margin-right: 6px; color: var(--ink-3); }
+.task-proj + span:not(.chips)::before { content: "›"; margin-right: 6px; color: var(--ink-3); }
 .task.is-done .task-text { color: var(--ink-3); text-decoration: line-through; }
 .task .chips { padding-top: 1px; }
 .task-wrap { position: relative; }
@@ -423,7 +423,7 @@ kbd { font-family: inherit; }
   .crumb-back { display: inline; font-size: 20px; line-height: 1; margin-top: -2px; }
   .bullet { width: 20px; }
   .row { gap: 4px; }
-  .board-page { padding: 12px 16px 40px; }
+  .board-page { padding: 8px 8px 40px; }
   .board, .task-group, .focus, .triage, .board-filter, .empty { margin-left: 0; }
   .home-head, .title-row { margin-left: 2px; } /* lines up with the bullets */
   /* 16px inputs stop iOS from zooming in on focus. */
@@ -490,7 +490,7 @@ mark { background: color-mix(in srgb, var(--p2) 28%, transparent); color: inheri
 
 /* ───────── Board (Kanban) ───────── */
 .board-page { width: 100%; max-width: 1180px; margin: 0 auto; padding: 24px 40px 40px; flex: 1; display: flex; flex-direction: column; }
-.board-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px 30px; }
+.board-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px 8px; } /* lines up with the title */
 .board-filter button {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
   font-size: 13px; color: var(--ink-2); border: 1px solid var(--line);
@@ -498,27 +498,39 @@ mark { background: color-mix(in srgb, var(--p2) 28%, transparent); color: inheri
 .board-filter button i { width: 6px; height: 6px; border-radius: 50%; }
 .board-filter button:hover { background: var(--hover); }
 .board-filter button.is-on { background: var(--accent-soft); color: var(--ink); border-color: transparent; font-weight: 550; }
-.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; margin-left: 30px; }
-.board-col { background: color-mix(in srgb, var(--hover) 55%, transparent); border-radius: 12px; padding: 12px 10px 10px; min-height: 160px; transition: background 0.12s, box-shadow 0.12s; }
+.board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; margin-left: 8px; }
+.board-col { background: color-mix(in srgb, var(--hover) 55%, transparent); border-radius: 14px; padding: 12px 8px 8px; min-height: 120px; transition: background 0.12s, box-shadow 0.12s; }
 .board-col.is-over { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent); }
 .board-col h2 { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; font-size: 12px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.02em; }
 .board-col h2 em { font-style: normal; font-weight: 500; font-variant-numeric: tabular-nums; }
 .board-cards { display: flex; flex-direction: column; gap: 8px; }
 .card {
-  background: var(--bg, #1b1a19); border: 1px solid var(--line); border-radius: 9px; padding: 10px 11px;
+  background: var(--bg, #1b1a19); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px 8px;
   cursor: grab; transition: border-color 0.12s, box-shadow 0.12s, opacity 0.12s;
 }
 .card:hover { border-color: color-mix(in srgb, var(--ink-3) 60%, transparent); }
 .card.is-dragging { opacity: 0.4; }
 .card-top { display: flex; gap: 9px; align-items: flex-start; }
-.card-top .check { margin-top: 2px; }
-.card-text { line-height: 1.4; font-size: 14px; word-break: break-word; }
+.card-top .check { margin-top: 2.5px; }
+.card-text { line-height: 1.4; font-size: 14px; word-break: break-word; min-width: 0; }
 .card.is-done .card-text { color: var(--ink-3); text-decoration: line-through; }
-.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0 26px; font-size: 12px; color: var(--ink-3); }
+.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 0 0 23px; font-size: 12px; color: var(--ink-3); }
 .card-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .card-meta .chips { margin-left: auto; }
 .board-empty { margin: 8px 4px; font-size: 13px; color: var(--ink-3); opacity: 0.7; }
-@media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+@media (max-width: 900px) and (min-width: 641px) { .board { grid-template-columns: 1fr; } }
+/* Phones: one column at a time, swipe sideways; trunk filters in one scrolling row. */
+@media (max-width: 640px) {
+  .board {
+    display: flex; gap: 10px; margin: 0 -8px; padding: 0 8px 8px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .board::-webkit-scrollbar { display: none; }
+  .board-col { flex: 0 0 86%; scroll-snap-align: start; }
+  .board-filter { flex-wrap: nowrap; overflow-x: auto; margin: 0 -8px 14px; padding: 0 8px; scrollbar-width: none; }
+  .board-filter::-webkit-scrollbar { display: none; }
+  .board-filter button { flex: none; }
+}
 
 /* ───────── Sync & sign-in ───────── */
 .splash { height: 100%; background: var(--bg); }
@@ -835,4 +847,11 @@ body.has-kbd-bar .main { padding-bottom: 72px; }
   .task-wrap > .task-caret { position: absolute; order: 0; right: -4px; left: auto; top: 6px; margin: 0; }
   .task-wrap:has(> .task-caret) > .task { padding-right: 24px; }
   .focus { margin-left: 2px; }
+}
+
+/* Phones: board page uses the same edges as the other pages (after the base rule). */
+@media (max-width: 640px) {
+  .board-page { padding: 8px 8px 40px; }
+  .board-page .home-head { margin-left: 2px; }
+  .board-filter, .board { margin-left: -8px; margin-right: -8px; padding-left: 10px; padding-right: 10px; scroll-padding: 0 10px; }
 }
