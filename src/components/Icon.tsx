@@ -1,5 +1,9 @@
 import type { ComponentType } from "react";
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ArrowUUpLeftIcon,
+  ArrowUUpRightIcon,
   ArrowsOutSimpleIcon,
   ArrowsSplitIcon,
   CalendarBlankIcon,
@@ -14,6 +18,7 @@ import {
   FlagIcon,
   GearSixIcon,
   HouseIcon,
+  KeyboardIcon,
   KanbanIcon,
   ListIcon,
   ListChecksIcon,
@@ -22,6 +27,8 @@ import {
   SidebarSimpleIcon,
   SparkleIcon,
   SunIcon,
+  TextIndentIcon,
+  TextOutdentIcon,
   TrashIcon,
   TreeStructureIcon,
   WarningCircleIcon,
@@ -61,6 +68,13 @@ const ICONS: Record<string, ComponentType<IconProps>> = {
   copy: CopyIcon,
   clipboard: ClipboardTextIcon,
   trash: TrashIcon,
+  indent: TextIndentIcon,
+  outdent: TextOutdentIcon,
+  undo: ArrowUUpLeftIcon,
+  redo: ArrowUUpRightIcon,
+  up: ArrowUpIcon,
+  down: ArrowDownIcon,
+  keyboard: KeyboardIcon,
 };
 
 // Tiny marks need a little more weight to stay crisp.

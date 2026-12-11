@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import { setPref, usePrefs, type Accent, type Font, type Theme } from "../lib/prefs";
+import { setPref, usePrefs, type Accent, type Font, type TextSize, type Theme } from "../lib/prefs";
 import { Icon } from "./Icon";
 import { installApp, isIos, usePwa } from "../pwa";
 import { AiKeySettings } from "./AiKeySettings";
@@ -18,6 +18,13 @@ const THEMES: { value: Theme; label: string; swatch: [string, string] }[] = [
   { value: "cream", label: "Cream", swatch: ["#f7f1e3", "#f7f1e3"] },
 ];
 
+const SIZES: { value: TextSize; label: string; px: number }[] = [
+  { value: "small", label: "Small", px: 13 },
+  { value: "medium", label: "Default", px: 15 },
+  { value: "large", label: "Large", px: 17 },
+  { value: "xlarge", label: "Larger", px: 19 },
+];
+
 const FONTS: { value: Font; label: string; sample: string }[] = [
   { value: "jakarta", label: "Plus Jakarta Sans", sample: '"Plus Jakarta Sans Variable", sans-serif' },
   { value: "system", label: "System", sample: "-apple-system, BlinkMacSystemFont, system-ui, sans-serif" },
@@ -32,7 +39,7 @@ const ACCENTS: { value: Accent; label: string; color: string }[] = [
   { value: "pink", label: "Pink", color: "#cf3d86" },
 ];
 
-/** Appearance settings: theme, font, accent. Saved on this device. */
+/** Appearance settings: theme, font, text size, accent. Saved on this device. */
 export function Settings() {
   const open = useSettings((s) => s.open);
   const prefs = usePrefs();
@@ -85,6 +92,23 @@ export function Settings() {
               >
                 <span style={{ fontFamily: f.sample }}>Aa</span>
                 {f.label}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="set-group">
+          <h2>Text size</h2>
+          <div className="set-options set-sizes">
+            {SIZES.map((z) => (
+              <button
+                key={z.value}
+                className={`set-font${prefs.size === z.value ? " is-on" : ""}`}
+                aria-pressed={prefs.size === z.value}
+                onClick={() => setPref("size", z.value)}
+              >
+                <span style={{ fontSize: z.px + 4 }}>Aa</span>
+                {z.label}
               </button>
             ))}
           </div>

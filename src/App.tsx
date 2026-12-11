@@ -1,3 +1,5 @@
+import { TabBar } from "./components/TabBar";
+import { MobileToolbar } from "./components/MobileToolbar";
 import { useEffect } from "react";
 import { useStore } from "./store";
 import { Sidebar } from "./components/Sidebar";
@@ -72,6 +74,8 @@ export default function App() {
       <CommandMenu />
       <SearchPalette />
       <QuickCapture />
+      <MobileToolbar />
+      <TabBar />
       <Settings />
       <UpdateToast />
       <button className="fab" aria-label="Plant a seed (Q)" title="Plant a seed (Q)" onClick={openCapture}>

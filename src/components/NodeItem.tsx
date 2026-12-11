@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useRef, type CSSProperti
 import { ancestors, useStore, type DropPos } from "../store";
 import { isProject, projectColor } from "../lib/project";
 import { parseInline } from "../lib/parse";
+import { fitHeight, registerFlusher } from "../lib/editing";
 import { AI_LABEL } from "../lib/ai";
 import { Chips } from "./Chips";
 import { Icon } from "./Icon";
@@ -21,14 +22,91 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
 
-  // Textarea grows with its content, and re-fits when its width changes
-  // (sidebar toggled, window resized, web font finished loading).
+  // ── Text editing ──
+  // The textarea owns what is being typed. The store gets it a moment later
+  // (or right before any structural action), so a keystroke does not re-render
+  // the app, and a phone keyboard's composition (predictive text, autocorrect)
+  // is never interrupted by React writing the value back.
+  const committed = useRef(node?.text ?? "");
+  const composing = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Typed into since the last blur: only then does leaving the field run the
+  // final inline parse (a trailing "@fri" with no space after it).
+  const edited = useRef(false);
+
+  const flush = useCallback(
+    (final: boolean) => {
+      clearTimeout(timer.current);
+      timer.current = undefined;
+      const el = ref.current;
+      if (!el) return;
+      if (composing.current && !final) return; // compositionend schedules another flush
+      // Untouched fields do nothing: flushing every bullet must not re-parse
+      // (and re-patch) text that merely contains "!p1" or "@tom".
+      if (final ? !edited.current : el.value === committed.current) return;
+      if (final) edited.current = false;
+      const st = useStore.getState();
+      if (!st.nodes[id]) return;
+      const raw = el.value;
+      const parsed = parseInline(raw, final);
+      if (!parsed) {
+        committed.current = raw;
+        if (raw !== st.nodes[id].text) st.setText(id, raw);
+        return;
+      }
+      const focused = document.activeElement === el;
+      const caret = el.selectionStart;
+      committed.current = parsed.text;
+      el.value = parsed.text;
+      st.setText(id, parsed.text);
+      st.patch(id, parsed.patch);
+      if (focused) {
+        const pos = parsed.mapCaret(caret);
+        el.setSelectionRange(pos, pos);
+      }
+      fitHeight(el, true);
+    },
+    [id],
+  );
+  const scheduleFlush = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => flush(false), 300);
+  }, [flush]);
+
+  useEffect(() => {
+    const unregister = registerFlusher(id, () => flush(false));
+    return () => {
+      unregister();
+      // Unsaved typing when the row goes away (zoom, view change): keep it.
+      if (timer.current !== undefined) {
+        clearTimeout(timer.current);
+        const el = ref.current;
+        const text = el?.value;
+        if (text !== undefined && text !== committed.current) {
+          queueMicrotask(() => {
+            const st = useStore.getState();
+            if (st.nodes[id] && st.nodes[id].text !== text) st.setText(id, text);
+          });
+        }
+      }
+    };
+  }, [id, flush]);
+
+  // The store changed the text (undo, sync from another device, AI, a merge):
+  // show it, unless this field holds newer typing that is not flushed yet.
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    el.style.height = "0px";
-    el.style.height = el.scrollHeight + "px";
-  }, [node?.text]);
+    if (!el || node === undefined) return;
+    if (el.value !== node.text) {
+      const typing = document.activeElement === el && el.value !== committed.current;
+      if (typing) return;
+      el.value = node.text;
+      committed.current = node.text;
+    }
+    fitHeight(el, true);
+  }, [node?.text]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Re-fit when the width changes (sidebar toggled, window resized, font loaded).
 
   useEffect(() => {
     const el = ref.current;
@@ -37,8 +115,7 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
     const ro = new ResizeObserver(() => {
       if (el.clientWidth === width) return;
       width = el.clientWidth;
-      el.style.height = "0px";
-      el.style.height = el.scrollHeight + "px";
+      fitHeight(el, true);
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -52,22 +129,6 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
     const pos = focus.caret === "end" ? el.value.length : Math.min(focus.caret, el.value.length);
     el.setSelectionRange(pos, pos);
   }, [focus?.tick]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const applyText = useCallback(
-    (raw: string, caret: number, final: boolean) => {
-      const st = useStore.getState();
-      const parsed = parseInline(raw, final);
-      if (!parsed) {
-        if (raw !== st.nodes[id]?.text) st.setText(id, raw);
-        return;
-      }
-      st.setText(id, parsed.text);
-      st.patch(id, parsed.patch);
-      const pos = parsed.mapCaret(caret);
-      requestAnimationFrame(() => ref.current?.setSelectionRange(pos, pos));
-    },
-    [id],
-  );
 
   const openMenu = useCallback(() => {
     const row = ref.current?.closest(".row") as HTMLElement | null;
@@ -123,7 +184,10 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
     const key = e.key;
     const singleLine = el.scrollHeight <= parseFloat(getComputedStyle(el).lineHeight) * 1.6;
 
-    if (e.nativeEvent.isComposing) return;
+    if (e.nativeEvent.isComposing || composing.current) return;
+    // Structural keys and shortcuts act on the stored text: commit typing first.
+    // (Android keyboards report letters as "Unidentified"/"Process": not structural.)
+    if ((key.length > 1 && key !== "Unidentified" && key !== "Process") || mod) flush(false);
 
     if (mod && key.toLowerCase() === "z") {
       e.preventDefault();
@@ -257,15 +321,30 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
           className="text"
           rows={1}
           spellCheck={false}
-          value={node.text}
+          defaultValue={node.text}
           placeholder={isProject(node) ? "Trunk name…" : node.section ? "Branch name…" : ""}
-          onChange={(e) => applyText(e.target.value, e.target.selectionStart, false)}
-          onBlur={(e) => applyText(e.target.value, e.target.selectionStart, true)}
+          onInput={(e) => {
+            fitHeight(e.currentTarget, false);
+            edited.current = true;
+            scheduleFlush();
+          }}
+          onCompositionStart={() => {
+            composing.current = true;
+          }}
+          onCompositionEnd={() => {
+            composing.current = false;
+            scheduleFlush();
+          }}
+          onBlur={() => {
+            composing.current = false;
+            flush(true);
+          }}
           onKeyDown={onKeyDown}
           onPaste={(e) => {
             const text = e.clipboardData.getData("text/plain");
             if (!text.includes("\n")) return;
             e.preventDefault();
+            flush(false);
             const el = e.currentTarget;
             const before = el.value.slice(0, el.selectionStart);
             const after = el.value.slice(el.selectionEnd);
