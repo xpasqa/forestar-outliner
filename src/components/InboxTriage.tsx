@@ -3,6 +3,7 @@ import { useStore } from "../store";
 import { aiJson, AiUnavailable } from "../lib/ai";
 import { findInbox, projectColor } from "../lib/project";
 import { openLogin, useSync } from "../sync/engine";
+import { openSettings } from "./Settings";
 import { ROOT } from "../types";
 import { Icon } from "./Icon";
 
@@ -42,7 +43,7 @@ export function InboxTriage() {
       setNote(
         e instanceof AiUnavailable
           ? signedIn
-            ? "AI isn't available on the server right now."
+            ? "Add your AI key in Settings to sort with AI."
             : "Sign in to let AI sort your Inbox."
           : (e as Error).message,
       );
@@ -71,6 +72,11 @@ export function InboxTriage() {
               {!signedIn && note.startsWith("Sign in") && (
                 <button className="link" onClick={openLogin}>
                   Sign in
+                </button>
+              )}
+              {signedIn && note.startsWith("Add your AI key") && (
+                <button className="link" onClick={openSettings}>
+                  Open Settings
                 </button>
               )}
             </span>

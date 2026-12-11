@@ -30,11 +30,9 @@ services:
       DATABASE_URL: postgres://bulet:bulet@db:5432/bulet?sslmode=disable
       FORESTAR_BASE_URL: http://localhost:1420
       FORESTAR_ALLOWED_ORIGINS: http://localhost:1420
-      # AI (SumoPod, OpenAI-compatible). Put the key in ./.env, never in this file.
-      SUMOPOD_API_KEY: ${SUMOPOD_API_KEY:-}
-      FORESTAR_AI_BASE_URL: ${FORESTAR_AI_BASE_URL:-https://ai.sumopod.com/v1}
-      FORESTAR_AI_MODEL: ${FORESTAR_AI_MODEL:-gpt-4o-mini}
-      FORESTAR_AI_DAILY_LIMIT: ${FORESTAR_AI_DAILY_LIMIT:-200}
+      # AI is bring-your-own-key: users save their key in Settings. This secret
+      # encrypts those keys; it lives in ./.env (git-ignored), never in this file.
+      FORESTAR_SECRET_KEY: ${FORESTAR_SECRET_KEY:?set FORESTAR_SECRET_KEY in .env (openssl rand -base64 32)}
     ports:
       - "127.0.0.1:8080:8080"
     restart: unless-stopped

@@ -75,6 +75,20 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   return data as T;
 }
 
+export interface AiSettings {
+  configured: boolean;
+  baseUrl: string;
+  model: string;
+  keyHint?: string;
+}
+
+export interface AiSettingsInput {
+  baseUrl: string;
+  model: string;
+  /** Empty keeps the saved key. */
+  apiKey: string;
+}
+
 export const api = {
   me: () => call<{ user: User; workspaces: Workspace[] }>("GET", "/me"),
   requestLogin: (email: string) => call<{ status: string }>("POST", "/auth/request", { email }),
@@ -84,4 +98,8 @@ export const api = {
   pull: (ws: string, since: number, limit = 1000) =>
     call<Changes>("GET", `/workspaces/${ws}/changes?since=${since}&limit=${limit}`),
   eventsUrl: (ws: string) => `${BASE}/workspaces/${ws}/events`,
+  aiSettings: () => call<AiSettings>("GET", "/ai/settings"),
+  saveAiSettings: (input: AiSettingsInput) => call<AiSettings>("PUT", "/ai/settings", input),
+  deleteAiSettings: () => call<AiSettings>("DELETE", "/ai/settings"),
+  testAiSettings: (input: AiSettingsInput) => call<{ ok: boolean; message?: string }>("POST", "/ai/settings/test", input),
 };

@@ -12,12 +12,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/xpasqa/forestar/server/internal/ai"
 	"github.com/xpasqa/forestar/server/internal/api"
 	"github.com/xpasqa/forestar/server/internal/auth"
 	"github.com/xpasqa/forestar/server/internal/config"
 	"github.com/xpasqa/forestar/server/internal/db"
 	"github.com/xpasqa/forestar/server/internal/realtime"
+	"github.com/xpasqa/forestar/server/internal/secret"
 	"github.com/xpasqa/forestar/server/internal/syncsvc"
 )
 
@@ -57,14 +57,17 @@ func run() error {
 	hub := realtime.NewHub()
 	go hub.Listen(ctx, pool, syncsvc.NotifyChannel)
 
-	aiClient := &ai.Client{BaseURL: cfg.AIBaseURL, APIKey: cfg.AIAPIKey, Model: cfg.AIModel, HTTP: &http.Client{}}
-	if aiClient.Configured() {
-		slog.Info("ai enabled", "base_url", cfg.AIBaseURL, "model", cfg.AIModel, "daily_limit", cfg.AIDailyLimit)
+	// AI is bring-your-own-key: users save their key in Settings, encrypted with this secret.
+	var secrets *secret.Box
+	if cfg.SecretKey == "" {
+		slog.Warn("ai keys disabled: set FORESTAR_SECRET_KEY (openssl rand -base64 32) so users can save their AI key")
+	} else if secrets, err = secret.New(cfg.SecretKey); err != nil {
+		return err
 	} else {
-		slog.Warn("ai disabled: set SUMOPOD_API_KEY to enable it")
+		slog.Info("ai: bring-your-own-key enabled", "allow_private_hosts", cfg.AIAllowPrivate)
 	}
 
-	a := api.New(cfg, pool, authSvc, syncSvc, hub, aiClient)
+	a := api.New(cfg, pool, authSvc, syncSvc, hub, secrets)
 	go housekeeping(ctx, authSvc, a)
 
 	// Long-lived SSE requests use baseCtx, so shutdown can end them promptly.

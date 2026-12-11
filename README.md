@@ -17,7 +17,13 @@ docker compose up --build -d   # Postgres + API on :8080 (sign-in links appear i
 pnpm dev                       # web app on http://localhost:1420
 ```
 
-AI needs a key: run `bash scripts/set-ai-key.sh` (saves it to the git-ignored `.env` and restarts the API).
+First run: create `.env` with an encryption secret for users' AI keys:
+
+```bash
+echo "FORESTAR_SECRET_KEY=$(openssl rand -base64 32)" > .env
+```
+
+AI is bring-your-own-key: sign in, open Settings (⌘,) and add your provider key (SumoPod, OpenAI, OpenRouter, …).
 
 PWA (service worker, install, offline) only runs in a production build:
 

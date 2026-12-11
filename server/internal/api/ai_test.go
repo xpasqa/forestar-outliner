@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/xpasqa/forestar/server/internal/ai"
-	"github.com/xpasqa/forestar/server/internal/config"
 )
 
 // fakeProvider streams an OpenAI-style chat completion whose content is split
@@ -19,7 +18,7 @@ import (
 func fakeProvider(t *testing.T, status int, content string) *httptest.Server {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/v1/chat/completions" || r.Header.Get("Authorization") != "Bearer sk-test" {
+		if r.URL.Path != "/v1/chat/completions" || r.Header.Get("Authorization") != "Bearer sk-test-key" {
 			http.Error(w, `{"error":"bad request to fake"}`, http.StatusBadRequest)
 			return
 		}
@@ -51,10 +50,12 @@ func fakeProvider(t *testing.T, status int, content string) *httptest.Server {
 	return srv
 }
 
-func withAI(baseURL string, limit int) func(*config.Config, *ai.Client) {
-	return func(c *config.Config, a *ai.Client) {
-		c.AIDailyLimit = limit
-		*a = ai.Client{BaseURL: baseURL + "/v1", APIKey: "sk-test", Model: "gpt-4o-mini", HTTP: http.DefaultClient}
+// saveKey stores an AI key for the signed-in user, pointing at a fake provider.
+func saveKey(t *testing.T, c *client, providerURL string) {
+	t.Helper()
+	body := map[string]string{"baseUrl": providerURL + "/v1", "model": "gpt-4o-mini", "apiKey": "sk-test-key"}
+	if code := c.do("PUT", "/api/v1/ai/settings", body, nil); code != 200 {
+		t.Fatalf("save AI key: %d", code)
 	}
 }
 
@@ -102,15 +103,16 @@ const modelOutput = "```json\n" +
 
 func TestAIStreamsDrafts(t *testing.T) {
 	up := fakeProvider(t, 200, modelOutput)
-	e := setup(t, withAI(up.URL, 5))
+	e := setup(t)
 	c, _ := login(t, e, "ana@example.com")
+	saveKey(t, c, up.URL)
 
 	code, events := callAI(t, c, "breakdown")
 	if code != 200 {
 		t.Fatalf("status %d", code)
 	}
 	var drafts []ai.Draft
-	var done map[string]int
+	sawDone := false
 	for _, ev := range events {
 		switch ev.event {
 		case "draft":
@@ -120,7 +122,7 @@ func TestAIStreamsDrafts(t *testing.T) {
 			}
 			drafts = append(drafts, d)
 		case "done":
-			_ = json.Unmarshal([]byte(ev.data), &done)
+			sawDone = true
 		case "error":
 			t.Fatalf("error event: %s", ev.data)
 		}
@@ -134,31 +136,19 @@ func TestAIStreamsDrafts(t *testing.T) {
 	if len(drafts[2].Children) != 1 {
 		t.Fatalf("empty child not dropped: %+v", drafts[2])
 	}
-	if done["remaining"] != 4 {
-		t.Fatalf("remaining quota: %v", done)
+	if !sawDone {
+		t.Fatal("no done event")
 	}
 }
 
-func TestAIQuotaAndRefund(t *testing.T) {
-	up := fakeProvider(t, 200, modelOutput)
-	e := setup(t, withAI(up.URL, 1))
-	c, _ := login(t, e, "ana@example.com")
-	if code, _ := callAI(t, c, "guide"); code != 200 {
-		t.Fatalf("first call: %d", code)
-	}
-	if code, _ := callAI(t, c, "guide"); code != http.StatusTooManyRequests {
-		t.Fatalf("over quota: want 429, got %d", code)
-	}
-
-	// Provider failures are reported as an error event and do not use quota.
+func TestAIKeyRejectedIsReported(t *testing.T) {
 	bad := fakeProvider(t, 401, "")
-	e2 := setup(t, withAI(bad.URL, 1))
-	c2, _ := login(t, e2, "bob@example.com")
-	for i := 0; i < 2; i++ {
-		code, events := callAI(t, c2, "explore")
-		if code != 200 || len(events) != 1 || events[0].event != "error" || !strings.Contains(events[0].data, "ai_misconfigured") {
-			t.Fatalf("attempt %d: %d %+v", i, code, events)
-		}
+	e := setup(t)
+	c, _ := login(t, e, "bob@example.com")
+	saveKey(t, c, bad.URL)
+	code, events := callAI(t, c, "explore")
+	if code != 200 || len(events) != 1 || events[0].event != "error" || !strings.Contains(events[0].data, "ai_key_rejected") {
+		t.Fatalf("%d %+v", code, events)
 	}
 }
 
@@ -172,8 +162,9 @@ func TestAINotConfigured(t *testing.T) {
 
 func TestAIRejectsBadInput(t *testing.T) {
 	up := fakeProvider(t, 200, modelOutput)
-	e := setup(t, withAI(up.URL, 5))
+	e := setup(t)
 	c, _ := login(t, e, "ana@example.com")
+	saveKey(t, c, up.URL)
 	if code, _ := callAI(t, c, "write-my-essay"); code != http.StatusBadRequest {
 		t.Fatalf("unknown action: want 400, got %d", code)
 	}
@@ -212,8 +203,9 @@ func postJSON(t *testing.T, c *client, path string, body any) (int, map[string]a
 func TestAIParseCleansOutput(t *testing.T) {
 	// The model adds prose around the JSON and invents a project and a bad priority.
 	up := fakeJSONProvider(t, `Sure! {"text":"Meeting tim jam 15:00","due":"2026-12-12","priority":1,"project":"Kerja"} hope this helps`)
-	e := setup(t, withAI(up.URL, 5))
+	e := setup(t)
 	c, _ := login(t, e, "ana@example.com")
+	saveKey(t, c, up.URL)
 
 	code, out := postJSON(t, c, "/api/v1/ai/parse", map[string]any{"text": "besok jam 3 meeting tim penting", "today": "2026-12-11", "projects": []string{"Kerja", "Rumah"}})
 	if code != 200 {
@@ -225,8 +217,9 @@ func TestAIParseCleansOutput(t *testing.T) {
 	}
 
 	bad := fakeJSONProvider(t, `{"text":"x","due":"tomorrow","priority":9,"project":"Invented"}`)
-	e2 := setup(t, withAI(bad.URL, 5))
+	e2 := setup(t)
 	c2, _ := login(t, e2, "bob@example.com")
+	saveKey(t, c2, bad.URL)
 	_, out = postJSON(t, c2, "/api/v1/ai/parse", map[string]any{"text": "x", "today": "2026-12-11", "projects": []string{"Kerja"}})
 	res = out["result"].(map[string]any)
 	if res["due"] != nil || res["priority"] != nil || res["project"] != nil {
@@ -237,8 +230,9 @@ func TestAIParseCleansOutput(t *testing.T) {
 func TestAIFocusAndTriageKeepOnlyKnownIDs(t *testing.T) {
 	up := fakeJSONProvider(t, `{"picks":[{"id":"t2","reason":"Overdue"},{"id":"ghost","reason":"?"},{"id":"t1","reason":"P1"}],
 		"moves":[{"id":"t1","project":"p1"},{"id":"t2","project":"nope"}]}`)
-	e := setup(t, withAI(up.URL, 5))
+	e := setup(t)
 	c, _ := login(t, e, "ana@example.com")
+	saveKey(t, c, up.URL)
 
 	code, out := postJSON(t, c, "/api/v1/ai/focus", map[string]any{"today": "2026-12-11", "tasks": []map[string]any{
 		{"id": "t1", "text": "Bayar listrik", "priority": 1, "ageDays": 2},

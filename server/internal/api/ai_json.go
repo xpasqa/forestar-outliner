@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -11,17 +10,11 @@ import (
 	"github.com/xpasqa/forestar/server/internal/ai"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
-// aiJSON runs a one-shot AI call with the same checks as streaming suggestions:
-// AI configured, per-user rate limit, daily quota (refunded on failure), usage
-// accounting, and friendly errors.
-func aiJSON[Req any, Res any](a *API, w http.ResponseWriter, r *http.Request, validate func(*Req) string, call func(context.Context, Req) (Res, ai.Usage, error)) {
-	if !a.ai.Configured() {
-		writeError(w, http.StatusServiceUnavailable, "ai_not_configured", "AI is not set up on this server")
-		return
-	}
+// aiJSON runs a one-shot AI call with the user's own key: per-user rate
+// limit, usage accounting and friendly errors.
+func aiJSON[Req any, Res any](a *API, w http.ResponseWriter, r *http.Request, validate func(*Req) string, call func(*ai.Client, context.Context, Req) (Res, ai.Usage, error)) {
 	u := userFrom(r)
 	if !a.aiUser.allow(u.ID.String()) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "Too many AI requests, wait a moment")
@@ -35,59 +28,34 @@ func aiJSON[Req any, Res any](a *API, w http.ResponseWriter, r *http.Request, va
 		writeError(w, http.StatusBadRequest, "invalid_request", msg)
 		return
 	}
-	used, ok := a.takeAIQuota(w, r, u.ID)
+	client, ok := a.aiClientOr(w, r)
 	if !ok {
 		return
 	}
 
-	res, usage, err := call(r.Context(), req)
-	a.recordAIUsage(r.Context(), u.ID, usage)
+	res, usage, err := call(client, r.Context(), req)
 	if err != nil {
 		if r.Context().Err() != nil {
 			return
 		}
-		a.refundAIQuota(r.Context(), u.ID)
 		code, msg, status := aiErrorInfo(err)
 		slog.Warn("ai call failed", "path", r.URL.Path, "err", err)
 		writeError(w, status, code, msg)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"result": res, "remaining": max(a.cfg.AIDailyLimit-used, 0)})
+	a.recordAIUsage(r.Context(), u.ID, usage)
+	writeJSON(w, http.StatusOK, map[string]any{"result": res})
 }
 
-func (a *API) takeAIQuota(w http.ResponseWriter, r *http.Request, user uuid.UUID) (int, bool) {
-	var used int
-	err := a.pool.QueryRow(r.Context(), `
-		INSERT INTO ai_usage (user_id, day, requests) VALUES ($1, current_date, 1)
-		ON CONFLICT (user_id, day) DO UPDATE SET requests = ai_usage.requests + 1
-		WHERE ai_usage.requests < $2
-		RETURNING requests`, user, a.cfg.AIDailyLimit).Scan(&used)
-	if errors.Is(err, pgx.ErrNoRows) {
-		writeError(w, http.StatusTooManyRequests, "quota_exceeded", fmt.Sprintf("Daily AI limit reached (%d). It resets tomorrow.", a.cfg.AIDailyLimit))
-		return 0, false
-	}
-	if err != nil {
-		a.internal(w, r, err)
-		return 0, false
-	}
-	return used, true
-}
-
-func (a *API) refundAIQuota(ctx context.Context, user uuid.UUID) {
-	if _, err := a.pool.Exec(ctx, `
-		UPDATE ai_usage SET requests = greatest(requests - 1, 0)
-		WHERE user_id = $1 AND day = current_date`, user); err != nil {
-		slog.Warn("ai quota refund failed", "err", err)
-	}
-}
-
+// recordAIUsage counts a successful request and its tokens (for the user's own insight; no quota).
 func (a *API) recordAIUsage(ctx context.Context, user uuid.UUID, u ai.Usage) {
-	if u.PromptTokens+u.CompletionTokens == 0 {
-		return
-	}
 	if _, err := a.pool.Exec(ctx, `
-		UPDATE ai_usage SET prompt_tokens = prompt_tokens + $2, completion_tokens = completion_tokens + $3
-		WHERE user_id = $1 AND day = current_date`, user, u.PromptTokens, u.CompletionTokens); err != nil {
+		INSERT INTO ai_usage (user_id, day, requests, prompt_tokens, completion_tokens)
+		VALUES ($1, current_date, 1, $2, $3)
+		ON CONFLICT (user_id, day) DO UPDATE SET requests = ai_usage.requests + 1,
+			prompt_tokens = ai_usage.prompt_tokens + EXCLUDED.prompt_tokens,
+			completion_tokens = ai_usage.completion_tokens + EXCLUDED.completion_tokens`,
+		user, u.PromptTokens, u.CompletionTokens); err != nil {
 		slog.Warn("ai usage update failed", "err", err)
 	}
 }
@@ -97,9 +65,13 @@ func aiErrorInfo(err error) (code, msg string, status int) {
 	if errors.As(err, &up) {
 		switch {
 		case up.Status == http.StatusUnauthorized || up.Status == http.StatusForbidden:
-			return "ai_misconfigured", "The server's AI key was refused.", http.StatusBadGateway
+			return "ai_key_rejected", "Your AI provider refused the key. Check it in Settings.", http.StatusBadGateway
 		case up.Status == http.StatusTooManyRequests:
-			return "ai_busy", "The AI service is busy or out of budget. Try again later.", http.StatusServiceUnavailable
+			return "ai_busy", "Your AI provider is busy or out of credit. Try again later.", http.StatusServiceUnavailable
+		case up.Status == http.StatusNotFound || up.Status == http.StatusBadRequest:
+			if m := ai.ProviderMessage(err); m != "" {
+				return "ai_failed", "AI provider: " + m, http.StatusBadGateway
+			}
 		}
 	}
 	return "ai_failed", "The AI could not answer. Try again.", http.StatusBadGateway
@@ -119,7 +91,7 @@ func (a *API) aiParse(w http.ResponseWriter, r *http.Request) {
 			return "too many projects"
 		}
 		return ""
-	}, a.ai.Parse)
+	}, (*ai.Client).Parse)
 }
 
 func (a *API) aiFocus(w http.ResponseWriter, r *http.Request) {
@@ -138,7 +110,7 @@ func (a *API) aiFocus(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		return ""
-	}, a.ai.Focus)
+	}, (*ai.Client).Focus)
 }
 
 func (a *API) aiTriage(w http.ResponseWriter, r *http.Request) {
@@ -160,5 +132,5 @@ func (a *API) aiTriage(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		return ""
-	}, a.ai.Triage)
+	}, (*ai.Client).Triage)
 }

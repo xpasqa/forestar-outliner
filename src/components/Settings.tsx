@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { setPref, usePrefs, type Accent, type Font, type Theme } from "../lib/prefs";
 import { Icon } from "./Icon";
 import { installApp, isIos, usePwa } from "../pwa";
+import { AiKeySettings } from "./AiKeySettings";
 
 export const useSettings = create<{ open: boolean }>(() => ({ open: false }));
 export const openSettings = () => useSettings.setState({ open: true });
@@ -103,6 +104,11 @@ export function Settings() {
               </button>
             ))}
           </div>
+        </section>
+
+        <section className="set-group">
+          <h2>AI</h2>
+          <AiKeySettings onSignIn={close} />
         </section>
 
         {!pwa.installed && (pwa.canInstall || isIos) && (

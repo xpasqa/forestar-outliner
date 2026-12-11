@@ -64,13 +64,15 @@ Pull returns state, not ops, so a device that was offline for a month catches up
 - **Electron / scripts:** `Authorization: Bearer <token>`. The verify endpoint returns the token in the body only when the client sends `X-Forestar-Client: native`.
 - **Rate limits** on login endpoints per IP and per email.
 
-## AI
+## AI (bring your own key)
 
-- `POST /api/v1/ai` with `{action: guide|breakdown|explore, context, variant}` streams suggestions as SSE (`draft` events, then `done` or `error`).
-- Provider: any OpenAI-compatible API, SumoPod by default (`FORESTAR_AI_BASE_URL`, `SUMOPOD_API_KEY`, `FORESTAR_AI_MODEL`). The key lives only on the server.
-- The model answers in JSON Lines, so each suggestion reaches the client as soon as its line is complete. Lines are validated and cleaned (length, priority 1-4, depth 2).
-- Limits: a per-user rate limit and a daily quota (`FORESTAR_AI_DAILY_LIMIT`, default 200) in `ai_usage`, which also records tokens. Failed answers do not use quota.
-- No key configured: the endpoint answers 503 and the app falls back to its offline suggestions.
+- Each user adds their own OpenAI-compatible provider in Settings: URL (default SumoPod), model and API key. There is no server-wide key.
+- Keys are stored in `user_ai_settings`, encrypted with AES-256-GCM using `FORESTAR_SECRET_KEY` and bound to the user id. Only a hint like `sk-…a1b2` is ever returned.
+- Provider URLs are user-controlled, so the server only connects to public addresses (checked on the resolved IP at connect time, covering redirects and DNS rebinding) and only over https. `FORESTAR_AI_ALLOW_PRIVATE=true` relaxes this for local models and tests.
+- Endpoints: `GET/PUT/DELETE /api/v1/ai/settings`, `POST /api/v1/ai/settings/test`, and the AI actions `POST /api/v1/ai` (streaming suggestions), `/ai/parse`, `/ai/focus`, `/ai/triage`.
+- The model answers in JSON Lines (suggestions) or a JSON object (parse/focus/triage); output is validated and cleaned before it reaches the app.
+- A per-user rate limit applies; `ai_usage` records requests and tokens. No daily quota, since users pay their own provider.
+- No key saved: AI endpoints answer 503 `ai_not_configured` and the app uses its built-in offline suggestions.
 
 ## Operations
 

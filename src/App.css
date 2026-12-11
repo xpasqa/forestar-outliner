@@ -261,6 +261,8 @@ kbd { font-family: inherit; }
 .mini.no:hover { background: color-mix(in srgb, var(--p1) 13%, transparent); color: var(--p1); }
 
 .ai-thinking { display: flex; align-items: center; gap: 10px; height: 30px; padding-left: 6px; color: var(--accent); font-size: 13.5px; }
+.link { color: var(--accent); font-size: 13px; font-weight: 550; }
+.link:disabled { opacity: .5; cursor: default; }
 .ai-thinking .link { color: var(--ink-3); font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }
 .dots { display: inline-flex; gap: 3px; }
 .dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: dot 1s infinite ease-in-out; }
@@ -573,3 +575,14 @@ mark { background: color-mix(in srgb, var(--p2) 28%, transparent); color: inheri
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 12px; background: var(--menu); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 13.5px; white-space: nowrap; }
 .tagline { margin: -18px 0 24px; font-size: 13.5px; color: var(--ink-3); }
 .tagline strong { color: var(--ink-2); font-weight: 600; }
+
+/* ───────── AI key (BYOK) ───────── */
+.settings { max-height: calc(100vh - 40px); overflow-y: auto; }
+.ai-key .field { margin-bottom: 10px; }
+.ai-key .field input { font-size: 14px; padding: 8px 10px; }
+.ai-key-actions { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; }
+.ai-key-status { margin: 0 0 8px; font-size: 13px; }
+.ai-key-status.ok { color: var(--ok); }
+.ai-key-status.error { color: var(--p1); }
+.ai-key-status.info { color: var(--ink-2); }
+.link.danger { color: var(--p1); margin-left: auto; }

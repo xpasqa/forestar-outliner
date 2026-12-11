@@ -2,33 +2,26 @@ package api
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/xpasqa/forestar/server/internal/ai"
-
-	"github.com/jackc/pgx/v5"
 )
 
-// aiSuggest streams AI suggestions for a bullet as Server-Sent Events:
+// aiSuggest streams AI suggestions for a bullet as Server-Sent Events,
+// using the user's own AI key:
 //
 //	event: draft  data: {"text": ..., "todo": ..., "children": [...]}   (repeated)
-//	event: done   data: {"remaining": 187}
+//	event: done   data: {}
 //	event: error  data: {"code": ..., "message": ...}
 func (a *API) aiSuggest(w http.ResponseWriter, r *http.Request) {
-	if !a.ai.Configured() {
-		writeError(w, http.StatusServiceUnavailable, "ai_not_configured", "AI is not set up on this server")
-		return
-	}
 	u := userFrom(r)
 	if !a.aiUser.allow(u.ID.String()) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "Too many AI requests, wait a moment")
 		return
 	}
-
 	var req ai.Request
 	if !decode(w, r, maxJSONBody, &req) {
 		return
@@ -37,20 +30,8 @@ func (a *API) aiSuggest(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid_request", msg)
 		return
 	}
-
-	// Count the request against today's quota before spending money upstream.
-	var used int
-	err := a.pool.QueryRow(r.Context(), `
-		INSERT INTO ai_usage (user_id, day, requests) VALUES ($1, current_date, 1)
-		ON CONFLICT (user_id, day) DO UPDATE SET requests = ai_usage.requests + 1
-		WHERE ai_usage.requests < $2
-		RETURNING requests`, u.ID, a.cfg.AIDailyLimit).Scan(&used)
-	if errors.Is(err, pgx.ErrNoRows) {
-		writeError(w, http.StatusTooManyRequests, "quota_exceeded", fmt.Sprintf("Daily AI limit reached (%d). It resets tomorrow.", a.cfg.AIDailyLimit))
-		return
-	}
-	if err != nil {
-		a.internal(w, r, err)
+	client, ok := a.aiClientOr(w, r)
+	if !ok {
 		return
 	}
 
@@ -71,42 +52,19 @@ func (a *API) aiSuggest(w http.ResponseWriter, r *http.Request) {
 	}
 
 	start := time.Now()
-	usage, err := a.ai.Stream(r.Context(), req, func(d ai.Draft) error { return send("draft", d) })
-	if usage.PromptTokens+usage.CompletionTokens > 0 {
-		if _, uerr := a.pool.Exec(r.Context(), `
-			UPDATE ai_usage SET prompt_tokens = prompt_tokens + $2, completion_tokens = completion_tokens + $3
-			WHERE user_id = $1 AND day = current_date`, u.ID, usage.PromptTokens, usage.CompletionTokens); uerr != nil {
-			slog.Warn("ai usage update failed", "err", uerr)
-		}
-	}
+	usage, err := client.Stream(r.Context(), req, func(d ai.Draft) error { return send("draft", d) })
 	slog.Info("ai", "request_id", r.Context().Value(keyRequestID), "action", req.Action, "ms", time.Since(start).Milliseconds(),
 		"prompt_tokens", usage.PromptTokens, "completion_tokens", usage.CompletionTokens, "err", err)
-
 	if err != nil {
 		if r.Context().Err() != nil {
 			return // client cancelled
 		}
-		// A failed answer does not count against the user's daily quota.
-		if _, rerr := a.pool.Exec(r.Context(), `
-			UPDATE ai_usage SET requests = greatest(requests - 1, 0)
-			WHERE user_id = $1 AND day = current_date`, u.ID); rerr != nil {
-			slog.Warn("ai quota refund failed", "err", rerr)
-		}
-		code, msg := "ai_failed", "The AI could not answer. Try again."
-		var up *ai.UpstreamError
-		if errors.As(err, &up) {
-			slog.Warn("ai upstream error", "status", up.Status, "body", up.Body)
-			switch {
-			case up.Status == http.StatusUnauthorized || up.Status == http.StatusForbidden:
-				code, msg = "ai_misconfigured", "The server's AI key was refused."
-			case up.Status == http.StatusTooManyRequests:
-				code, msg = "ai_busy", "The AI service is busy or out of budget. Try again later."
-			}
-		}
+		code, msg, _ := aiErrorInfo(err)
 		_ = send("error", map[string]string{"code": code, "message": msg})
 		return
 	}
-	_ = send("done", map[string]int{"remaining": max(a.cfg.AIDailyLimit-used, 0)})
+	a.recordAIUsage(r.Context(), u.ID, usage)
+	_ = send("done", map[string]any{})
 }
 
 func validateAI(req ai.Request) string {

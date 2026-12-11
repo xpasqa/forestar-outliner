@@ -18,15 +18,18 @@ import (
 	"testing"
 	"time"
 
-	"github.com/xpasqa/forestar/server/internal/ai"
 	"github.com/xpasqa/forestar/server/internal/auth"
 	"github.com/xpasqa/forestar/server/internal/config"
 	"github.com/xpasqa/forestar/server/internal/db"
 	"github.com/xpasqa/forestar/server/internal/realtime"
+	"github.com/xpasqa/forestar/server/internal/secret"
 	"github.com/xpasqa/forestar/server/internal/syncsvc"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+// 32 zero-ish bytes, base64: fine for tests, never for a real server.
+const testSecretKey = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
 
 type captureMailer struct {
 	mu    sync.Mutex
@@ -56,7 +59,7 @@ type env struct {
 	mailer *captureMailer
 }
 
-func setup(t *testing.T, opts ...func(*config.Config, *ai.Client)) *env {
+func setup(t *testing.T, opts ...func(*config.Config)) *env {
 	t.Helper()
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
@@ -78,16 +81,20 @@ func setup(t *testing.T, opts ...func(*config.Config, *ai.Client)) *env {
 		t.Fatal(err)
 	}
 
-	cfg := config.Config{Env: "dev", BaseURL: "http://app.test", SessionTTL: time.Hour, LoginTokenTTL: time.Minute, AIDailyLimit: 100}
-	aiClient := &ai.Client{}
+	// AIAllowPrivate: the fake AI providers in these tests listen on 127.0.0.1.
+	cfg := config.Config{Env: "dev", BaseURL: "http://app.test", SessionTTL: time.Hour, LoginTokenTTL: time.Minute, AIAllowPrivate: true}
 	for _, o := range opts {
-		o(&cfg, aiClient)
+		o(&cfg)
+	}
+	box, err := secret.New(testSecretKey)
+	if err != nil {
+		t.Fatal(err)
 	}
 	m := &captureMailer{links: map[string]string{}}
 	a := &auth.Service{Pool: pool, Mailer: m, BaseURL: cfg.BaseURL, SessionTTL: cfg.SessionTTL, TokenTTL: cfg.LoginTokenTTL}
 	hub := realtime.NewHub()
 	go hub.Listen(ctx, pool, syncsvc.NotifyChannel)
-	api := New(cfg, pool, a, &syncsvc.Service{Pool: pool}, hub, aiClient)
+	api := New(cfg, pool, a, &syncsvc.Service{Pool: pool}, hub, box)
 	srv := httptest.NewServer(api.Handler())
 	t.Cleanup(srv.Close)
 	// Give the listener a moment to LISTEN before tests push.

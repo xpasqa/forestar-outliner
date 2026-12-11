@@ -4,7 +4,6 @@ package config
 import (
 	"errors"
 	"os"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -22,11 +21,11 @@ type Config struct {
 	// TrustProxy uses X-Forwarded-For for client IPs. Enable only behind a proxy you control.
 	TrustProxy bool
 
-	// OpenAI-compatible AI provider (SumoPod by default). Empty key disables AI.
-	AIBaseURL    string
-	AIAPIKey     string
-	AIModel      string
-	AIDailyLimit int
+	// SecretKey encrypts users' AI keys at rest (base64, 32 bytes). Empty disables bring-your-own-key.
+	SecretKey string
+	// AIAllowPrivate lets users point AI at private/loopback addresses (a local
+	// model, tests). Keep false on a public server: it guards against SSRF.
+	AIAllowPrivate bool
 }
 
 func (c Config) Dev() bool { return c.Env == "dev" }
@@ -41,17 +40,8 @@ func Load() (Config, error) {
 		SessionTTL:     30 * 24 * time.Hour,
 		LoginTokenTTL:  15 * time.Minute,
 		TrustProxy:     os.Getenv("FORESTAR_TRUST_PROXY") == "true",
-		AIBaseURL:      env("FORESTAR_AI_BASE_URL", "https://ai.sumopod.com/v1"),
-		AIAPIKey:       env("SUMOPOD_API_KEY", os.Getenv("FORESTAR_AI_API_KEY")),
-		AIModel:        env("FORESTAR_AI_MODEL", "gpt-4o-mini"),
-		AIDailyLimit:   200,
-	}
-	if v := os.Getenv("FORESTAR_AI_DAILY_LIMIT"); v != "" {
-		n, err := strconv.Atoi(v)
-		if err != nil || n < 0 {
-			return c, errors.New("FORESTAR_AI_DAILY_LIMIT must be a non-negative integer")
-		}
-		c.AIDailyLimit = n
+		SecretKey:      os.Getenv("FORESTAR_SECRET_KEY"),
+		AIAllowPrivate: os.Getenv("FORESTAR_AI_ALLOW_PRIVATE") == "true",
 	}
 	if c.DatabaseURL == "" {
 		return c, errors.New("DATABASE_URL is required")

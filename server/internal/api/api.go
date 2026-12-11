@@ -16,6 +16,7 @@ import (
 	"github.com/xpasqa/forestar/server/internal/auth"
 	"github.com/xpasqa/forestar/server/internal/config"
 	"github.com/xpasqa/forestar/server/internal/realtime"
+	"github.com/xpasqa/forestar/server/internal/secret"
 	"github.com/xpasqa/forestar/server/internal/syncsvc"
 
 	"github.com/google/uuid"
@@ -31,12 +32,13 @@ const (
 )
 
 type API struct {
-	cfg  config.Config
-	pool *pgxpool.Pool
-	auth *auth.Service
-	sync *syncsvc.Service
-	hub  *realtime.Hub
-	ai   *ai.Client
+	cfg     config.Config
+	pool    *pgxpool.Pool
+	auth    *auth.Service
+	sync    *syncsvc.Service
+	hub     *realtime.Hub
+	secrets *secret.Box  // nil when FORESTAR_SECRET_KEY is unset (no BYOK)
+	aiHTTP  *http.Client // refuses private addresses (users pick the URL)
 
 	loginIP    *limiter
 	loginEmail *limiter
@@ -45,9 +47,9 @@ type API struct {
 	aiUser     *limiter
 }
 
-func New(cfg config.Config, pool *pgxpool.Pool, a *auth.Service, s *syncsvc.Service, hub *realtime.Hub, aiClient *ai.Client) *API {
+func New(cfg config.Config, pool *pgxpool.Pool, a *auth.Service, s *syncsvc.Service, hub *realtime.Hub, secrets *secret.Box) *API {
 	return &API{
-		cfg: cfg, pool: pool, auth: a, sync: s, hub: hub, ai: aiClient,
+		cfg: cfg, pool: pool, auth: a, sync: s, hub: hub, secrets: secrets, aiHTTP: ai.SafeHTTPClient(cfg.AIAllowPrivate),
 		loginIP:    newLimiter(12*time.Second, 5), // ~5/min per IP
 		loginEmail: newLimiter(3*time.Minute, 3),  // ~3 per 10 min per address
 		verifyIP:   newLimiter(3*time.Second, 20),
@@ -81,6 +83,10 @@ func (a *API) Handler() http.Handler {
 	mux.Handle("POST /api/v1/ai/parse", a.authed(a.aiParse))
 	mux.Handle("POST /api/v1/ai/focus", a.authed(a.aiFocus))
 	mux.Handle("POST /api/v1/ai/triage", a.authed(a.aiTriage))
+	mux.Handle("GET /api/v1/ai/settings", a.authed(a.getAISettings))
+	mux.Handle("PUT /api/v1/ai/settings", a.authed(a.putAISettings))
+	mux.Handle("DELETE /api/v1/ai/settings", a.authed(a.deleteAISettings))
+	mux.Handle("POST /api/v1/ai/settings/test", a.authed(a.testAISettings))
 
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "No such endpoint")
