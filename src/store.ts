@@ -159,6 +159,12 @@ function clearGhost(nodes: Nodes, id: string) {
   n.children.forEach((c) => clearGhost(nodes, c));
 }
 
+/** The coming Friday (today if it is Friday). */
+function nextFriday(today: string): string {
+  const dow = new Date(today + "T00:00:00").getDay();
+  return addDays(today, (5 - dow + 7) % 7);
+}
+
 export function seed(): { nodes: Nodes } {
   const nodes: Nodes = {};
   const root = makeNode(null, { id: ROOT, text: "Home" });
@@ -171,29 +177,48 @@ export function seed(): { nodes: Nodes } {
     return n.id;
   };
 
-  const welcome = add(ROOT, "Welcome to Forestar 👋");
-  add(welcome, "Enter for a new bullet, Tab to indent, Shift+Tab to outdent");
-  add(welcome, "Click a bullet dot to zoom in, ⌘[ to go back");
-  add(welcome, "Type !1 or @tom then space to set priority & date");
-  add(welcome, "Press ⌘J on any bullet for AI: guide, break down, explore");
-  add(welcome, "⌘Enter to complete, ⌘↑/⌘↓ to collapse/expand");
+  // Tokens are shown in quotes (“!1”) so editing these lines never triggers them.
+  const start = add(ROOT, "Start here 🌱");
+  const basics = add(start, "Writing: every line is a bullet");
+  add(basics, "Enter adds a bullet. Tab tucks it under the one above, Shift+Tab pulls it back out");
+  add(basics, "Top-level bullets are Trunks, your projects. Everything inside belongs to that trunk");
+  add(basics, "Click a bullet’s dot to zoom in. ⌘[ (or ‹ on your phone) goes back up");
+  add(basics, "Drag a dot to move a bullet. ⌘↑ / ⌘↓ collapse and expand, ⌘Z undoes");
 
-  // First-level bullets are projects; everything nested inside belongs to them.
-  const proj = add(ROOT, "Ship Forestar v0.1", { section: true });
-  add(proj, "Build the outline editor", { todo: true, done: true, priority: 1 });
-  add(proj, "Add todos, priorities & dates", { todo: true, priority: 1, due: t });
-  add(proj, "AI integration: guide, break down, explore", { todo: true, priority: 2, due: addDays(t, 2) });
-  add(proj, "Install Forestar on your phone (Add to Home Screen)", { todo: true, due: addDays(t, 5) });
-  add(proj, "Find 5 people to test it", { todo: true, priority: 3, due: addDays(t, -1) });
+  const todos = add(start, "Todos: start a line with “#” and a space");
+  add(todos, "Typing “# Buy milk” turns the line into a todo with a checkbox");
+  add(todos, "Like this one: tick it, or press ⌘Enter, to finish it", { todo: true });
+  add(todos, "Finished todos are Bloomed. “Hide completed” in the top bar tucks them away");
 
-  const ideas = add(ROOT, "Ideas");
-  add(ideas, "Quick capture via global hotkey");
-  add(ideas, "Sync across devices (local-first)");
-  add(ideas, "Weekly review template");
+  const prio = add(start, "Priority: type “!1” to “!4”, then a space");
+  add(prio, "“!1” is Important (red), “!2” high, “!3” medium, “!4” low");
+  add(prio, "Click the P chip on a todo to change it. Important todos are listed in Important");
+  add(prio, "Pay the electricity bill", { todo: true, priority: 1 });
 
-  const personal = add(ROOT, "Personal", { section: true });
-  add(personal, "Plan the week", { todo: true, due: addDays(t, 7) });
-  add(personal, "Read 20 pages", { todo: true });
+  const dates = add(start, "Due dates: type “@” and a date, then a space");
+  add(dates, "Words: “@today”, “@tom”, “@weekend”, “@nextweek”, “@nextmonth”");
+  add(dates, "Days: “@mon” … “@sun” (the next one coming)");
+  add(dates, "Exact: “@20/12” (20 December), “@2026-12-20”, or “@+3” for three days from now");
+  add(dates, "Dated todos show up in Today and This week. Late ones turn red in Overdue");
+  add(dates, "Call the dentist", { todo: true, due: addDays(t, 1) });
+
+  const combo = add(start, "Mix them in one line: “#” at the start, then “!1” and “@fri” anywhere");
+  add(combo, "The tokens turn into the checkbox and chips and disappear from the text, leaving this:");
+  add(combo, "Send the report", { todo: true, priority: 1, due: nextFriday(t) });
+
+  const more = add(start, "Capture, search and AI");
+  add(more, "Plant a seed (Q, or + on your phone) to jot something fast. It lands in Seeds");
+  add(more, "From Seeds, “Graft into trunks” files each seed into the right trunk");
+  add(more, "⌘K searches everything. Board shows todos as Task, Process and Bloomed");
+  add(more, "⌘J on any bullet opens actions: AI can guide, grow branches (break it down) or grow leaves (explore)");
+  add(more, "AI uses your own API key: add it in Settings → AI");
+
+  // A small example trunk, so the views have something to show.
+  const week = add(ROOT, "My first trunk", { section: true });
+  add(week, "Rename this trunk and make it yours");
+  add(week, "Plan the week", { todo: true, priority: 2, due: t });
+  add(week, "Read 20 pages", { todo: true, due: addDays(t, 2) });
+  add(week, "Try the Board view", { todo: true, doing: true });
   return { nodes };
 }
 
@@ -210,8 +235,17 @@ export function prepareTree(nodes: Nodes): Nodes {
   if (!nodes[ROOT]) Object.assign(nodes, emptyTree());
   migrateTopLevelTasks(nodes, uid);
   renameInboxToSeeds(nodes);
+  renameOldProductName(nodes);
   normalizeProjects(nodes);
   return nodes;
+}
+
+/** The app was called Bulet once: fix the sample trunks saved back then. */
+function renameOldProductName(nodes: Nodes) {
+  for (const n of Object.values(nodes)) {
+    if (n.text === "Welcome to Bulet 👋") n.text = "Welcome to Forestar 👋";
+    else if (n.text === "Ship Bulet v0.1") n.text = "Ship Forestar v0.1";
+  }
 }
 
 const initial = { nodes: emptyTree(), hideCompleted: false };

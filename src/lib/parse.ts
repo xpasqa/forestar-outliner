@@ -61,6 +61,8 @@ export function parseInline(text: string, final: boolean): ParseResult | null {
     last = e;
   }
   out += text.slice(last);
+  // Leaving the line: drop the space a removed token left at the end.
+  if (final) out = out.trimEnd();
 
   const mapCaret = (c: number) => {
     let removed = 0;
