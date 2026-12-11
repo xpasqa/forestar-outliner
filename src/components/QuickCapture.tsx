@@ -104,7 +104,7 @@ export function QuickCapture() {
             ref={inputRef}
             autoFocus
             value={text}
-            placeholder="Plant a seed… e.g. besok jam 3 meeting tim, penting"
+            placeholder="Plant a seed… e.g. tomorrow 3pm team meeting, important"
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.nativeEvent.isComposing) {

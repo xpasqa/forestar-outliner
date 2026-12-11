@@ -175,7 +175,7 @@ const demos: Record<string, () => Promise<void>> = {
   },
 
   async tidy() {
-    const note = "besok jam 3 review hasil model, penting";
+    const note = "tomorrow 3pm review the model results, important";
     capture.hidden = false;
     captureText.textContent = "";
     say("<b>Tidy.</b> Write the way you talk, in any language.");
