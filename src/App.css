@@ -152,6 +152,15 @@ kbd { font-family: inherit; }
 .page { width: 100%; max-width: 760px; margin: 0 auto; padding: 24px 40px 0; flex: 1; display: flex; flex-direction: column; }
 .home-head { margin: 8px 0 22px 8px; }
 .home-head h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; }
+.space-title input {
+  font: inherit; letter-spacing: inherit; color: var(--ink); background: none; border: 0; outline: 0;
+  padding: 0 6px; margin-left: -6px; border-radius: 8px; max-width: 100%; caret-color: var(--accent);
+  transition: background .12s;
+}
+.space-title input::placeholder { color: var(--ink); }
+.space-title input:hover { background: var(--hover); }
+.space-title input:focus { background: var(--hover); }
+.space-title input:focus::placeholder { color: var(--ink-3); }
 .eyebrow { margin: 0 0 4px; font-size: 13px; color: var(--ink-3); text-transform: capitalize; }
 
 .title-row { display: flex; align-items: flex-start; gap: 10px; margin: 8px 0 18px 8px; }

@@ -20,12 +20,14 @@ export interface Prefs {
   /** Pages in a centered column, or as wide as the window. */
   width: PageWidth;
   accent: Accent;
+  /** The home page title (empty = "Forest Space"). */
+  spaceTitle: string;
   /** Desktop sidebar shown or collapsed (phones always use the drawer). */
   sidebar: SidebarState;
 }
 
 const KEY = "bulet:prefs";
-const DEFAULTS: Prefs = { theme: "system", font: "jakarta", size: "medium", width: "full", accent: "theme", sidebar: "open" };
+const DEFAULTS: Prefs = { theme: "system", font: "jakarta", size: "medium", width: "full", accent: "theme", sidebar: "open", spaceTitle: "" };
 
 function load(): Prefs {
   try {
@@ -63,3 +65,5 @@ usePrefs.subscribe((p) => {
   localStorage.setItem(KEY, JSON.stringify(p));
 });
 dark.addEventListener("change", () => apply(usePrefs.getState()));
+
+export const DEFAULT_SPACE_TITLE = "Forest Space";

@@ -1,3 +1,4 @@
+import { DEFAULT_SPACE_TITLE, setPref, usePrefs } from "../lib/prefs";
 import { Fragment, useLayoutEffect, useMemo, useRef } from "react";
 import { ancestors, useStore } from "../store";
 import { ROOT } from "../types";
@@ -82,10 +83,6 @@ export function Outline() {
   const trail = useMemo(() => ancestors(nodes, zoomId), [nodes, zoomId]);
   const visibleCount = children.filter((c) => !(hideCompleted && nodes[c]?.done)).length;
 
-  const greeting = useMemo(() => {
-    const h = new Date().getHours();
-    return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-  }, []);
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" });
 
   const clickBlank = () => {
@@ -139,7 +136,7 @@ export function Outline() {
         {zoomId === ROOT ? (
           <div className="home-head">
             <p className="eyebrow">{today}</p>
-            <h1>{greeting}</h1>
+            <SpaceTitle />
           </div>
         ) : (
           <Title id={zoomId} />
@@ -160,5 +157,27 @@ export function Outline() {
         <div className="blank" onClick={clickBlank} />
       </div>
     </div>
+  );
+}
+
+/** The home page title: the user's name for their forest, edited in place. */
+function SpaceTitle() {
+  const title = usePrefs((p) => p.spaceTitle);
+  return (
+    <h1 className="space-title">
+      <input
+        aria-label="Space title"
+        value={title}
+        placeholder={DEFAULT_SPACE_TITLE}
+        maxLength={60}
+        spellCheck={false}
+        size={Math.max(4, (title || DEFAULT_SPACE_TITLE).length)}
+        onChange={(e) => setPref("spaceTitle", e.target.value)}
+        onBlur={(e) => setPref("spaceTitle", e.target.value.trim())}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
+        }}
+      />
+    </h1>
   );
 }
