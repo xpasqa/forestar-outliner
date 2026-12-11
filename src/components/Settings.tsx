@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import { setPref, usePrefs, type Accent, type Font, type TextSize, type Theme } from "../lib/prefs";
+import { setPref, usePrefs, type Accent, type Font, type PageWidth, type TextSize, type Theme } from "../lib/prefs";
 import { Icon } from "./Icon";
 import { installApp, isIos, usePwa } from "../pwa";
 import { AiKeySettings } from "./AiKeySettings";
@@ -23,6 +23,11 @@ const SIZES: { value: TextSize; label: string; px: number }[] = [
   { value: "medium", label: "Default", px: 15 },
   { value: "large", label: "Large", px: 17 },
   { value: "xlarge", label: "Larger", px: 19 },
+];
+
+const WIDTHS: { value: PageWidth; label: string }[] = [
+  { value: "centered", label: "Centered" },
+  { value: "full", label: "Full width" },
 ];
 
 const FONTS: { value: Font; label: string; sample: string }[] = [
@@ -109,6 +114,27 @@ export function Settings() {
               >
                 <span style={{ fontSize: z.px + 4 }}>Aa</span>
                 {z.label}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="set-group">
+          <h2>Page width</h2>
+          <div className="set-options set-widths">
+            {WIDTHS.map((w) => (
+              <button
+                key={w.value}
+                className={`set-font${prefs.width === w.value ? " is-on" : ""}`}
+                aria-pressed={prefs.width === w.value}
+                onClick={() => setPref("width", w.value)}
+              >
+                <span className={`width-glyph ${w.value}`} aria-hidden>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {w.label}
               </button>
             ))}
           </div>

@@ -716,3 +716,12 @@ body.has-kbd-bar .main { padding-bottom: 72px; }
   body.has-kbd-bar .tabbar { display: none; }
 }
 .set-sizes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Page width (Settings → Page width). */
+:root[data-width="full"] .page { max-width: none; }
+:root[data-width="full"] .board-page { max-width: none; }
+.set-widths { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.width-glyph { display: flex; flex-direction: column; gap: 3px; width: 44px; padding: 6px; border-radius: 6px; border: 1px solid var(--line); }
+.width-glyph i { display: block; height: 3px; border-radius: 2px; background: var(--ink-3); }
+.width-glyph.centered i { margin: 0 9px; }
+@media (max-width: 640px) { .set-group:has(.set-widths) { display: none; } }
