@@ -66,7 +66,7 @@ Pull returns state, not ops, so a device that was offline for a month catches up
 
 ## AI (bring your own key)
 
-- Each user adds their own OpenAI-compatible provider in Settings: URL (default SumoPod), model and API key. There is no server-wide key.
+- Each user adds their own OpenAI-compatible provider in Settings: URL, model and API key. There is no server-wide key.
 - Keys are stored in `user_ai_settings`, encrypted with AES-256-GCM using `FORESTAR_SECRET_KEY` and bound to the user id. Only a hint like `sk-…a1b2` is ever returned.
 - Provider URLs are user-controlled, so the server only connects to public addresses (checked on the resolved IP at connect time, covering redirects and DNS rebinding) and only over https. `FORESTAR_AI_ALLOW_PRIVATE=true` relaxes this for local models and tests.
 - Endpoints: `GET/PUT/DELETE /api/v1/ai/settings`, `POST /api/v1/ai/settings/test`, and the AI actions `POST /api/v1/ai` (streaming suggestions), `/ai/parse`, `/ai/focus`, `/ai/triage`.

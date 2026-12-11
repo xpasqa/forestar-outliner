@@ -14,21 +14,19 @@ import (
 	"time"
 )
 
-const (
-	DefaultBaseURL = "https://ai.sumopod.com/v1"
-	DefaultModel   = "gpt-4o-mini"
-)
+// DefaultModel is only a starting point; users pick their own provider URL.
+const DefaultModel = "gpt-4o-mini"
 
 // ValidateBaseURL checks a user-supplied provider URL. Only https is allowed
 // unless allowInsecure (tests, local development against a local model).
 func ValidateBaseURL(raw string, allowInsecure bool) (string, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
-		return DefaultBaseURL, nil
+		return "", errors.New("enter your provider's API URL, like https://api.example.com/v1")
 	}
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" {
-		return "", errors.New("enter a full URL, like https://ai.sumopod.com/v1")
+		return "", errors.New("enter a full URL, like https://api.example.com/v1")
 	}
 	if u.Scheme != "https" && !(allowInsecure && u.Scheme == "http") {
 		return "", errors.New("the URL must start with https://")

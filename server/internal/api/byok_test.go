@@ -18,7 +18,7 @@ func TestAIKeyIsNeverReturnedAndStoredEncrypted(t *testing.T) {
 	c, _ := login(t, e, "ana@example.com")
 
 	var view map[string]any
-	if code := c.do("GET", "/api/v1/ai/settings", nil, &view); code != 200 || view["configured"] != false || view["baseUrl"] != "https://ai.sumopod.com/v1" {
+	if code := c.do("GET", "/api/v1/ai/settings", nil, &view); code != 200 || view["configured"] != false || view["baseUrl"] != "" {
 		t.Fatalf("defaults: %d %v", code, view)
 	}
 

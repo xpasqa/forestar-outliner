@@ -2,7 +2,7 @@ import type { AiAction, Priority } from "../types";
 
 /**
  * AI layer. `runAi` streams suggestions from the Forestar server (which calls
- * SumoPod). When the server has no AI key, you are not signed in, or the
+ * the user's own OpenAI-compatible provider). When the server has no AI key, you are not signed in, or the
  * server is unreachable, it falls back to the built-in offline suggestions.
  */
 

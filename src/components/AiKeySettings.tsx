@@ -101,7 +101,7 @@ export function AiKeySettings({ onSignIn }: { onSignIn: () => void }) {
     <div className="ai-key">
       <label className="field">
         <span>Provider URL</span>
-        <input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://ai.sumopod.com/v1" spellCheck={false} />
+        <input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://api.example.com/v1" spellCheck={false} />
       </label>
       <label className="field">
         <span>Model</span>

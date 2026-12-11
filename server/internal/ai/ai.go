@@ -1,5 +1,5 @@
 // Package ai turns a bullet and its surroundings into suggested child bullets,
-// using any OpenAI-compatible chat API (SumoPod by default).
+// using any OpenAI-compatible chat API the user configures (bring your own key).
 //
 // The model answers in JSON Lines, one suggestion per line, so each suggestion
 // can be forwarded to the client as soon as its line is complete.
@@ -75,7 +75,7 @@ type Usage struct {
 }
 
 type Client struct {
-	BaseURL string // e.g. https://ai.sumopod.com/v1
+	BaseURL string // the provider's OpenAI-compatible API base, e.g. https://api.example.com/v1
 	APIKey  string
 	Model   string
 	HTTP    *http.Client

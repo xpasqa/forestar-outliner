@@ -85,7 +85,7 @@ func keyHint(key string) string {
 }
 
 func (a *API) getAISettings(w http.ResponseWriter, r *http.Request) {
-	v := aiSettingsView{BaseURL: ai.DefaultBaseURL, Model: ai.DefaultModel}
+	v := aiSettingsView{Model: ai.DefaultModel}
 	err := a.pool.QueryRow(r.Context(), `SELECT base_url, model, key_hint FROM user_ai_settings WHERE user_id = $1`, userFrom(r).ID).
 		Scan(&v.BaseURL, &v.Model, &v.KeyHint)
 	if err == nil {
@@ -172,7 +172,7 @@ func (a *API) deleteAISettings(w http.ResponseWriter, r *http.Request) {
 		a.internal(w, r, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, aiSettingsView{BaseURL: ai.DefaultBaseURL, Model: ai.DefaultModel})
+	writeJSON(w, http.StatusOK, aiSettingsView{Model: ai.DefaultModel})
 }
 
 // testAISettings tries the given (or saved) settings with a tiny request.
