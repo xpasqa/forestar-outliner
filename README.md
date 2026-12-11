@@ -1,5 +1,7 @@
 # Forestar
 
+Grow your forest of knowledge
+
 An outliner where every first-level bullet is a project, with todos (priorities, dates, Today / This week / Board views) and AI that helps you break work down, tidy quick notes, pick what to do next and sort your Inbox.
 
 - **Web app / PWA**: React + TypeScript + Zustand. Installable on phones and desktop, works offline (IndexedDB + service worker).

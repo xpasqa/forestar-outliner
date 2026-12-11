@@ -35,6 +35,9 @@ export function Login() {
           <img className="logo" src="/logo.svg" alt="" width={22} height={22} />
           Forestar
         </div>
+        <p className="tagline">
+          Grow your forest of knowledge
+        </p>
 
         {stage === "sent" ? (
           <>
