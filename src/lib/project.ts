@@ -1,0 +1,90 @@
+import { ROOT, type Nodes, type OutlineNode } from "../types";
+
+/**
+ * A project is a first-level bullet (a direct child of ROOT). Everything nested
+ * under it, at any depth, belongs to that project automatically. Membership is
+ * derived from the tree, never stored, so moving a bullet re-homes it for free.
+ */
+
+/** The Inbox project, where quick-captured tasks land. */
+export function findInbox(nodes: Nodes): OutlineNode | null {
+  for (const id of nodes[ROOT]?.children ?? []) {
+    const n = nodes[id];
+    if (n && !n.ghost && n.text.trim().toLowerCase() === "inbox") return n;
+  }
+  return null;
+}
+
+export const isProject = (n: OutlineNode | undefined): boolean => !!n && n.parentId === ROOT;
+
+/** The project (first-level ancestor) that contains `id`; the node itself if it is one. */
+export function projectOf(nodes: Nodes, id: string): OutlineNode | null {
+  let n = nodes[id];
+  while (n && n.parentId && n.parentId !== ROOT) n = nodes[n.parentId];
+  return n && n.parentId === ROOT ? n : null;
+}
+
+/** Task counts across all descendants of a project (ghosts excluded). */
+export function projectStats(nodes: Nodes, id: string): { total: number; done: number } {
+  let total = 0;
+  let done = 0;
+  const walk = (pid: string) => {
+    for (const c of nodes[pid]?.children ?? []) {
+      const n = nodes[c];
+      if (!n || n.ghost) continue;
+      if (n.todo) {
+        total++;
+        if (n.done) done++;
+      }
+      walk(c);
+    }
+  };
+  walk(id);
+  return { total, done };
+}
+
+const PALETTE = ["#5b4bf0", "#0f9d8a", "#e0793a", "#d6457b", "#3b82c4", "#8a9a2b", "#9b5de5"];
+
+/** Stable accent color per project, so its tasks are recognizable at a glance. */
+export function projectColor(id: string): string {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return PALETTE[h % PALETTE.length];
+}
+
+/**
+ * Enforce project invariants: first-level bullets are projects, not tasks.
+ * Mutates `nodes` (use inside an immer draft or on freshly loaded data).
+ */
+export function normalizeProjects(nodes: Nodes): void {
+  for (const id of nodes[ROOT]?.children ?? []) {
+    const n = nodes[id];
+    if (!n) continue;
+    delete n.todo;
+    delete n.done;
+  }
+}
+
+/**
+ * One-time migration for data saved before projects existed: any first-level
+ * task is moved into an "Inbox" project instead of being silently demoted.
+ */
+export function migrateTopLevelTasks(nodes: Nodes, makeId: () => string): void {
+  const root = nodes[ROOT];
+  if (!root) return;
+  const loose = root.children.filter((id) => nodes[id]?.todo);
+  if (!loose.length) return;
+
+  let inbox = root.children.map((id) => nodes[id]).find((n) => n && !n.todo && n.text.trim().toLowerCase() === "inbox");
+  if (!inbox) {
+    const id = makeId();
+    inbox = { id, text: "Inbox", parentId: ROOT, children: [], section: true, createdAt: Date.now() };
+    nodes[id] = inbox;
+    root.children.unshift(id);
+  }
+  for (const id of loose) {
+    root.children.splice(root.children.indexOf(id), 1);
+    nodes[id].parentId = inbox.id;
+    inbox.children.push(id);
+  }
+}

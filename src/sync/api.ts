@@ -1,0 +1,87 @@
+/** Thin client for the Ranting Go API (same origin; the Vite dev server proxies /api). */
+import type { ServerNode } from "./model";
+
+export interface User {
+  id: string;
+  email: string;
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+  role: "owner" | "editor" | "viewer";
+  rev: number;
+}
+
+export interface Op {
+  id: string;
+  node: string;
+  ts: string;
+  set: Record<string, unknown>;
+}
+
+export interface PushResult {
+  applied: string[];
+  duplicate: string[];
+  rejected: { op: string; field?: string; reason: string }[];
+  rev: number;
+}
+
+export interface Changes {
+  nodes: ServerNode[];
+  rev: number;
+  more: boolean;
+}
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** fetch failed before any HTTP response: offline, DNS, server down. */
+export class NetworkError extends Error {}
+
+const BASE = "/api/v1";
+
+async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, {
+      method,
+      credentials: "same-origin",
+      headers: {
+        // Required on writes: proves the request comes from our app (CSRF guard).
+        "X-Ranting-Client": "web",
+        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch (e) {
+    throw new NetworkError((e as Error).message);
+  }
+  if (res.status === 204) return undefined as T;
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = data?.error ?? {};
+    // A proxy answering 502/503/504 means the API itself is unreachable.
+    if (res.status >= 502 && res.status <= 504) throw new NetworkError(`HTTP ${res.status}`);
+    throw new ApiError(res.status, err.code ?? "http_" + res.status, err.message ?? res.statusText);
+  }
+  return data as T;
+}
+
+export const api = {
+  me: () => call<{ user: User; workspaces: Workspace[] }>("GET", "/me"),
+  requestLogin: (email: string) => call<{ status: string }>("POST", "/auth/request", { email }),
+  verify: (token: string) => call<{ user: User }>("POST", "/auth/verify", { token }),
+  logout: () => call<void>("POST", "/auth/logout", {}),
+  push: (ws: string, ops: Op[]) => call<PushResult>("POST", `/workspaces/${ws}/ops`, { ops }),
+  pull: (ws: string, since: number, limit = 1000) =>
+    call<Changes>("GET", `/workspaces/${ws}/changes?since=${since}&limit=${limit}`),
+  eventsUrl: (ws: string) => `${BASE}/workspaces/${ws}/events`,
+};

@@ -1,0 +1,156 @@
+import { Fragment, useLayoutEffect, useMemo, useRef } from "react";
+import { ancestors, useStore } from "../store";
+import { ROOT } from "../types";
+import { NodeItem } from "./NodeItem";
+import { Chips } from "./Chips";
+import { Icon } from "./Icon";
+import { InboxTriage } from "./InboxTriage";
+import { findInbox } from "../lib/project";
+
+const EMPTY: string[] = [];
+
+function Title({ id }: { id: string }) {
+  const node = useStore((s) => s.nodes[id]);
+  const focus = useStore((s) => (s.focus?.id === `title:${id}` ? s.focus : null));
+  const doneCount = useStore((s) => (s.nodes[id]?.section ? s.nodes[id].children.filter((c) => s.nodes[c]?.done).length : 0));
+  const ref = useRef<HTMLTextAreaElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "0px";
+    el.style.height = el.scrollHeight + "px";
+  }, [node?.text]);
+
+  useLayoutEffect(() => {
+    if (focus && ref.current) {
+      ref.current.focus();
+      const p = focus.caret === "end" ? ref.current.value.length : focus.caret;
+      ref.current.setSelectionRange(p, p);
+    }
+  }, [focus?.tick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!node) return null;
+  return (
+    <div className="title-row">
+      {node.todo && (
+        <button className={`check big${node.done ? " is-checked" : ""}`} onClick={() => useStore.getState().toggleDone(id)}>
+          <Icon name="check" />
+        </button>
+      )}
+      <textarea
+        ref={ref}
+        className="title"
+        rows={1}
+        value={node.text}
+        placeholder="Untitled"
+        spellCheck={false}
+        onChange={(e) => useStore.getState().setText(id, e.target.value)}
+        onKeyDown={(e) => {
+          const st = useStore.getState();
+          const mod = e.metaKey || e.ctrlKey;
+          if (mod && e.key.toLowerCase() === "z") {
+            e.preventDefault();
+            if (e.shiftKey) st.redo();
+            else st.undo();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            st.addChild(id, true);
+          } else if (e.key === "ArrowDown") {
+            const first = node.children[0];
+            if (first) {
+              e.preventDefault();
+              st.requestFocus(first, 0);
+            }
+          } else if (mod && (e.key === "[" || e.key === ",")) {
+            e.preventDefault();
+            if (node.parentId) st.zoomTo(node.parentId);
+          }
+        }}
+      />
+      <Chips node={node} doneCount={doneCount} />
+    </div>
+  );
+}
+
+export function Outline() {
+  const zoomId = useStore((s) => s.zoomId);
+  const children = useStore((s) => s.nodes[s.zoomId]?.children ?? EMPTY);
+  const nodes = useStore((s) => s.nodes);
+  const hideCompleted = useStore((s) => s.hideCompleted);
+  const trail = useMemo(() => ancestors(nodes, zoomId), [nodes, zoomId]);
+  const visibleCount = children.filter((c) => !(hideCompleted && nodes[c]?.done)).length;
+
+  const greeting = useMemo(() => {
+    const h = new Date().getHours();
+    return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  }, []);
+  const today = new Date().toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" });
+
+  const clickBlank = () => {
+    const st = useStore.getState();
+    const last = children[children.length - 1];
+    const lastNode = last ? st.nodes[last] : null;
+    if (lastNode && !lastNode.text && !lastNode.children.length) st.requestFocus(last, "end");
+    else st.addChild(zoomId);
+  };
+
+  return (
+    <div className="outline">
+      <header className="topbar" data-tauri-drag-region>
+        <nav className="crumbs" data-tauri-drag-region>
+          {zoomId !== ROOT ? (
+            <>
+              {trail.map((a) => (
+                <Fragment key={a.id}>
+                  <button onClick={() => useStore.getState().zoomTo(a.id)}>
+                    {a.id === ROOT ? <Icon name="home" size={14} /> : a.text || "Untitled"}
+                  </button>
+                  <span className="sep">/</span>
+                </Fragment>
+              ))}
+              <span className="crumb-current">{nodes[zoomId]?.text || "Untitled"}</span>
+            </>
+          ) : (
+            <span className="crumb-static">
+              <Icon name="home" size={14} /> Home
+            </span>
+          )}
+        </nav>
+        <button
+          className={`tool${hideCompleted ? " is-on" : ""}`}
+          onClick={() => useStore.getState().setHideCompleted(!hideCompleted)}
+          title={hideCompleted ? "Show completed" : "Hide completed"}
+        >
+          <Icon name={hideCompleted ? "eyeOff" : "eye"} size={15} />
+          {hideCompleted ? "Completed hidden" : "Showing all"}
+        </button>
+      </header>
+
+      <div className="page">
+        {zoomId === ROOT ? (
+          <div className="home-head">
+            <p className="eyebrow">{today}</p>
+            <h1>{greeting}</h1>
+          </div>
+        ) : (
+          <Title id={zoomId} />
+        )}
+
+        {(zoomId === ROOT || zoomId === findInbox(nodes)?.id) && <InboxTriage />}
+
+        <div className="tree">
+          {children.map((c) => (
+            <NodeItem key={c} id={c} depth={0} />
+          ))}
+          {visibleCount === 0 && (
+            <button className="empty-start" onClick={() => useStore.getState().addChild(zoomId)}>
+              Start writing…
+            </button>
+          )}
+        </div>
+        <div className="blank" onClick={clickBlank} />
+      </div>
+    </div>
+  );
+}

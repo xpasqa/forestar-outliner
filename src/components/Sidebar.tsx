@@ -1,0 +1,106 @@
+import { useStore } from "../store";
+import { ROOT, type View } from "../types";
+import { projectColor, projectOf, projectStats } from "../lib/project";
+import { Icon } from "./Icon";
+import { SyncBadge } from "./SyncBadge";
+import { openCapture } from "./QuickCapture";
+import { openSettings } from "./Settings";
+import { VIEW_META, useViewCounts } from "./TaskView";
+
+const EMPTY: string[] = [];
+
+export function Sidebar() {
+  const view = useStore((s) => s.view);
+  const zoomId = useStore((s) => s.zoomId);
+  const top = useStore((s) => s.nodes[ROOT]?.children ?? EMPTY);
+  const nodes = useStore((s) => s.nodes);
+  const counts = useViewCounts();
+
+  const go = (v: View) => {
+    const st = useStore.getState();
+    if (v === "outline") st.zoomTo(ROOT);
+    else st.setView(v);
+  };
+
+  const views: Exclude<View, "outline">[] = ["today", "week", "board", "p1", "overdue", "all"];
+
+  // Highlight the project that contains whatever is currently zoomed.
+  const activeProject = view === "outline" && zoomId !== ROOT ? projectOf(nodes, zoomId)?.id : undefined;
+  const isInside = (id: string) => activeProject === id;
+
+  const newProject = () => {
+    const st = useStore.getState();
+    st.zoomTo(ROOT);
+    st.addChild(ROOT);
+  };
+
+  return (
+    <aside className="sidebar">
+      <div className="brand" data-tauri-drag-region>
+        <span className="logo">
+          <span />
+        </span>
+        Ranting
+      </div>
+
+      <button className="search-btn capture-btn" onClick={openCapture}>
+        <Icon name="plus" size={14} />
+        <span>Quick add</span>
+        <kbd>Q</kbd>
+      </button>
+
+      <button className="search-btn" onClick={() => useStore.getState().setSearchOpen(true)}>
+        <Icon name="search" size={14} />
+        <span>Search</span>
+        <kbd>⌘K</kbd>
+      </button>
+
+      <nav className="nav">
+        <button className={view === "outline" && zoomId === ROOT ? "is-active" : ""} onClick={() => go("outline")}>
+          <Icon name="home" size={15} />
+          <span>Home</span>
+        </button>
+        {views.map((v) => (
+          <button key={v} className={view === v ? "is-active" : ""} onClick={() => go(v)}>
+            <Icon name={VIEW_META[v].icon} size={15} />
+            <span>{VIEW_META[v].title}</span>
+            {counts[v] > 0 && <em className={v === "overdue" ? "warn" : ""}>{counts[v]}</em>}
+          </button>
+        ))}
+      </nav>
+
+      <div className="nav-label with-action">
+        Projects
+        <button className="label-add" title="New project" onClick={newProject}>
+          <Icon name="plus" size={13} />
+        </button>
+      </div>
+      <nav className="nav pages">
+        {top
+          .map((id) => nodes[id])
+          .filter((n) => n && !n.ghost && n.text)
+          .map((n) => {
+            const { total, done } = projectStats(nodes, n.id);
+            const open = total - done;
+            return (
+              <button
+                key={n.id}
+                className={isInside(n.id) ? "is-active" : ""}
+                onClick={() => useStore.getState().zoomTo(n.id)}
+              >
+                <span className="dot" style={{ background: projectColor(n.id) }} />
+                <span>{n.text}</span>
+                {open > 0 && <em>{open}</em>}
+              </button>
+            );
+          })}
+      </nav>
+      <div className="sidebar-foot">
+        <SyncBadge />
+        <button className="gear" title="Settings (⌘,)" aria-label="Settings" onClick={openSettings}>
+          <Icon name="gear" size={15} />
+        </button>
+      </div>
+    </aside>
+  );
+}
