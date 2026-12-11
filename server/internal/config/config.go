@@ -26,22 +26,26 @@ type Config struct {
 	// AIAllowPrivate lets users point AI at private/loopback addresses (a local
 	// model, tests). Keep false on a public server: it guards against SSRF.
 	AIAllowPrivate bool
+	// RealtimePostgres fans live updates out through Postgres LISTEN/NOTIFY,
+	// needed only when several API instances run. Off: in-process (one instance).
+	RealtimePostgres bool
 }
 
 func (c Config) Dev() bool { return c.Env == "dev" }
 
 func Load() (Config, error) {
 	c := Config{
-		Env:            env("FORESTAR_ENV", "dev"),
-		Addr:           env("FORESTAR_ADDR", ":8080"),
-		DatabaseURL:    os.Getenv("DATABASE_URL"),
-		BaseURL:        strings.TrimRight(env("FORESTAR_BASE_URL", "http://localhost:1420"), "/"),
-		AllowedOrigins: splitList(env("FORESTAR_ALLOWED_ORIGINS", "http://localhost:1420")),
-		SessionTTL:     30 * 24 * time.Hour,
-		LoginTokenTTL:  15 * time.Minute,
-		TrustProxy:     os.Getenv("FORESTAR_TRUST_PROXY") == "true",
-		SecretKey:      os.Getenv("FORESTAR_SECRET_KEY"),
-		AIAllowPrivate: os.Getenv("FORESTAR_AI_ALLOW_PRIVATE") == "true",
+		Env:              env("FORESTAR_ENV", "dev"),
+		Addr:             env("FORESTAR_ADDR", ":8080"),
+		DatabaseURL:      os.Getenv("DATABASE_URL"),
+		BaseURL:          strings.TrimRight(env("FORESTAR_BASE_URL", "http://localhost:1420"), "/"),
+		AllowedOrigins:   splitList(env("FORESTAR_ALLOWED_ORIGINS", "http://localhost:1420")),
+		SessionTTL:       30 * 24 * time.Hour,
+		LoginTokenTTL:    15 * time.Minute,
+		TrustProxy:       os.Getenv("FORESTAR_TRUST_PROXY") == "true",
+		SecretKey:        os.Getenv("FORESTAR_SECRET_KEY"),
+		AIAllowPrivate:   os.Getenv("FORESTAR_AI_ALLOW_PRIVATE") == "true",
+		RealtimePostgres: os.Getenv("FORESTAR_REALTIME") == "postgres",
 	}
 	if c.DatabaseURL == "" {
 		return c, errors.New("DATABASE_URL is required")

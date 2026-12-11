@@ -66,8 +66,14 @@ func setup(t *testing.T, opts ...func(*config.Config)) *env {
 	}
 	a := &auth.Service{Pool: pool, SessionTTL: cfg.SessionTTL}
 	hub := realtime.NewHub()
-	go hub.Listen(ctx, pool, syncsvc.NotifyChannel)
-	api := New(cfg, pool, a, &syncsvc.Service{Pool: pool}, hub, box)
+	svc := &syncsvc.Service{Pool: pool}
+	if cfg.RealtimePostgres {
+		svc.Notify = true
+		go hub.Listen(ctx, pool, syncsvc.NotifyChannel)
+	} else {
+		svc.OnCommit = hub.Publish
+	}
+	api := New(cfg, pool, a, svc, hub, box)
 	srv := httptest.NewServer(api.Handler())
 	t.Cleanup(srv.Close)
 	// Give the listener a moment to LISTEN before tests push.
@@ -393,8 +399,14 @@ func TestFutureClockRejected(t *testing.T) {
 	}
 }
 
-func TestEventsStreamRevs(t *testing.T) {
-	e := setup(t)
+func TestEventsStreamRevs(t *testing.T) { eventsStreamRevs(t, setup(t)) }
+
+// Same, with live updates fanned out through Postgres LISTEN/NOTIFY (several instances).
+func TestEventsStreamRevsViaPostgres(t *testing.T) {
+	eventsStreamRevs(t, setup(t, func(c *config.Config) { c.RealtimePostgres = true }))
+}
+
+func eventsStreamRevs(t *testing.T, e *env) {
 	c, ws := login(t, e, "ana@example.com")
 
 	req, _ := http.NewRequest("GET", e.srv.URL+"/api/v1/workspaces/"+ws+"/events", nil)

@@ -49,7 +49,15 @@ func run() error {
 	authSvc := &auth.Service{Pool: pool, SessionTTL: cfg.SessionTTL}
 	syncSvc := &syncsvc.Service{Pool: pool}
 	hub := realtime.NewHub()
-	go hub.Listen(ctx, pool, syncsvc.NotifyChannel)
+	if cfg.RealtimePostgres {
+		// Several instances: each listens, every commit notifies.
+		syncSvc.Notify = true
+		go hub.Listen(ctx, pool, syncsvc.NotifyChannel)
+		slog.Info("realtime: postgres LISTEN/NOTIFY")
+	} else {
+		syncSvc.OnCommit = hub.Publish
+		slog.Info("realtime: in-process (single instance)")
+	}
 
 	// AI is bring-your-own-key: users save their key in Settings, encrypted with this secret.
 	var secrets *secret.Box
@@ -99,17 +107,22 @@ func run() error {
 }
 
 func housekeeping(ctx context.Context, authSvc *auth.Service, a *api.API) {
-	t := time.NewTicker(10 * time.Minute)
-	defer t.Stop()
+	// Rate-limit buckets live in memory: sweep often. Expired sessions are
+	// cleaned in the database only daily, so an idle database can sleep.
+	sweep := time.NewTicker(10 * time.Minute)
+	cleanup := time.NewTicker(24 * time.Hour)
+	defer sweep.Stop()
+	defer cleanup.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-t.C:
+		case <-sweep.C:
+			a.Sweep()
+		case <-cleanup.C:
 			if err := authSvc.Cleanup(ctx); err != nil {
 				slog.Warn("cleanup failed", "err", err)
 			}
-			a.Sweep()
 		}
 	}
 }

@@ -29,8 +29,12 @@ func Open(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	if cfg.MaxConns < 10 {
 		cfg.MaxConns = 20
 	}
-	cfg.MaxConnIdleTime = 5 * time.Minute
-	cfg.HealthCheckPeriod = 30 * time.Second
+	// Close idle connections quickly and keep none open by default, so a
+	// serverless Postgres (e.g. Neon, which sleeps after 5 idle minutes) can
+	// scale to zero when nobody is using Forestar.
+	cfg.MinConns = 0
+	cfg.MaxConnIdleTime = time.Minute
+	cfg.HealthCheckPeriod = time.Minute
 
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {

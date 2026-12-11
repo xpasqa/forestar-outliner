@@ -95,6 +95,12 @@ type Workspace struct {
 type Service struct {
 	Pool *pgxpool.Pool
 	Now  func() time.Time
+	// Notify sends pg_notify on every commit, for several API instances that
+	// each LISTEN. A single instance leaves it off and uses OnCommit instead,
+	// which keeps no connection open (serverless Postgres can sleep).
+	Notify bool
+	// OnCommit is called after a push commits with the workspace's new rev.
+	OnCommit func(ws uuid.UUID, rev int64)
 }
 
 func (s *Service) now() time.Time {
@@ -223,13 +229,19 @@ func (s *Service) Push(ctx context.Context, ws uuid.UUID, ops []Op) (PushResult,
 				return err
 			}
 			// Delivered to listeners only if the transaction commits.
-			if _, err := tx.Exec(ctx, `SELECT pg_notify($1, $2)`, NotifyChannel, fmt.Sprintf("%s:%d", ws, rev)); err != nil {
-				return err
+			if s.Notify {
+				if _, err := tx.Exec(ctx, `SELECT pg_notify($1, $2)`, NotifyChannel, fmt.Sprintf("%s:%d", ws, rev)); err != nil {
+					return err
+				}
 			}
 		}
 		res.Rev = rev
 		return nil
 	})
+	// Tell live listeners (in-process mode) once the commit is durable.
+	if err == nil && s.OnCommit != nil && res.Rev > 0 && len(res.Applied) > 0 {
+		s.OnCommit(ws, res.Rev)
+	}
 	return res, err
 }
 
