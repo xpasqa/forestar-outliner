@@ -344,7 +344,7 @@ kbd { font-family: inherit; }
 .drawer-backdrop { display: none; }
 
 /* Phones & small tablets: the sidebar becomes a slide-in drawer. */
-@media (max-width: 860px) {
+@media (max-width: 640px) {
   .app { grid-template-columns: 1fr; }
   .sidebar {
     position: fixed; inset: 0 auto 0 0; z-index: 45; width: min(300px, 86vw);
@@ -586,3 +586,15 @@ mark { background: color-mix(in srgb, var(--p2) 28%, transparent); color: inheri
 .ai-key-status.error { color: var(--p1); }
 .ai-key-status.info { color: var(--ink-2); }
 .link.danger { color: var(--p1); margin-left: auto; }
+
+/* ───────── Sidebar: sticky column, collapsible on desktop ───────── */
+html, body { overflow-x: clip; } /* nothing may push the page sideways and clip the sidebar */
+.brand { display: flex; align-items: center; }
+.collapse-btn { margin-left: auto; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 7px; color: var(--ink-3); }
+.collapse-btn:hover { background: var(--hover); color: var(--ink); }
+@media (min-width: 641px) {
+  .sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; }
+  :root[data-sidebar="closed"] .app { grid-template-columns: 1fr; }
+  :root[data-sidebar="closed"] .sidebar { display: none; }
+  :root[data-sidebar="closed"] .menu-btn { display: grid; }
+}

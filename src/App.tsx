@@ -10,7 +10,7 @@ import { Login } from "./components/Login";
 import { QuickCapture, openCapture } from "./components/QuickCapture";
 import { Icon } from "./components/Icon";
 import { Settings, openSettings } from "./components/Settings";
-import { DrawerBackdrop } from "./components/Drawer";
+import { DrawerBackdrop, toggleSidebar } from "./components/Drawer";
 import { UpdateToast } from "./components/UpdateToast";
 import { useSync } from "./sync/engine";
 import "./App.css";
@@ -29,6 +29,12 @@ export default function App() {
         e.preventDefault();
         const st = useStore.getState();
         st.setSearchOpen(!st.searchOpen);
+        return;
+      }
+      // ⌘\ shows / hides the sidebar.
+      if (mod && e.key === "\\") {
+        e.preventDefault();
+        toggleSidebar();
         return;
       }
       // ⌘, opens settings (the usual Mac shortcut).

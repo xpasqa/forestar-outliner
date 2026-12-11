@@ -1,14 +1,35 @@
 import { create } from "zustand";
+import { setPref, usePrefs } from "../lib/prefs";
 import { Icon } from "./Icon";
 
-/** On phones the sidebar is a drawer, opened from the menu button in the top bar. */
+/**
+ * Sidebar visibility. Phones: a slide-in drawer (closed by default).
+ * Desktop: a column you can collapse; the choice is remembered on this device.
+ */
 export const useDrawer = create<{ open: boolean }>(() => ({ open: false }));
 export const closeDrawer = () => useDrawer.setState({ open: false });
 
+const isPhone = () => window.matchMedia("(max-width: 640px)").matches;
+
+export function toggleSidebar() {
+  if (isPhone()) useDrawer.setState((s) => ({ open: !s.open }));
+  else setPref("sidebar", usePrefs.getState().sidebar === "open" ? "closed" : "open");
+}
+
+/** Shown in the top bar when the sidebar is hidden (always on phones). */
 export function MenuButton() {
   return (
-    <button className="menu-btn" aria-label="Open menu" onClick={() => useDrawer.setState({ open: true })}>
+    <button className="menu-btn" aria-label="Show sidebar" title="Show sidebar (⌘\)" onClick={toggleSidebar}>
       <Icon name="menu" size={18} />
+    </button>
+  );
+}
+
+/** In the sidebar header: hide it. */
+export function CollapseButton() {
+  return (
+    <button className="collapse-btn" aria-label="Hide sidebar" title="Hide sidebar (⌘\)" onClick={toggleSidebar}>
+      <Icon name="panel" size={16} />
     </button>
   );
 }

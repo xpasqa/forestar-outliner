@@ -7,16 +7,19 @@ import "@fontsource-variable/plus-jakarta-sans";
 
 export type Theme = "system" | "light" | "dark" | "cream";
 export type Font = "jakarta" | "system";
+export type SidebarState = "open" | "closed";
 export type Accent = "theme" | "violet" | "blue" | "green" | "orange" | "pink";
 
 export interface Prefs {
   theme: Theme;
   font: Font;
   accent: Accent;
+  /** Desktop sidebar shown or collapsed (phones always use the drawer). */
+  sidebar: SidebarState;
 }
 
 const KEY = "bulet:prefs";
-const DEFAULTS: Prefs = { theme: "system", font: "jakarta", accent: "theme" };
+const DEFAULTS: Prefs = { theme: "system", font: "jakarta", accent: "theme", sidebar: "open" };
 
 function load(): Prefs {
   try {
@@ -30,11 +33,12 @@ export const usePrefs = create<Prefs>(load);
 
 const dark = window.matchMedia("(prefers-color-scheme: dark)");
 
-function apply({ theme, font, accent }: Prefs) {
+function apply({ theme, font, accent, sidebar }: Prefs) {
   const el = document.documentElement;
   el.dataset.theme = theme === "system" ? (dark.matches ? "dark" : "light") : theme;
   el.dataset.font = font;
   el.dataset.accent = accent;
+  el.dataset.sidebar = sidebar;
   // Match the phone's status bar / browser chrome to the theme background.
   const bg = getComputedStyle(el).getPropertyValue("--bg").trim();
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || "#fbfaf7");

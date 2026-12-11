@@ -2,7 +2,7 @@ import { useStore } from "../store";
 import { ROOT, type View } from "../types";
 import { projectColor, projectOf, projectStats } from "../lib/project";
 import { Icon } from "./Icon";
-import { closeDrawer, useDrawer } from "./Drawer";
+import { CollapseButton, closeDrawer, useDrawer } from "./Drawer";
 import { SyncBadge } from "./SyncBadge";
 import { openCapture } from "./QuickCapture";
 import { openSettings } from "./Settings";
@@ -45,6 +45,7 @@ export function Sidebar() {
       <div className="brand">
         <img className="logo" src="/logo.svg" alt="" width={22} height={22} />
         Forestar
+        <CollapseButton />
       </div>
 
       <button className="search-btn capture-btn" onClick={openCapture}>
