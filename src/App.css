@@ -604,3 +604,10 @@ html, body { overflow-x: clip; } /* nothing may push the page sideways and clip 
 
 /* No focus ring after a mouse click on the small row buttons (keyboard focus still shows one). */
 .caret-btn:focus:not(:focus-visible), .bullet:focus:not(:focus-visible) { outline: none; }
+
+/* ⌘J submenus (Priority ›, Due date ›) */
+.submenu { width: 230px; animation: menu-in 0.1s ease-out; }
+.submenu .menu-list { max-height: none; }
+.menu-value { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+.menu-more { margin-left: auto; display: grid; place-items: center; color: var(--ink-3); }
+.menu-value + .menu-more { margin-left: 6px; }
