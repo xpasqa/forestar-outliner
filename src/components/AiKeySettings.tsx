@@ -29,7 +29,7 @@ export function AiKeySettings({ onSignIn }: { onSignIn: () => void }) {
   if (!signedIn) {
     return (
       <p className="set-note">
-        Use AI with your own key (SumoPod, OpenAI, OpenRouter…).{" "}
+        Use AI with your own key from any OpenAI-compatible provider.{" "}
         <button
           className="link"
           onClick={() => {

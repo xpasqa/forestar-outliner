@@ -5,7 +5,7 @@ Grow your forest of knowledge
 An outliner shaped like a tree: every first-level bullet is a trunk, everything under it grows as branches and leaves, with todos (priorities, dates, Today / This week / Board views) and AI that helps you break work down, tidy quick notes, pick what to do next and graft your seeds onto the right trunk.
 
 - **Web app / PWA**: React + TypeScript + Zustand. Installable on phones and desktop, works offline (IndexedDB + service worker).
-- **API**: Go + Postgres. Magic-link sign-in, offline-first sync with realtime updates, AI proxy (SumoPod, OpenAI-compatible).
+- **API**: Go + Postgres. Magic-link sign-in, offline-first sync with realtime updates, AI proxy (any OpenAI-compatible provider).
 
 Design notes: [docs/backend-architecture.md](docs/backend-architecture.md).
 
@@ -23,7 +23,7 @@ First run: create `.env` with an encryption secret for users' AI keys:
 echo "FORESTAR_SECRET_KEY=$(openssl rand -base64 32)" > .env
 ```
 
-AI is bring-your-own-key: sign in, open Settings (⌘,) and add your provider key (SumoPod, OpenAI, OpenRouter, …).
+AI is bring-your-own-key: sign in, open Settings (⌘,) and add your key from any OpenAI-compatible provider.
 
 PWA (service worker, install, offline) only runs in a production build:
 
