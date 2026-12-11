@@ -178,12 +178,14 @@ kbd { font-family: inherit; }
   width: 16px; height: 16px; display: grid; place-items: center; border-radius: 4px;
   color: var(--ink-3); opacity: 0; transition: opacity 0.12s, transform 0.15s;
   transform: rotate(90deg);
+  /* Sits over the parent's guide line: mask it so the arrow reads cleanly. */
+  z-index: 1; background: var(--bg); box-shadow: 0 0 0 3px var(--bg);
 }
 .caret-btn.is-collapsed { transform: rotate(0); }
 .caret-btn.is-empty { visibility: hidden; }
 .caret-btn svg { width: 13px; height: 13px; }
 .row:hover .caret-btn { opacity: 1; }
-.caret-btn:hover { background: var(--hover); color: var(--ink); }
+.caret-btn:hover { background: color-mix(in srgb, var(--ink) 8%, var(--bg)); color: var(--ink); }
 
 .bullet { flex: none; width: 24px; height: 26px; display: grid; place-items: center; border-radius: 50%; }
 .bullet span { width: 6px; height: 6px; border-radius: 50%; background: var(--bullet); transition: transform 0.12s; }
