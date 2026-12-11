@@ -1,3 +1,4 @@
+import { InstallSheet } from "./components/InstallSheet";
 import { TabBar } from "./components/TabBar";
 import { MobileToolbar } from "./components/MobileToolbar";
 import { useEffect } from "react";
@@ -75,6 +76,7 @@ export default function App() {
       <QuickCapture />
       <MobileToolbar />
       <TabBar />
+      <InstallSheet />
       <Settings />
       <UpdateToast />
       {showLogin && <Login />}

@@ -168,3 +168,22 @@ code { font-family: ui-monospace, "SF Mono", monospace; font-size: .88em; paddin
 .lead-left { font-size: clamp(18px, 2.2vw, 21px); color: var(--ink) !important; margin-bottom: 12px !important; }
 .cta.left { align-items: flex-start; margin-top: 8px; }
 @media (max-width: 720px) { .hero-demo { padding-top: 40px; } }
+
+/* Download for Mac */
+.nav-actions { display: flex; align-items: center; gap: 16px; }
+.nav-link { font-size: 14px; color: var(--muted, inherit); opacity: .75; transition: opacity .12s; }
+.nav-link:hover { opacity: 1; }
+.end-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.btn.ghost.mac { padding: 11px 18px; font-size: 15px; gap: 8px; }
+.btn .ico { flex: none; }
+.muted.small { font-size: 13px; margin-top: 4px; }
+@media (max-width: 520px) { .nav-link { display: none; } }
+
+/* Phones get "Add to Home Screen"; computers get "Download for Mac". */
+.phone-install { display: none; padding: 11px 18px; font-size: 15px; }
+@media (max-width: 640px), (pointer: coarse) and (max-width: 1024px) {
+  .phone-install { display: inline-flex; }
+  .btn.ghost.mac, .nav-link { display: none; }
+}
+.end-actions.start { justify-content: flex-start; }
+.btn.ghost.mac, .phone-install { color: var(--ink); }
