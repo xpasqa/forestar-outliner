@@ -69,6 +69,10 @@ interface State {
   remove: (id: string) => void;
   /** Copy a bullet and everything under it, right below the original. */
   duplicate: (id: string) => void;
+  /** Move every completed todo out of the outline into the Logbook. Returns how many. */
+  logCompleted: () => number;
+  /** Take a todo out of the Logbook: back in the outline, not done. */
+  unlog: (id: string) => void;
   /** Remove a top-level trunk that was left with no name and nothing inside. */
   dropEmptyTrunk: (id: string) => void;
   addChild: (parentId: string, atStart?: boolean) => void;
@@ -103,12 +107,38 @@ function makeNode(parentId: string | null, partial: Partial<OutlineNode> = {}): 
 }
 
 /** Visible bullets (DFS) under `zoomId`, respecting collapse and the completed filter. */
+/** Record the day a todo is completed (Logbook); undoing clears it. */
+function markDone(n: OutlineNode) {
+  if (n.done) {
+    delete n.doing;
+    n.doneOn ??= todayISO();
+  } else {
+    delete n.doneOn;
+    delete n.logged;
+  }
+}
+
+/** Completed todos still in the outline (not inside something already logged). */
+export function readyToLog(nodes: Nodes): string[] {
+  const out: string[] = [];
+  const walk = (id: string) => {
+    for (const c of nodes[id]?.children ?? []) {
+      const n = nodes[c];
+      if (!n || n.ghost || n.logged) continue;
+      if (n.todo && n.done) out.push(c);
+      walk(c);
+    }
+  };
+  walk(ROOT);
+  return out;
+}
+
 export function visibleOrder(nodes: Nodes, zoomId: string, hideCompleted: boolean): string[] {
   const out: string[] = [];
   const walk = (id: string) => {
     for (const c of nodes[id]?.children ?? []) {
       const n = nodes[c];
-      if (!n || (hideCompleted && n.done)) continue;
+      if (!n || n.logged || (hideCompleted && n.done)) continue;
       out.push(c);
       if (!n.collapsed) walk(c);
     }
@@ -531,7 +561,7 @@ export const useStore = create<State>()(
             n.todo = true;
             n.done = false;
           } else n.done = !n.done;
-          if (n.done) delete n.doing;
+          markDone(n);
         }),
 
       capture: ({ text, due, priority, projectId }) => {
@@ -571,6 +601,32 @@ export const useStore = create<State>()(
           n.done = status === "done";
           if (status === "doing") n.doing = true;
           else delete n.doing;
+          markDone(n);
+        }),
+
+      logCompleted: () => {
+        const ids = readyToLog(get().nodes);
+        if (!ids.length) return 0;
+        commit((s) => {
+          const today = todayISO();
+          for (const id of ids) {
+            const n = s.nodes[id];
+            if (!n) continue;
+            n.logged = true;
+            n.doneOn ??= today;
+          }
+        });
+        return ids.length;
+      },
+
+      unlog: (id) =>
+        commit((s) => {
+          const n = s.nodes[id];
+          if (!n) return;
+          // Back into the outline where it was, as an open todo.
+          delete n.logged;
+          n.done = false;
+          delete n.doneOn;
         }),
 
       remove: (id) => {

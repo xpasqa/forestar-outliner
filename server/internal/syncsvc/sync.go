@@ -80,6 +80,8 @@ type Node struct {
 	Due       *string   `json:"due"`
 	Section   bool      `json:"section"`
 	Collapsed bool      `json:"collapsed"`
+	DoneOn    *string   `json:"doneOn"` // day completed, YYYY-MM-DD (Logbook)
+	Logged    bool      `json:"logged"` // moved out of the outline into the Logbook
 	Deleted   bool      `json:"deleted"`
 	Rev       int64     `json:"rev"`
 	UpdatedAt time.Time `json:"updatedAt"`
@@ -258,7 +260,7 @@ func applyField(ctx context.Context, tx pgx.Tx, ws uuid.UUID, n *Node, exists bo
 			return "text too long", nil
 		}
 		n.Text = v
-	case "todo", "done", "doing", "section", "collapsed", "deleted":
+	case "todo", "done", "doing", "section", "collapsed", "logged", "deleted":
 		var v bool
 		if json.Unmarshal(raw, &v) != nil {
 			return field + " must be a boolean", nil
@@ -274,6 +276,8 @@ func applyField(ctx context.Context, tx pgx.Tx, ws uuid.UUID, n *Node, exists bo
 			n.Section = v
 		case "collapsed":
 			n.Collapsed = v
+		case "logged":
+			n.Logged = v
 		case "deleted":
 			n.Deleted = v
 		}
@@ -283,20 +287,24 @@ func applyField(ctx context.Context, tx pgx.Tx, ws uuid.UUID, n *Node, exists bo
 			return "priority must be 1-4 or null", nil
 		}
 		n.Priority = v
-	case "due":
+	case "due", "doneOn":
 		var v *string
 		if json.Unmarshal(raw, &v) != nil {
-			return "due must be a date or null", nil
+			return field + " must be a date or null", nil
 		}
 		if v != nil {
 			if !dateRe.MatchString(*v) {
-				return "due must be YYYY-MM-DD", nil
+				return field + " must be YYYY-MM-DD", nil
 			}
 			if _, err := time.Parse("2006-01-02", *v); err != nil {
-				return "due is not a valid date", nil
+				return field + " is not a valid date", nil
 			}
 		}
-		n.Due = v
+		if field == "due" {
+			n.Due = v
+		} else {
+			n.DoneOn = v
+		}
 	case "position":
 		var p Position
 		if json.Unmarshal(raw, &p) != nil {
@@ -355,10 +363,10 @@ func loadNode(ctx context.Context, tx pgx.Tx, ws uuid.UUID, id string) (Node, ma
 	var raw []byte
 	err := tx.QueryRow(ctx, `
 		SELECT parent_id, sort_key, text, todo, done, doing, priority, to_char(due, 'YYYY-MM-DD'),
-		       section, collapsed, deleted, field_ts
+		       section, collapsed, to_char(done_on, 'YYYY-MM-DD'), logged, deleted, field_ts
 		FROM nodes WHERE workspace_id = $1 AND id = $2`, ws, id).Scan(
 		&n.Parent, &n.Sort, &n.Text, &n.Todo, &n.Done, &n.Doing, &n.Priority, &n.Due,
-		&n.Section, &n.Collapsed, &n.Deleted, &raw)
+		&n.Section, &n.Collapsed, &n.DoneOn, &n.Logged, &n.Deleted, &raw)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return n, ts, false, nil
 	}
@@ -378,16 +386,17 @@ func saveNode(ctx context.Context, tx pgx.Tx, ws uuid.UUID, n Node, ts map[strin
 	}
 	_, err = tx.Exec(ctx, `
 		INSERT INTO nodes (workspace_id, id, parent_id, sort_key, text, todo, done, doing, priority, due,
-		                   section, collapsed, deleted, field_ts, rev)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::date, $11, $12, $13, $14, $15)
+		                   section, collapsed, deleted, field_ts, rev, done_on, logged)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::date, $11, $12, $13, $14, $15, $16::date, $17)
 		ON CONFLICT (workspace_id, id) DO UPDATE SET
 			parent_id = EXCLUDED.parent_id, sort_key = EXCLUDED.sort_key, text = EXCLUDED.text,
 			todo = EXCLUDED.todo, done = EXCLUDED.done, doing = EXCLUDED.doing,
 			priority = EXCLUDED.priority, due = EXCLUDED.due, section = EXCLUDED.section,
 			collapsed = EXCLUDED.collapsed, deleted = EXCLUDED.deleted, field_ts = EXCLUDED.field_ts,
+			done_on = EXCLUDED.done_on, logged = EXCLUDED.logged,
 			rev = EXCLUDED.rev, updated_at = now()`,
 		ws, n.ID, n.Parent, n.Sort, n.Text, n.Todo, n.Done, n.Doing, n.Priority, n.Due,
-		n.Section, n.Collapsed, n.Deleted, raw, rev)
+		n.Section, n.Collapsed, n.Deleted, raw, rev, n.DoneOn, n.Logged)
 	return err
 }
 
@@ -409,7 +418,7 @@ func (s *Service) Pull(ctx context.Context, ws uuid.UUID, since int64, limit int
 		}
 		rows, err := tx.Query(ctx, `
 			SELECT id, parent_id, sort_key, text, todo, done, doing, priority, to_char(due, 'YYYY-MM-DD'),
-			       section, collapsed, deleted, rev, updated_at
+			       section, collapsed, to_char(done_on, 'YYYY-MM-DD'), logged, deleted, rev, updated_at
 			FROM nodes
 			WHERE workspace_id = $1 AND rev > $2 AND ($2 > 0 OR NOT deleted)
 			ORDER BY rev LIMIT $3`, ws, since, limit+1)

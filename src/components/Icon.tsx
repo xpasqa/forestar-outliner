@@ -20,6 +20,7 @@ import {
   GearSixIcon,
   HouseIcon,
   KeyboardIcon,
+  NotebookIcon,
   ColumnsIcon,
   ListIcon,
   ListChecksIcon,
@@ -77,6 +78,7 @@ const ICONS: Record<string, ComponentType<IconProps>> = {
   down: ArrowDownIcon,
   keyboard: KeyboardIcon,
   back: CaretLeftIcon,
+  logbook: NotebookIcon,
 };
 
 // Tiny marks need a little more weight to stay crisp.

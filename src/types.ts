@@ -1,6 +1,6 @@
 export type Priority = 1 | 2 | 3 | 4;
 export type AiAction = "guide" | "breakdown" | "explore";
-export type View = "outline" | "today" | "week" | "board" | "p1" | "overdue" | "all";
+export type View = "outline" | "today" | "week" | "board" | "p1" | "overdue" | "all" | "logbook";
 
 export interface OutlineNode {
   id: string;
@@ -16,6 +16,10 @@ export interface OutlineNode {
   priority?: Priority;
   /** Due date, YYYY-MM-DD. */
   due?: string;
+  /** Day the todo was completed, YYYY-MM-DD (shown in the Logbook). */
+  doneOn?: string;
+  /** Moved out of the outline into the Logbook. */
+  logged?: boolean;
   /** Todo section: children become tasks and progress is shown. */
   section?: boolean;
   /** AI draft not yet accepted. */

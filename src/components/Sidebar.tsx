@@ -33,7 +33,7 @@ export function Sidebar() {
     else st.setView(v);
   };
 
-  const views: Exclude<View, "outline">[] = ["today", "week", "board", "p1", "overdue", "all"];
+  const views: Exclude<View, "outline">[] = ["today", "week", "board", "p1", "overdue", "all", "logbook"];
 
   // Highlight the project that contains whatever is currently zoomed.
   const activeProject = view === "outline" && zoomId !== ROOT ? projectOf(nodes, zoomId)?.id : undefined;

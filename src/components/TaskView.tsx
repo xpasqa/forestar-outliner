@@ -15,6 +15,7 @@ export const VIEW_META: Record<Exclude<View, "outline">, { title: string; empty:
   p1: { title: "Important", empty: "Nothing important yet. Type !1 in any bullet to mark it.", icon: "flag" },
   overdue: { title: "Overdue", empty: "Nothing overdue 🎉", icon: "alert" },
   all: { title: "All todos", empty: "No todos yet.", icon: "list" },
+  logbook: { title: "Logbook", empty: "Nothing logged yet.", icon: "logbook" },
 };
 
 export function collectTasks(nodes: Nodes): OutlineNode[] {
@@ -22,7 +23,7 @@ export function collectTasks(nodes: Nodes): OutlineNode[] {
   const walk = (id: string) => {
     for (const c of nodes[id]?.children ?? []) {
       const n = nodes[c];
-      if (!n || n.ghost) continue;
+      if (!n || n.ghost || n.logged) continue; // logged work lives in the Logbook
       if (n.todo) out.push(n);
       walk(c);
     }
@@ -45,6 +46,8 @@ export function matches(view: Exclude<View, "outline">, n: OutlineNode): boolean
     case "all":
     case "board":
       return true;
+    case "logbook":
+      return false;
   }
 }
 
@@ -59,6 +62,8 @@ export function useViewCounts() {
       p1: tasks.filter((t) => matches("p1", t)).length,
       overdue: tasks.filter((t) => matches("overdue", t)).length,
       all: tasks.filter((t) => !t.done).length,
+      // Completed and waiting for "Log Now".
+      logbook: tasks.filter((t) => t.done).length,
     };
   }, [nodes]);
 }

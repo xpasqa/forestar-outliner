@@ -1,3 +1,4 @@
+import { Logbook } from "./components/Logbook";
 import { InstallSheet } from "./components/InstallSheet";
 import { TabBar } from "./components/TabBar";
 import { MobileToolbar } from "./components/MobileToolbar";
@@ -70,7 +71,7 @@ export default function App() {
     <div className="app">
       <Sidebar />
       <DrawerBackdrop />
-      <main className="main">{view === "outline" ? <Outline /> : view === "board" ? <Board /> : <TaskView view={view} />}</main>
+      <main className="main">{view === "outline" ? <Outline /> : view === "board" ? <Board /> : view === "logbook" ? <Logbook /> : <TaskView view={view} />}</main>
       <CommandMenu />
       <SearchPalette />
       <QuickCapture />

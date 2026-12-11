@@ -16,7 +16,7 @@ function tree(spec: Record<string, string[]>, extra: Record<string, Partial<Outl
 
 const row = (id: string, parent: string, sort: string, more: Partial<ServerNode> = {}): ServerNode => ({
   id, parent, sort, text: id, todo: false, done: false, doing: false, priority: null, due: null,
-  section: false, collapsed: false, deleted: false, rev: 1, updatedAt: "2026-12-11T00:00:00Z", ...more,
+  section: false, collapsed: false, doneOn: null, logged: false, deleted: false, rev: 1, updatedAt: "2026-12-11T00:00:00Z", ...more,
 });
 
 const order = (nodes: Nodes, p: string) => nodes[p].children;

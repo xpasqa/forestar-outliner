@@ -312,6 +312,30 @@ func TestPushPullAndConflicts(t *testing.T) {
 	}
 }
 
+// Logbook fields round-trip, and a bad completion date is refused.
+func TestLogbookFields(t *testing.T) {
+	e := setup(t)
+	c, ws := login(t, e, "ana@example.com")
+	push(t, c, ws, op("o1", "t", ts("A"), map[string]any{"text": "Done thing", "todo": true, "position": map[string]string{"parent": "root", "sort": "a0"}}))
+	res := push(t, c, ws,
+		op("o2", "t", ts("B"), map[string]any{"done": true, "doneOn": "2026-12-11", "logged": true}),
+		op("o3", "t", ts("C"), map[string]any{"doneOn": "11/12/2026"}),
+	)
+	if len(res.Rejected) != 1 || res.Rejected[0].Field != "doneOn" {
+		t.Fatalf("want only the bad doneOn rejected: %+v", res)
+	}
+	got := byID(pull(t, c, ws, 0).Nodes)["t"]
+	if !got.Done || !got.Logged || got.DoneOn == nil || *got.DoneOn != "2026-12-11" {
+		t.Fatalf("logbook fields not stored: %+v", got)
+	}
+	// Unlogging clears both.
+	push(t, c, ws, op("o4", "t", ts("D"), map[string]any{"done": false, "doneOn": nil, "logged": false}))
+	got = byID(pull(t, c, ws, 0).Nodes)["t"]
+	if got.Done || got.Logged || got.DoneOn != nil {
+		t.Fatalf("unlog not stored: %+v", got)
+	}
+}
+
 func TestCycleAndBadValuesRejected(t *testing.T) {
 	e := setup(t)
 	c, ws := login(t, e, "ana@example.com")

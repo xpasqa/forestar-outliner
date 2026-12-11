@@ -137,6 +137,7 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
   }, [id]);
 
   if (!node) return null;
+  if (node.logged) return null; // in the Logbook now
   if (hideCompleted && node.done) return null;
 
   // ── Drag & drop ──

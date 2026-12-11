@@ -83,7 +83,7 @@ export function Outline() {
   const nodes = useCalmNodes();
   const hideCompleted = useStore((s) => s.hideCompleted);
   const trail = useMemo(() => ancestors(nodes, zoomId), [nodes, zoomId]);
-  const visibleCount = children.filter((c) => !(hideCompleted && nodes[c]?.done)).length;
+  const visibleCount = children.filter((c) => !nodes[c]?.logged && !(hideCompleted && nodes[c]?.done)).length;
 
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" });
 

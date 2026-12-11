@@ -41,7 +41,7 @@ export function projectStats(nodes: Nodes, id: string): { total: number; done: n
   const walk = (pid: string) => {
     for (const c of nodes[pid]?.children ?? []) {
       const n = nodes[c];
-      if (!n || n.ghost) continue;
+      if (!n || n.ghost || n.logged) continue;
       if (n.todo) {
         total++;
         if (n.done) done++;

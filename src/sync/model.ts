@@ -9,7 +9,7 @@
 import { ROOT, type Nodes, type OutlineNode, type Priority } from "../types";
 import { MAX_KEY_LEN, keyBetween, spreadKeys } from "./fractional";
 
-export const FIELDS = ["text", "todo", "done", "doing", "priority", "due", "section", "collapsed"] as const;
+export const FIELDS = ["text", "todo", "done", "doing", "priority", "due", "section", "collapsed", "doneOn", "logged"] as const;
 export type Field = (typeof FIELDS)[number] | "position";
 
 export interface Synced {
@@ -21,6 +21,8 @@ export interface Synced {
   due: string | null;
   section: boolean;
   collapsed: boolean;
+  doneOn: string | null;
+  logged: boolean;
   parent: string;
   sort: string;
 }
@@ -40,6 +42,8 @@ export interface ServerNode {
   due: string | null;
   section: boolean;
   collapsed: boolean;
+  doneOn: string | null;
+  logged: boolean;
   deleted: boolean;
   rev: number;
   updatedAt: string;
@@ -49,6 +53,12 @@ export interface Change {
   id: string;
   set: Partial<Record<Field | "deleted", unknown>>;
 }
+
+/** Empty value of each field (what a missing mirror entry means). */
+const EMPTY: Record<(typeof FIELDS)[number], unknown> = {
+  text: "", todo: false, done: false, doing: false, priority: null, due: null,
+  section: false, collapsed: false, doneOn: null, logged: false,
+};
 
 const isSyncable = (n: OutlineNode | undefined): n is OutlineNode => !!n && n.id !== ROOT && !n.ghost;
 
@@ -62,6 +72,8 @@ export function fieldsOf(n: OutlineNode): Omit<Synced, "parent" | "sort"> {
     due: n.due ?? null,
     section: !!n.section,
     collapsed: !!n.collapsed,
+    doneOn: n.doneOn ?? null,
+    logged: !!n.logged,
   };
 }
 
@@ -102,7 +114,8 @@ export function diff(nodes: Nodes, mirror: Mirror): Change[] {
       continue;
     }
     for (const k of FIELDS) {
-      if (f[k] !== m[k]) {
+      // Mirrors saved before a field existed lack it: treat missing as its empty value.
+      if (f[k] !== (m[k] ?? EMPTY[k])) {
         touch(id)[k] = f[k];
         (m as unknown as Record<string, unknown>)[k] = f[k];
       }
@@ -201,7 +214,7 @@ export function applyServer(nodes: Nodes, mirror: Mirror, rows: ServerNode[], op
 
     const m: Synced = mirror[r.id] ?? {
       text: "", todo: false, done: false, doing: false, priority: null, due: null,
-      section: false, collapsed: false, parent: r.parent, sort: r.sort,
+      section: false, collapsed: false, doneOn: null, logged: false, parent: r.parent, sort: r.sort,
     };
     const n: OutlineNode = existing ?? {
       id: r.id,
@@ -281,8 +294,9 @@ function setStoreField(n: OutlineNode, k: (typeof FIELDS)[number], v: unknown) {
       else n.priority = v as Priority;
       return;
     case "due":
-      if (v == null) delete n.due;
-      else n.due = v as string;
+    case "doneOn":
+      if (v == null) delete n[k];
+      else n[k] = v as string;
       return;
     default:
       if (v) n[k] = true;
