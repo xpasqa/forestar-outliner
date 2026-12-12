@@ -1,3 +1,4 @@
+import { openGuide } from "./GuideChat";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "../store";
 import { resolveKeyword } from "../lib/dates";
@@ -40,7 +41,7 @@ export function CommandMenu() {
     const id = node.id;
     const trunk = isProject(node);
     const list: Item[] = [
-      { key: "guide", group: "AI", icon: "compass", label: "Guide me", hint: "Suggest next steps", shortcut: "G", run: () => st.startAi(id, "guide") },
+      { key: "guide", group: "AI", icon: "compass", label: "Guide me", hint: "Suggest next steps", shortcut: "G", run: () => (st.closeMenu?.(), openGuide(id)) },
       { key: "breakdown", group: "AI", icon: "split", label: "Grow branches", hint: "Split into concrete subtasks", shortcut: "B", run: () => st.startAi(id, "breakdown") },
       { key: "explore", group: "AI", icon: "search", label: "Grow leaves", hint: "Questions, angles, risks", shortcut: "E", run: () => st.startAi(id, "explore") },
     ];

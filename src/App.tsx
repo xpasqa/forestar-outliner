@@ -1,3 +1,4 @@
+import { GuideChat } from "./components/GuideChat";
 import { VaultLock } from "./components/VaultLock";
 import { inVault } from "./lib/project";
 import { useVault } from "./lib/vault";
@@ -85,6 +86,7 @@ export default function App() {
       <MobileToolbar />
       <TabBar />
       <InstallSheet />
+      <GuideChat />
       <Settings />
       <UpdateToast />
       {showLogin && <Login />}

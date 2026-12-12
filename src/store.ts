@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { ROOT, VAULT, type AiAction, type Nodes, type OutlineNode, type Priority, type Status, type View } from "./types";
-import { AiError, runAi, type AiContext, type DraftNode } from "./lib/ai";
+import { AiError, runAi, type AiContext, type ChatMessage, type DraftNode } from "./lib/ai";
 import { addDays, todayISO } from "./lib/dates";
 import { findInbox, inVault, migrateTopLevelTasks, normalizeProjects, renameInboxToSeeds } from "./lib/project";
 
@@ -87,7 +87,8 @@ interface State {
   undo: () => void;
   redo: () => void;
 
-  startAi: (id: string, action: AiAction) => Promise<void>;
+  /** Ask the AI about a bullet; a Guide chat conversation makes it lay out the agreed plan. */
+  startAi: (id: string, action: AiAction, conversation?: ChatMessage[]) => Promise<void>;
   cancelAi: (id: string) => void;
   dismissAiError: (id: string) => void;
   acceptGhost: (id: string) => void;
@@ -133,6 +134,23 @@ export function readyToLog(nodes: Nodes): string[] {
   };
   walk(ROOT);
   return out;
+}
+
+/** What the AI is told about a bullet: its text, path, siblings and children. */
+export function aiContextFor(nodes: Nodes, id: string): AiContext {
+  const node = nodes[id];
+  const parent = node?.parentId ? nodes[node.parentId] : null;
+  return {
+    text: node?.text ?? "",
+    path: ancestors(nodes, id)
+      .filter((a) => a.id !== ROOT)
+      .map((a) => a.text),
+    siblings: (parent?.children ?? []).filter((c) => c !== id).map((c) => nodes[c]?.text ?? ""),
+    children: (node?.children ?? [])
+      .map((c) => nodes[c])
+      .filter((c) => c && !c.ghost)
+      .map((c) => ({ text: c.text, done: c.done, priority: c.priority, todo: c.todo })),
+  };
 }
 
 export function visibleOrder(nodes: Nodes, zoomId: string, hideCompleted: boolean): string[] {
@@ -756,25 +774,12 @@ export const useStore = create<State>()(
           if (!s.nodes[s.zoomId]) s.zoomId = ROOT;
         }),
 
-      startAi: async (id, action) => {
+      startAi: async (id, action, conversation) => {
         const st = get();
         const node = st.nodes[id];
         if (!node || st.aiRunning[id]) return;
         if (inVault(st.nodes, id)) return; // Vault notes are never sent to AI
-
-        const path = ancestors(st.nodes, id)
-          .filter((a) => a.id !== ROOT)
-          .map((a) => a.text);
-        const parent = node.parentId ? st.nodes[node.parentId] : null;
-        const ctx: AiContext = {
-          text: node.text,
-          path,
-          siblings: (parent?.children ?? []).filter((c) => c !== id).map((c) => st.nodes[c]?.text ?? ""),
-          children: node.children
-            .map((c) => st.nodes[c])
-            .filter((c) => c && !c.ghost)
-            .map((c) => ({ text: c.text, done: c.done, priority: c.priority, todo: c.todo })),
-        };
+        const ctx = aiContextFor(st.nodes, id);
 
         const batch = uid();
         const controller = new AbortController();
@@ -789,7 +794,7 @@ export const useStore = create<State>()(
         });
 
         try {
-          for await (const draft of runAi(action, ctx, get().aiVariant[id] ?? 0, controller.signal)) {
+          for await (const draft of runAi(action, ctx, get().aiVariant[id] ?? 0, controller.signal, conversation)) {
             set((s) => {
               if (s.nodes[id]) insertDraft(s.nodes, id, draft, batch, action);
             });

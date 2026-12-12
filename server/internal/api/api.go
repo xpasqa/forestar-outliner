@@ -79,6 +79,7 @@ func (a *API) Handler() http.Handler {
 	mux.Handle("GET /api/v1/workspaces/{ws}/changes", a.authed(a.pull))
 	mux.Handle("GET /api/v1/workspaces/{ws}/events", a.authed(a.events))
 	mux.Handle("POST /api/v1/ai", a.authed(a.aiSuggest))
+	mux.Handle("POST /api/v1/ai/chat", a.authed(a.aiChat))
 	mux.Handle("POST /api/v1/ai/parse", a.authed(a.aiParse))
 	mux.Handle("POST /api/v1/ai/focus", a.authed(a.aiFocus))
 	mux.Handle("POST /api/v1/ai/triage", a.authed(a.aiTriage))

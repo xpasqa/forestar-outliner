@@ -165,12 +165,26 @@ export async function aiJson<T>(path: "parse" | "focus" | "triage", body: unknow
 }
 
 /** Yields suggested nodes as they arrive. */
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+/** Shown by the coach once it has proposed a complete plan (hidden in the UI). */
+export const PLAN_READY = "[[PLAN_READY]]";
+
 export async function* runAi(
   action: AiAction,
   ctx: AiContext,
   variant = 0,
   signal?: AbortSignal,
+  conversation?: ChatMessage[],
 ): AsyncGenerator<DraftNode> {
+  if (conversation?.length) {
+    // A plan from a Guide chat needs the real AI; there is no offline version.
+    yield* runRemote(action, ctx, variant, signal, conversation);
+    return;
+  }
   try {
     yield* runRemote(action, ctx, variant, signal);
   } catch (e) {
@@ -180,14 +194,20 @@ export async function* runAi(
   }
 }
 
-async function* runRemote(action: AiAction, ctx: AiContext, variant: number, signal?: AbortSignal): AsyncGenerator<DraftNode> {
+async function* runRemote(
+  action: AiAction,
+  ctx: AiContext,
+  variant: number,
+  signal?: AbortSignal,
+  conversation?: ChatMessage[],
+): AsyncGenerator<DraftNode> {
   let res: Response;
   try {
     res = await fetch("/api/v1/ai", {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", "X-Forestar-Client": "web" },
-      body: JSON.stringify({ action, context: ctx, variant }),
+      body: JSON.stringify(conversation?.length ? { action, context: ctx, variant, conversation } : { action, context: ctx, variant }),
       signal,
     });
   } catch (e) {
@@ -248,4 +268,59 @@ async function* runMock(
     yield node;
     await sleep(160 + Math.random() * 140, signal);
   }
+}
+
+/**
+ * One turn of the Guide chat: streams the coach's reply, calling onText with
+ * the text so far. Throws AiUnavailable when there is no AI key (or no server).
+ */
+export async function chatGuide(
+  ctx: AiContext,
+  messages: ChatMessage[],
+  onText: (textSoFar: string) => void,
+  signal?: AbortSignal,
+): Promise<string> {
+  let res: Response;
+  try {
+    res = await fetch("/api/v1/ai/chat", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-Forestar-Client": "web" },
+      body: JSON.stringify({ context: ctx, messages }),
+      signal,
+    });
+  } catch (e) {
+    if ((e as Error).name === "AbortError") throw e;
+    throw new AiUnavailable("server unreachable");
+  }
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null))?.error ?? {};
+    if (res.status === 401 || res.status >= 502 || err.code === "ai_not_configured") throw new AiUnavailable(err.code ?? `HTTP ${res.status}`);
+    throw new AiError(err.message ?? `AI request failed (${res.status})`);
+  }
+  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = "";
+  let text = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += value;
+    let cut: number;
+    while ((cut = buf.indexOf("\n\n")) >= 0) {
+      const block = buf.slice(0, cut);
+      buf = buf.slice(cut + 2);
+      let event = "message";
+      let data = "";
+      for (const line of block.split("\n")) {
+        if (line.startsWith("event: ")) event = line.slice(7);
+        else if (line.startsWith("data: ")) data += line.slice(6);
+      }
+      if (event === "delta") {
+        text += JSON.parse(data).text ?? "";
+        onText(text);
+      } else if (event === "error") throw new AiError(JSON.parse(data).message ?? "The AI could not answer.");
+      else if (event === "done") return text;
+    }
+  }
+  return text;
 }
