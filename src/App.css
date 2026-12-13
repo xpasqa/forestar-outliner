@@ -924,3 +924,17 @@ body.has-kbd-bar .main { padding-bottom: 72px; }
   @keyframes guide-up { from { transform: translateY(30px); } }
   .guide-compose textarea { font-size: 16px; }
 }
+
+/* Phones: the drawer scrolls on its own (iOS: items must not shrink, the
+   page behind must not take the swipe). */
+@media (max-width: 640px) {
+  .sidebar {
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  }
+  .sidebar > * { flex-shrink: 0; }
+  .sidebar .sidebar-foot { margin-top: 16px; }
+}
+
+/* Sidebar header: room between the logo and Plant a seed; logo lines up with the nav icons. */
+.sidebar .brand { margin-bottom: 12px; padding-left: 4px; }

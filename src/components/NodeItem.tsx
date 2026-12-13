@@ -33,6 +33,8 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
   // Typed into since the last blur: only then does leaving the field run the
   // final inline parse (a trailing "@fri" with no space after it).
   const edited = useRef(false);
+  // The field was empty before this input (its first letter gets capitalized).
+  const wasEmpty = useRef(!node?.text);
 
   const flush = useCallback(
     (final: boolean) => {
@@ -102,6 +104,7 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
       if (typing) return;
       el.value = node.text;
       committed.current = node.text;
+      wasEmpty.current = !node.text;
     }
     fitHeight(el, true);
   }, [node?.text]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -328,6 +331,15 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
           defaultValue={node.text}
           placeholder={isProject(node) ? "Trunk name…" : node.section ? "Branch name…" : ""}
           onInput={(e) => {
+            const el = e.currentTarget;
+            // A bullet's first letter starts in capitals, like a sentence (desktop
+            // keyboards don't do it; phone keyboards may skip it after Enter).
+            if (!composing.current && wasEmpty.current && /^\p{Ll}/u.test(el.value)) {
+              const caret = el.selectionStart;
+              el.value = el.value[0].toUpperCase() + el.value.slice(1);
+              el.setSelectionRange(caret, caret);
+            }
+            wasEmpty.current = el.value.length === 0;
             fitHeight(e.currentTarget, false);
             edited.current = true;
             scheduleFlush();
@@ -335,8 +347,15 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
           onCompositionStart={() => {
             composing.current = true;
           }}
-          onCompositionEnd={() => {
+          onCompositionEnd={(e) => {
             composing.current = false;
+            const el = e.currentTarget;
+            if (wasEmpty.current && /^\p{Ll}/u.test(el.value)) {
+              const caret = el.selectionStart;
+              el.value = el.value[0].toUpperCase() + el.value.slice(1);
+              el.setSelectionRange(caret, caret);
+            }
+            wasEmpty.current = el.value.length === 0;
             scheduleFlush();
           }}
           onBlur={() => {
