@@ -13,7 +13,7 @@ export function addDays(iso: string, days: number): string {
   return toISO(new Date(y, m - 1, d + days));
 }
 
-function fromISO(iso: string): Date {
+export function fromISO(iso: string): Date {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
 }

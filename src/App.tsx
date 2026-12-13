@@ -1,3 +1,4 @@
+import { Calendar } from "./components/Calendar";
 import { HomeChat } from "./components/HomeChat";
 import { GuideChat } from "./components/GuideChat";
 import { VaultLock } from "./components/VaultLock";
@@ -80,7 +81,7 @@ export default function App() {
     <div className="app">
       <Sidebar />
       <DrawerBackdrop />
-      <main className="main">{vaultLocked ? <VaultLock /> : view === "home" ? <HomeChat /> : view === "outline" ? <Outline /> : view === "board" ? <Board /> : view === "logbook" ? <Logbook /> : <TaskView view={view} />}</main>
+      <main className="main">{vaultLocked ? <VaultLock /> : view === "home" ? <HomeChat /> : view === "outline" ? <Outline /> : view === "board" ? <Board /> : view === "logbook" ? <Logbook /> : view === "week" ? <Calendar /> : <TaskView view={view} />}</main>
       <CommandMenu />
       <SearchPalette />
       <QuickCapture />
