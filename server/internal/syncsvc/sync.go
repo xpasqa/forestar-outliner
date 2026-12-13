@@ -37,10 +37,11 @@ var (
 	ErrNotMember = errors.New("not a member of this workspace")
 	ErrReadOnly  = errors.New("read-only access")
 
-	idRe   = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
-	hlcRe  = regexp.MustCompile(`^(\d{13})-(\d{4})-[A-Za-z0-9_-]{1,32}$`)
-	sortRe = regexp.MustCompile(`^[\x21-\x7e]{1,128}$`)
-	dateRe = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
+	idRe    = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+	colorRe = regexp.MustCompile(`^[a-z]{3,12}$`)
+	hlcRe   = regexp.MustCompile(`^(\d{13})-(\d{4})-[A-Za-z0-9_-]{1,32}$`)
+	sortRe  = regexp.MustCompile(`^[\x21-\x7e]{1,128}$`)
+	dateRe  = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
 )
 
 type Position struct {
@@ -82,6 +83,7 @@ type Node struct {
 	Collapsed bool      `json:"collapsed"`
 	DoneOn    *string   `json:"doneOn"` // day completed, YYYY-MM-DD (Logbook)
 	Logged    bool      `json:"logged"` // moved out of the outline into the Logbook
+	Color     *string   `json:"color"`  // a trunk's chosen palette colour (nil: automatic)
 	Deleted   bool      `json:"deleted"`
 	Rev       int64     `json:"rev"`
 	UpdatedAt time.Time `json:"updatedAt"`
@@ -305,6 +307,12 @@ func applyField(ctx context.Context, tx pgx.Tx, ws uuid.UUID, n *Node, exists bo
 		} else {
 			n.DoneOn = v
 		}
+	case "color":
+		var v *string
+		if json.Unmarshal(raw, &v) != nil || (v != nil && !colorRe.MatchString(*v)) {
+			return "color must be a palette name or null", nil
+		}
+		n.Color = v
 	case "position":
 		var p Position
 		if json.Unmarshal(raw, &p) != nil {
@@ -363,10 +371,10 @@ func loadNode(ctx context.Context, tx pgx.Tx, ws uuid.UUID, id string) (Node, ma
 	var raw []byte
 	err := tx.QueryRow(ctx, `
 		SELECT parent_id, sort_key, text, todo, done, doing, priority, to_char(due, 'YYYY-MM-DD'),
-		       section, collapsed, to_char(done_on, 'YYYY-MM-DD'), logged, deleted, field_ts
+		       section, collapsed, to_char(done_on, 'YYYY-MM-DD'), logged, color, deleted, field_ts
 		FROM nodes WHERE workspace_id = $1 AND id = $2`, ws, id).Scan(
 		&n.Parent, &n.Sort, &n.Text, &n.Todo, &n.Done, &n.Doing, &n.Priority, &n.Due,
-		&n.Section, &n.Collapsed, &n.DoneOn, &n.Logged, &n.Deleted, &raw)
+		&n.Section, &n.Collapsed, &n.DoneOn, &n.Logged, &n.Color, &n.Deleted, &raw)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return n, ts, false, nil
 	}
@@ -386,17 +394,17 @@ func saveNode(ctx context.Context, tx pgx.Tx, ws uuid.UUID, n Node, ts map[strin
 	}
 	_, err = tx.Exec(ctx, `
 		INSERT INTO nodes (workspace_id, id, parent_id, sort_key, text, todo, done, doing, priority, due,
-		                   section, collapsed, deleted, field_ts, rev, done_on, logged)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::date, $11, $12, $13, $14, $15, $16::date, $17)
+		                   section, collapsed, deleted, field_ts, rev, done_on, logged, color)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::date, $11, $12, $13, $14, $15, $16::date, $17, $18)
 		ON CONFLICT (workspace_id, id) DO UPDATE SET
 			parent_id = EXCLUDED.parent_id, sort_key = EXCLUDED.sort_key, text = EXCLUDED.text,
 			todo = EXCLUDED.todo, done = EXCLUDED.done, doing = EXCLUDED.doing,
 			priority = EXCLUDED.priority, due = EXCLUDED.due, section = EXCLUDED.section,
 			collapsed = EXCLUDED.collapsed, deleted = EXCLUDED.deleted, field_ts = EXCLUDED.field_ts,
-			done_on = EXCLUDED.done_on, logged = EXCLUDED.logged,
+			done_on = EXCLUDED.done_on, logged = EXCLUDED.logged, color = EXCLUDED.color,
 			rev = EXCLUDED.rev, updated_at = now()`,
 		ws, n.ID, n.Parent, n.Sort, n.Text, n.Todo, n.Done, n.Doing, n.Priority, n.Due,
-		n.Section, n.Collapsed, n.Deleted, raw, rev, n.DoneOn, n.Logged)
+		n.Section, n.Collapsed, n.Deleted, raw, rev, n.DoneOn, n.Logged, n.Color)
 	return err
 }
 
@@ -418,7 +426,7 @@ func (s *Service) Pull(ctx context.Context, ws uuid.UUID, since int64, limit int
 		}
 		rows, err := tx.Query(ctx, `
 			SELECT id, parent_id, sort_key, text, todo, done, doing, priority, to_char(due, 'YYYY-MM-DD'),
-			       section, collapsed, to_char(done_on, 'YYYY-MM-DD'), logged, deleted, rev, updated_at
+			       section, collapsed, to_char(done_on, 'YYYY-MM-DD'), logged, color, deleted, rev, updated_at
 			FROM nodes
 			WHERE workspace_id = $1 AND rev > $2 AND ($2 > 0 OR NOT deleted)
 			ORDER BY rev LIMIT $3`, ws, since, limit+1)

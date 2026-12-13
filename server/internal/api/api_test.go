@@ -328,6 +328,14 @@ func TestLogbookFields(t *testing.T) {
 	if !got.Done || !got.Logged || got.DoneOn == nil || *got.DoneOn != "2026-12-11" {
 		t.Fatalf("logbook fields not stored: %+v", got)
 	}
+	// A trunk colour is a palette name or null.
+	res = push(t, c, ws, op("o5", "t", ts("C2"), map[string]any{"color": "teal"}), op("o6", "t", ts("C3"), map[string]any{"color": "#ff0000"}))
+	if len(res.Rejected) != 1 || res.Rejected[0].Field != "color" {
+		t.Fatalf("want only the hex colour rejected: %+v", res)
+	}
+	if got := byID(pull(t, c, ws, 0).Nodes)["t"]; got.Color == nil || *got.Color != "teal" {
+		t.Fatalf("colour not stored: %+v", got)
+	}
 	// Unlogging clears both.
 	push(t, c, ws, op("o4", "t", ts("D"), map[string]any{"done": false, "doneOn": nil, "logged": false}))
 	got = byID(pull(t, c, ws, 0).Nodes)["t"]

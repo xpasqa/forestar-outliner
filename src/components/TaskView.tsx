@@ -163,7 +163,7 @@ export function TaskView({ view }: { view: Exclude<View, "outline"> }) {
                       <span className="task-path">
                         {project && (
                           <span className="task-proj">
-                            <i style={{ background: projectColor(project.id) }} />
+                            <i style={{ background: projectColor(project.id, project.color) }} />
                             {project.text || "Untitled"}
                           </span>
                         )}

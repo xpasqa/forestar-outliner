@@ -145,7 +145,7 @@ export function FocusCard() {
                       <div className="focus-why">
                         {proj && (
                           <span className="task-proj">
-                            <i style={{ background: projectColor(proj.id) }} />
+                            <i style={{ background: projectColor(proj.id, proj.color) }} />
                             {proj.text}
                           </span>
                         )}

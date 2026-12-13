@@ -103,7 +103,7 @@ export function InboxTriage() {
                   <span className="triage-task">{nodes[m.id].text}</span>
                   <Icon name="chevron" size={12} />
                   <span className="task-proj">
-                    <i style={{ background: projectColor(p.id) }} />
+                    <i style={{ background: projectColor(p.id, p.color) }} />
                     {p.text}
                   </span>
                   <button className="mini ok" title="Graft" onClick={() => move(m)}>

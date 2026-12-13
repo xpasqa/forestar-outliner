@@ -53,10 +53,28 @@ export function projectStats(nodes: Nodes, id: string): { total: number; done: n
   return { total, done };
 }
 
-const PALETTE = ["#5b4bf0", "#0f9d8a", "#e0793a", "#d6457b", "#3b82c4", "#8a9a2b", "#9b5de5"];
+/** Colours a trunk can take (name → swatch). The first seven are the automatic ones. */
+export const TRUNK_COLORS: Record<string, string> = {
+  violet: "#5b4bf0",
+  teal: "#0f9d8a",
+  orange: "#e0793a",
+  pink: "#d6457b",
+  blue: "#3b82c4",
+  olive: "#8a9a2b",
+  purple: "#9b5de5",
+  red: "#e5484d",
+  green: "#2f9e6b",
+  amber: "#d9a21b",
+  slate: "#7c8794",
+};
+const PALETTE = Object.values(TRUNK_COLORS).slice(0, 7);
 
-/** Stable accent color per project, so its tasks are recognizable at a glance. */
-export function projectColor(id: string): string {
+/**
+ * A trunk's colour: the one chosen for it, else a stable automatic one from
+ * its id, so its tasks are recognizable at a glance.
+ */
+export function projectColor(id: string, chosen?: string): string {
+  if (chosen && TRUNK_COLORS[chosen]) return TRUNK_COLORS[chosen];
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
   return PALETTE[h % PALETTE.length];

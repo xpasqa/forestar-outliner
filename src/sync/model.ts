@@ -9,7 +9,7 @@
 import { ROOT, type Nodes, type OutlineNode, type Priority } from "../types";
 import { MAX_KEY_LEN, keyBetween, spreadKeys } from "./fractional";
 
-export const FIELDS = ["text", "todo", "done", "doing", "priority", "due", "section", "collapsed", "doneOn", "logged"] as const;
+export const FIELDS = ["text", "todo", "done", "doing", "priority", "due", "section", "collapsed", "doneOn", "logged", "color"] as const;
 export type Field = (typeof FIELDS)[number] | "position";
 
 export interface Synced {
@@ -23,6 +23,7 @@ export interface Synced {
   collapsed: boolean;
   doneOn: string | null;
   logged: boolean;
+  color: string | null;
   parent: string;
   sort: string;
 }
@@ -44,6 +45,7 @@ export interface ServerNode {
   collapsed: boolean;
   doneOn: string | null;
   logged: boolean;
+  color: string | null;
   deleted: boolean;
   rev: number;
   updatedAt: string;
@@ -57,7 +59,7 @@ export interface Change {
 /** Empty value of each field (what a missing mirror entry means). */
 const EMPTY: Record<(typeof FIELDS)[number], unknown> = {
   text: "", todo: false, done: false, doing: false, priority: null, due: null,
-  section: false, collapsed: false, doneOn: null, logged: false,
+  section: false, collapsed: false, doneOn: null, logged: false, color: null,
 };
 
 const isSyncable = (n: OutlineNode | undefined): n is OutlineNode => !!n && n.id !== ROOT && !n.ghost;
@@ -74,6 +76,7 @@ export function fieldsOf(n: OutlineNode): Omit<Synced, "parent" | "sort"> {
     collapsed: !!n.collapsed,
     doneOn: n.doneOn ?? null,
     logged: !!n.logged,
+    color: n.color ?? null,
   };
 }
 
@@ -214,7 +217,7 @@ export function applyServer(nodes: Nodes, mirror: Mirror, rows: ServerNode[], op
 
     const m: Synced = mirror[r.id] ?? {
       text: "", todo: false, done: false, doing: false, priority: null, due: null,
-      section: false, collapsed: false, doneOn: null, logged: false, parent: r.parent, sort: r.sort,
+      section: false, collapsed: false, doneOn: null, logged: false, color: null, parent: r.parent, sort: r.sort,
     };
     const n: OutlineNode = existing ?? {
       id: r.id,
@@ -295,6 +298,7 @@ function setStoreField(n: OutlineNode, k: (typeof FIELDS)[number], v: unknown) {
       return;
     case "due":
     case "doneOn":
+    case "color":
       if (v == null) delete n[k];
       else n[k] = v as string;
       return;

@@ -133,7 +133,7 @@ export function QuickCapture() {
                   {a.priority && <span className={`chip prio p${a.priority}`}>P{a.priority}</span>}
                   {due && <span className={`chip due ${due.tone}`}><span className="chip-inner">{due.label}</span></span>}
                   <span className="task-proj">
-                    <i style={{ background: projectColor(a.projectId) }} />
+                    <i style={{ background: projectColor(a.projectId, useStore.getState().nodes[a.projectId]?.color) }} />
                     {a.project}
                   </span>
                 </li>

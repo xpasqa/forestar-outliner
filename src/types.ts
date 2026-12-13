@@ -20,6 +20,8 @@ export interface OutlineNode {
   doneOn?: string;
   /** Moved out of the outline into the Logbook. */
   logged?: boolean;
+  /** A trunk's chosen colour (TRUNK_COLORS name); unset = automatic. */
+  color?: string;
   /** Todo section: children become tasks and progress is shown. */
   section?: boolean;
   /** AI draft not yet accepted. */

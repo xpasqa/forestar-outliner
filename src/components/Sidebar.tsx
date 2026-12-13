@@ -122,9 +122,14 @@ export function Sidebar() {
                 key={n.id}
                 title={n.text}
                 className={isInside(n.id) ? "is-active" : ""}
+                // Right-click (or long-press on Android): the trunk's menu, e.g. its colour.
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  useStore.getState().openMenu({ id: n.id, x: e.clientX, y: e.clientY });
+                }}
                 onClick={() => useStore.getState().zoomTo(n.id)}
               >
-                <span className="dot" style={{ background: projectColor(n.id) }} />
+                <span className="dot" style={{ background: projectColor(n.id, n.color) }} />
                 <span>{n.text}</span>
                 {open > 0 && <em>{open}</em>}
               </button>

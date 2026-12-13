@@ -280,7 +280,7 @@ function NodeItemImpl({ id, depth }: { id: string; depth: number }) {
   return (
     <div
       className={`node${node.ghost ? " is-ghost" : ""}${node.section ? " is-section" : ""}${isProject(node) ? " is-project" : ""}`}
-      style={isProject(node) ? ({ "--proj": projectColor(id) } as CSSProperties) : undefined}
+      style={isProject(node) ? ({ "--proj": projectColor(id, node.color) } as CSSProperties) : undefined}
       data-depth={depth}
       data-node-id={id}
     >

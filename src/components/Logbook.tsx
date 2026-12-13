@@ -84,7 +84,7 @@ export function Logbook() {
                     <span>{n.text || "Untitled"}</span>
                     {project && project.id !== n.id && (
                       <span className="task-proj">
-                        <i style={{ background: projectColor(project.id) }} />
+                        <i style={{ background: projectColor(project.id, project.color) }} />
                         {project.text}
                       </span>
                     )}

@@ -58,7 +58,7 @@ export function Board() {
           </button>
           {projects.map((p) => (
             <button key={p.id} className={project === p.id ? "is-on" : ""} onClick={() => setProject(project === p.id ? null : p.id)}>
-              <i style={{ background: projectColor(p.id) }} />
+              <i style={{ background: projectColor(p.id, p.color) }} />
               {p.text}
             </button>
           ))}
@@ -113,7 +113,7 @@ export function Board() {
                       <div className="card-meta">
                         {p && (
                           <span className="task-proj">
-                            <i style={{ background: projectColor(p.id) }} />
+                            <i style={{ background: projectColor(p.id, p.color) }} />
                             {p.text}
                           </span>
                         )}

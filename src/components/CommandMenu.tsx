@@ -2,7 +2,7 @@ import { openGuide } from "./GuideChat";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "../store";
 import { resolveKeyword } from "../lib/dates";
-import { isProject } from "../lib/project";
+import { isProject, projectColor, TRUNK_COLORS } from "../lib/project";
 import { openDatePicker } from "./Chips";
 import { Icon } from "./Icon";
 
@@ -19,6 +19,8 @@ interface Item {
   /** Shown next to a submenu row, e.g. the current priority. */
   value?: string;
   danger?: boolean;
+  /** Draw a colour dot instead of the icon (trunk colours). */
+  swatch?: string;
 }
 
 const GROUP_TITLE = { AI: "Ask AI", Edit: "Edit bullet" } as const;
@@ -51,6 +53,30 @@ export function CommandMenu() {
           ? { key: "untodo", group: "Edit", icon: "x", label: "Remove checkbox", run: () => st.patch(id, { todo: undefined, done: undefined }) }
           : { key: "todo", group: "Edit", icon: "check", label: "Make todo", hint: "# at start", run: () => st.patch(id, { todo: true }) },
       );
+    }
+    if (trunk) {
+      list.push({
+        key: "color",
+        group: "Edit",
+        icon: "section",
+        swatch: projectColor(id, node.color),
+        label: "Color",
+        value: node.color ? node.color[0].toUpperCase() + node.color.slice(1) : "Auto",
+        children: [
+          ...Object.keys(TRUNK_COLORS).map((c): Item => ({
+            key: `color-${c}`,
+            group: "Edit",
+            icon: "section",
+            swatch: TRUNK_COLORS[c],
+            label: c[0].toUpperCase() + c.slice(1),
+            hint: node.color === c ? "current" : undefined,
+            run: () => st.patch(id, { color: c }),
+          })),
+          ...(node.color
+            ? [{ key: "color-auto", group: "Edit" as const, icon: "x", label: "Automatic", run: () => st.patch(id, { color: undefined }) }]
+            : []),
+        ],
+      });
     }
     list.push({ key: "section", group: "Edit", icon: "section", label: node.section ? "Unmake branch" : "Make branch", hint: "Shows how many leaves bloomed", run: () => st.toggleSection(id) });
     if (!trunk) {
@@ -276,7 +302,7 @@ export function CommandMenu() {
                   }}
                   onClick={() => run(item)}
                 >
-                  <Icon name={item.icon} size={15} />
+                  {item.swatch ? <i className="menu-swatch" style={{ background: item.swatch }} /> : <Icon name={item.icon} size={15} />}
                   <span className="label">{item.label}</span>
                   {item.hint && <span className="hint">{item.hint}</span>}
                   {item.value && <span className="menu-value">{item.value}</span>}
@@ -303,7 +329,7 @@ export function CommandMenu() {
                 onMouseMove={() => i !== sub.active && setSub({ ...sub, active: i })}
                 onClick={() => run(item)}
               >
-                <Icon name={item.icon} size={15} />
+                {item.swatch ? <i className="menu-swatch" style={{ background: item.swatch }} /> : <Icon name={item.icon} size={15} />}
                 <span className="label">{item.label}</span>
                 {item.hint && <span className="hint">{item.hint}</span>}
               </button>
