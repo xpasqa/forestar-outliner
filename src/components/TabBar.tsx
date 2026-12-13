@@ -6,7 +6,7 @@ import { openCapture } from "./QuickCapture";
 
 /**
  * Phone navigation at thumb reach, icons only:
- * menu (drawer) · back (up one level) · plant a seed · today · search.
+ * menu (drawer) · back (up one level) · plant a seed · Home (assistant) · search.
  */
 export function TabBar() {
   const view = useStore((s) => s.view);
@@ -14,7 +14,8 @@ export function TabBar() {
   const parentId = useStore((s) => s.nodes[s.zoomId]?.parentId ?? null);
   const drawerOpen = useDrawer((s) => s.open);
 
-  const atHome = view === "outline" && zoomId === ROOT;
+  // Nowhere further back on Home or at the top of Space.
+  const atHome = view === "home" || (view === "outline" && zoomId === ROOT);
   const back = () => {
     const st = useStore.getState();
     if (view !== "outline") st.zoomTo(ROOT);
@@ -29,7 +30,7 @@ export function TabBar() {
       <Tab label="Menu" icon="menu" active={drawerOpen} onClick={() => useDrawer.setState({ open: !drawerOpen })} />
       <Tab label="Back" icon="back" disabled={atHome} onClick={back} />
       <Tab label="Plant a seed" icon="plus" onClick={openCapture} />
-      <Tab label="Today" icon="calendar" active={view === "today"} onClick={() => useStore.getState().setView("today")} />
+      <Tab label="Home" icon="home" active={view === "home"} onClick={() => useStore.getState().setView("home")} />
       <Tab label="Search" icon="search" onClick={() => useStore.getState().setSearchOpen(true)} />
     </nav>
   );

@@ -113,11 +113,11 @@ export function Outline() {
                 <Fragment key={a.id}>
                   <button
                     className={i < trail.length - 1 ? "crumb-far" : "crumb-parent"}
-                    aria-label={a.id === ROOT ? "Home" : undefined}
+                    aria-label={a.id === ROOT ? "Space" : undefined}
                     onClick={() => useStore.getState().zoomTo(a.id)}
                   >
                     <span className="crumb-back" aria-hidden>‹</span>
-                    {a.id === ROOT ? <Icon name="home" size={14} /> : a.text || "Untitled"}
+                    {a.id === ROOT ? <Icon name="section" size={14} /> : a.text || "Untitled"}
                   </button>
                   <span className={`sep${i < trail.length - 1 ? " crumb-far" : ""}`}>/</span>
                 </Fragment>
@@ -126,7 +126,7 @@ export function Outline() {
             </>
           ) : (
             <span className="crumb-static">
-              <Icon name="home" size={14} /> Home
+              <Icon name="section" size={14} /> Space
             </span>
           )}
         </nav>

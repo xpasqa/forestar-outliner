@@ -16,6 +16,7 @@ export const VIEW_META: Record<Exclude<View, "outline">, { title: string; empty:
   overdue: { title: "Overdue", empty: "Nothing overdue 🎉", icon: "alert" },
   all: { title: "All todos", empty: "No todos yet.", icon: "list" },
   logbook: { title: "Logbook", empty: "Nothing logged yet.", icon: "logbook" },
+  home: { title: "Home", empty: "", icon: "sparkle" },
 };
 
 export function collectTasks(nodes: Nodes): OutlineNode[] {
@@ -47,6 +48,7 @@ export function matches(view: Exclude<View, "outline">, n: OutlineNode): boolean
     case "board":
       return true;
     case "logbook":
+    case "home":
       return false;
   }
 }

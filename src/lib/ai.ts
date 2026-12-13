@@ -270,23 +270,40 @@ async function* runMock(
   }
 }
 
-/**
- * One turn of the Guide chat: streams the coach's reply, calling onText with
- * the text so far. Throws AiUnavailable when there is no AI key (or no server).
- */
-export async function chatGuide(
-  ctx: AiContext,
-  messages: ChatMessage[],
+/** One turn of the Guide chat (see streamText). */
+export function chatGuide(ctx: AiContext, messages: ChatMessage[], onText: (textSoFar: string) => void, signal?: AbortSignal): Promise<string> {
+  return streamText("/api/v1/ai/chat", { context: ctx, messages }, onText, signal);
+}
+
+export interface HomeTask {
+  text: string;
+  trunk?: string;
+  due?: string;
+  priority?: number;
+  doing?: boolean;
+}
+
+/** One turn of the Home assistant (see streamText). */
+export function chatHome(
+  body: { today: string; name?: string; trunks: string[]; tasks: HomeTask[]; messages: ChatMessage[] },
   onText: (textSoFar: string) => void,
   signal?: AbortSignal,
 ): Promise<string> {
+  return streamText("/api/v1/ai/home", body, onText, signal);
+}
+
+/**
+ * Stream a chat reply as text, calling onText with the text so far. Throws
+ * AiUnavailable when there is no AI key (or no server), AiError otherwise.
+ */
+async function streamText(url: string, body: unknown, onText: (textSoFar: string) => void, signal?: AbortSignal): Promise<string> {
   let res: Response;
   try {
-    res = await fetch("/api/v1/ai/chat", {
+    res = await fetch(url, {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", "X-Forestar-Client": "web" },
-      body: JSON.stringify({ context: ctx, messages }),
+      body: JSON.stringify(body),
       signal,
     });
   } catch (e) {

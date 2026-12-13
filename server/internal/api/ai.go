@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"time"
 
 	"github.com/xpasqa/forestar-outliner/server/internal/ai"
@@ -122,26 +123,71 @@ func validateMessages(msgs []ai.Message) string {
 	return ""
 }
 
+var homeDateRe = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
+
+func validateHome(req ai.HomeRequest) string {
+	switch {
+	case !homeDateRe.MatchString(req.Today):
+		return "today must be YYYY-MM-DD"
+	case len(req.Messages) == 0:
+		return "say something first"
+	case len(req.Name) > 80:
+		return "name too long"
+	case len(req.Trunks) > 100 || len(req.Tasks) > 200:
+		return "too much context"
+	}
+	for _, t := range req.Trunks {
+		if len(t) > 200 {
+			return "context item too long"
+		}
+	}
+	for _, t := range req.Tasks {
+		if len(t.Text) > 300 || len(t.Trunk) > 200 || len(t.Due) > 10 {
+			return "context item too long"
+		}
+	}
+	return validateMessages(req.Messages)
+}
+
+// aiHome streams the Home assistant's next turn as Server-Sent Events (same
+// events as aiChat).
+func (a *API) aiHome(w http.ResponseWriter, r *http.Request) {
+	var req ai.HomeRequest
+	a.streamChat(w, r, &req, func() string { return validateHome(req) }, func(c *ai.Client, emit func(string) error) (ai.Usage, error) {
+		return c.Home(r.Context(), req, emit)
+	}, "home", func() int { return len(req.Messages) })
+}
+
 // aiChat streams the planning coach's next turn as Server-Sent Events:
 //
 //	event: delta  data: {"text": ...}   (repeated)
 //	event: done   data: {}
 //	event: error  data: {"code": ..., "message": ...}
 func (a *API) aiChat(w http.ResponseWriter, r *http.Request) {
+	var req ai.ChatRequest
+	a.streamChat(w, r, &req, func() string {
+		if msg := validateAI(ai.Request{Action: ai.Guide, Context: req.Context}); msg != "" {
+			return msg
+		}
+		return validateMessages(req.Messages)
+	}, func(c *ai.Client, emit func(string) error) (ai.Usage, error) {
+		return c.Chat(r.Context(), req, emit)
+	}, "chat", func() int { return len(req.Messages) })
+}
+
+// streamChat decodes into req, validates it, then streams the model's text as
+// SSE "delta" events followed by "done" (or "error").
+func (a *API) streamChat(w http.ResponseWriter, r *http.Request, req any, validate func() string,
+	run func(*ai.Client, func(string) error) (ai.Usage, error), name string, turns func() int) {
 	u := userFrom(r)
 	if !a.aiUser.allow(u.ID.String()) {
 		writeError(w, http.StatusTooManyRequests, "rate_limited", "Too many AI requests, wait a moment")
 		return
 	}
-	var req ai.ChatRequest
-	if !decode(w, r, maxJSONBody, &req) {
+	if !decode(w, r, maxJSONBody, req) {
 		return
 	}
-	msg := validateAI(ai.Request{Action: ai.Guide, Context: req.Context})
-	if msg == "" {
-		msg = validateMessages(req.Messages)
-	}
-	if msg != "" {
+	if msg := validate(); msg != "" {
 		writeError(w, http.StatusBadRequest, "invalid_request", msg)
 		return
 	}
@@ -166,8 +212,8 @@ func (a *API) aiChat(w http.ResponseWriter, r *http.Request) {
 	}
 
 	start := time.Now()
-	usage, err := client.Chat(r.Context(), req, func(t string) error { return send("delta", map[string]string{"text": t}) })
-	slog.Info("ai", "request_id", r.Context().Value(keyRequestID), "action", "chat", "turns", len(req.Messages), "ms", time.Since(start).Milliseconds(),
+	usage, err := run(client, func(t string) error { return send("delta", map[string]string{"text": t}) })
+	slog.Info("ai", "request_id", r.Context().Value(keyRequestID), "action", name, "turns", turns(), "ms", time.Since(start).Milliseconds(),
 		"prompt_tokens", usage.PromptTokens, "completion_tokens", usage.CompletionTokens, "err", err)
 	if err != nil {
 		if r.Context().Err() != nil {

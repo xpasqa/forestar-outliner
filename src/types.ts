@@ -1,6 +1,6 @@
 export type Priority = 1 | 2 | 3 | 4;
 export type AiAction = "guide" | "breakdown" | "explore";
-export type View = "outline" | "today" | "week" | "board" | "p1" | "overdue" | "all" | "logbook";
+export type View = "home" | "outline" | "today" | "week" | "board" | "p1" | "overdue" | "all" | "logbook";
 
 export interface OutlineNode {
   id: string;

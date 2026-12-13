@@ -939,3 +939,61 @@ body.has-kbd-bar .main { padding-bottom: 72px; }
 /* Sidebar header: room between the logo and Plant a seed; logo lines up with the nav icons. */
 .sidebar .brand { margin-bottom: 12px; padding-left: 4px; }
 .menu-swatch { flex: none; width: 13px; height: 13px; margin: 0 1px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+
+/* ── Home: the assistant ── */
+.home-page { min-height: 100%; }
+.home-actions { margin-left: auto; display: flex; gap: 2px; }
+.home-hero { width: 100%; max-width: 680px; margin: 0 auto; padding: 16vh 24px 40px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.home-hero h1 { margin: 0 0 8px; font-size: 28px; font-weight: 650; letter-spacing: -0.025em; }
+.home-hero > p { margin: 0 0 26px; color: var(--ink-3); font-size: 15px; }
+.home-compose {
+  width: 100%; display: flex; align-items: flex-end; gap: 10px; padding: 10px 10px 10px 18px; text-align: left;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--bg);
+  box-shadow: 0 1px 2px rgba(20, 16, 10, .04), 0 12px 32px -16px rgba(20, 16, 10, .18);
+  transition: border-color .15s, box-shadow .15s;
+}
+.home-compose:focus-within { border-color: color-mix(in srgb, var(--ink-3) 55%, var(--line)); }
+.home-compose textarea {
+  flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: none; color: var(--ink);
+  font: inherit; font-size: 16px; line-height: 1.5; padding: 6px 0; max-height: 200px;
+}
+.home-compose textarea::placeholder { color: var(--ink-3); }
+.home-send { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--bg); transition: opacity .15s; }
+.home-send:disabled { opacity: .18; }
+.home-chips { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.home-chips button {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--ink-2); font-size: 13.5px; transition: background .12s, color .12s;
+}
+.home-chips button:hover { background: var(--hover); color: var(--ink); }
+.home-chips svg { color: var(--ink-3); }
+.home-list { flex: 1; }
+.home-thread { width: 100%; max-width: 680px; margin: 0 auto; padding: 24px 24px 12px; display: flex; flex-direction: column; gap: 18px; }
+.home-msg { font-size: 15.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: var(--ink); }
+.home-msg.user { align-self: flex-end; max-width: 85%; padding: 9px 14px; border-radius: 16px; background: var(--hover); }
+.home-msg.assistant { align-self: stretch; }
+.home-dock { position: sticky; bottom: 0; width: 100%; max-width: 680px; margin: 0 auto; padding: 10px 24px 18px; background: linear-gradient(to top, var(--bg) 70%, transparent); }
+.home-nokey { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 13.5px; color: var(--ink-3); }
+.proposal { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; white-space: normal; }
+.proposal-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.proposal-head i { width: 8px; height: 8px; border-radius: 50%; }
+.proposal ul { list-style: none; margin: 8px 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.proposal li { display: flex; align-items: center; gap: 9px; font-size: 14.5px; line-height: 1.4; }
+.proposal-box { flex: none; width: 14px; height: 14px; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--ink-3) 70%, transparent); }
+.proposal-text { flex: 1; min-width: 0; }
+.proposal-done { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ok); }
+.home-end-backdrop { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .3); }
+.home-end { width: 100%; max-width: 380px; padding: 24px; border-radius: 18px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, .3); }
+.home-end h2 { margin: 0 0 6px; font-size: 18px; }
+.home-end p { margin: 0 0 18px; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.home-end-actions { display: flex; gap: 8px; }
+.home-discard { height: 32px; padding: 0 14px; border-radius: 8px; color: var(--p1); }
+.home-discard:hover { background: color-mix(in srgb, var(--p1) 10%, transparent); }
+@media (max-width: 640px) {
+  .home-hero { padding: 9vh 14px 24px; }
+  .home-hero h1 { font-size: 24px; }
+  .home-thread { padding: 16px 12px 8px; }
+  .home-dock { padding: 8px 10px 10px; }
+  .home-actions .tool-label { display: none; }
+  .topbar .home-actions .tool { display: flex; }
+}

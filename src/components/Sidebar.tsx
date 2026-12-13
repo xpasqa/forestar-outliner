@@ -36,7 +36,7 @@ export function Sidebar() {
     else st.setView(v);
   };
 
-  const views: Exclude<View, "outline">[] = ["today", "week", "board", "p1", "overdue", "all", "logbook"];
+  const views: Exclude<View, "outline" | "home">[] = ["today", "week", "board", "p1", "overdue", "all", "logbook"];
 
   // Highlight the project that contains whatever is currently zoomed.
   const activeProject = view === "outline" && zoomId !== ROOT ? projectOf(nodes, zoomId)?.id : undefined;
@@ -82,9 +82,13 @@ export function Sidebar() {
       </button>
 
       <nav className="nav">
-        <button title="Home" className={view === "outline" && zoomId === ROOT ? "is-active" : ""} onClick={() => go("outline")}>
+        <button title="Home" className={view === "home" ? "is-active" : ""} onClick={() => useStore.getState().setView("home")}>
           <Icon name="home" size={15} />
           <span>Home</span>
+        </button>
+        <button title="Space" className={view === "outline" && zoomId === ROOT ? "is-active" : ""} onClick={() => go("outline")}>
+          <Icon name="section" size={15} />
+          <span>Space</span>
         </button>
         {views.map((v) => (
           <button key={v} title={VIEW_META[v].title} className={view === v ? "is-active" : ""} onClick={() => go(v)}>

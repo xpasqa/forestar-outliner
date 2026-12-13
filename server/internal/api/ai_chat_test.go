@@ -134,3 +134,46 @@ func TestAIGuideWithConversationSendsIt(t *testing.T) {
 		t.Fatalf("conversation with breakdown accepted: %d", code)
 	}
 }
+
+func TestAIHomeSeesTasksAndStreams(t *testing.T) {
+	reply := "Kerjakan dulu laporan.\nACTION: {\"type\":\"add_todos\",\"trunk\":\"Kampus\",\"items\":[{\"text\":\"Kirim laporan\",\"due\":\"2026-12-14\"}]}"
+	up, sent := chatProvider(t, reply)
+	e := setup(t)
+	c, _ := login(t, e, "ana@example.com")
+	saveKey(t, c, up.URL)
+
+	body := `{"today":"2026-12-13","name":"Ana","trunks":["Kampus","Personal"],
+		"tasks":[{"text":"Laporan akhir","trunk":"Kampus","due":"2026-12-14","priority":1}],
+		"messages":[{"role":"user","content":"Apa dulu yang harus aku kerjakan?"}]}`
+	code, events := postSSE(t, c, "/api/v1/ai/home", body)
+	if code != 200 {
+		t.Fatalf("status %d", code)
+	}
+	var got strings.Builder
+	for _, ev := range events {
+		if ev.event == "delta" {
+			var d struct{ Text string }
+			_ = json.Unmarshal([]byte(ev.data), &d)
+			got.WriteString(d.Text)
+		}
+		if ev.event == "error" {
+			t.Fatalf("error: %s", ev.data)
+		}
+	}
+	if got.String() != reply {
+		t.Fatalf("reply %q", got.String())
+	}
+	sys := sent()[0]["content"]
+	if !strings.Contains(sys, "Laporan akhir") || !strings.Contains(sys, "2026-12-13") || !strings.Contains(sys, "ACTION:") {
+		t.Fatalf("system prompt lacks tasks/today/action format: %s", sys)
+	}
+
+	for _, bad := range []string{
+		`{"today":"13/12/2026","trunks":[],"tasks":[],"messages":[{"role":"user","content":"hi"}]}`,
+		`{"today":"2026-12-13","trunks":[],"tasks":[],"messages":[]}`,
+	} {
+		if code, _ := postSSE(t, c, "/api/v1/ai/home", bad); code != 400 {
+			t.Fatalf("bad home request accepted (%d): %s", code, bad)
+		}
+	}
+}

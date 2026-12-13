@@ -73,6 +73,10 @@ interface State {
   logCompleted: () => number;
   /** Take a todo out of the Logbook: back in the outline, not done. */
   unlog: (id: string) => void;
+  /** Add todos to the trunk with this name (created if missing). Returns the trunk id. */
+  addTodosTo: (trunkName: string, items: { text: string; due?: string; priority?: Priority }[]) => string;
+  /** Save a Home conversation under the "Talks" trunk (created if missing). Returns its bullet id. */
+  saveTalk: (title: string, lines: string[]) => string;
   /** Go to the Vault trunk (created on first use). The PIN gate is in the UI. */
   openVault: () => void;
   /** Remove a top-level trunk that was left with no name and nothing inside. */
@@ -324,7 +328,7 @@ export const useStore = create<State>()(
     return {
       nodes: initial.nodes,
       zoomId: ROOT,
-      view: "outline",
+      view: "home",
       hideCompleted: initial.hideCompleted,
       focus: null,
       menu: null,
@@ -662,6 +666,54 @@ export const useStore = create<State>()(
           if (neighbour) focusReq(s, neighbour, "end");
           if (!s.nodes[s.zoomId]) s.zoomId = ROOT;
         });
+      },
+
+      addTodosTo: (trunkName, items) => {
+        let trunkId = "";
+        commit((s) => {
+          const root = s.nodes[ROOT];
+          const want = trunkName.trim().toLowerCase();
+          trunkId =
+            root.children.find((c) => c !== VAULT && s.nodes[c] && !s.nodes[c].ghost && s.nodes[c].text.trim().toLowerCase() === want) ?? "";
+          if (!trunkId) {
+            const t = makeNode(ROOT, { text: trunkName.trim() || "Seeds", section: true });
+            s.nodes[t.id] = t;
+            root.children.push(t.id);
+            trunkId = t.id;
+          }
+          const trunk = s.nodes[trunkId];
+          trunk.collapsed = false;
+          for (const it of items) {
+            const n = makeNode(trunkId, { text: it.text, todo: true, ...(it.due ? { due: it.due } : {}), ...(it.priority ? { priority: it.priority } : {}) });
+            s.nodes[n.id] = n;
+            trunk.children.push(n.id);
+          }
+        });
+        return trunkId;
+      },
+
+      saveTalk: (title, lines) => {
+        let id = "";
+        commit((s) => {
+          const root = s.nodes[ROOT];
+          let talks = root.children.find((c) => s.nodes[c]?.text.trim().toLowerCase() === "talks" && !s.nodes[c].ghost);
+          if (!talks) {
+            const t = makeNode(ROOT, { text: "Talks", section: false });
+            s.nodes[t.id] = t;
+            root.children.push(t.id);
+            talks = t.id;
+          }
+          const talk = makeNode(talks, { text: title, collapsed: true });
+          s.nodes[talk.id] = talk;
+          s.nodes[talks].children.unshift(talk.id); // newest first
+          for (const line of lines) {
+            const n = makeNode(talk.id, { text: line });
+            s.nodes[n.id] = n;
+            talk.children.push(n.id);
+          }
+          id = talk.id;
+        });
+        return id;
       },
 
       openVault: () => {

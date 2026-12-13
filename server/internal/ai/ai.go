@@ -70,6 +70,24 @@ type Message struct {
 	Content string `json:"content"`
 }
 
+// HomeTask is one open todo the Home assistant can see.
+type HomeTask struct {
+	Text     string `json:"text"`
+	Trunk    string `json:"trunk,omitempty"`
+	Due      string `json:"due,omitempty"`
+	Priority int    `json:"priority,omitempty"`
+	Doing    bool   `json:"doing,omitempty"`
+}
+
+// HomeRequest asks the Home assistant for its next turn.
+type HomeRequest struct {
+	Today    string     `json:"today"` // YYYY-MM-DD, the user's local date
+	Name     string     `json:"name,omitempty"`
+	Trunks   []string   `json:"trunks"`
+	Tasks    []HomeTask `json:"tasks"`
+	Messages []Message  `json:"messages"`
+}
+
 // ChatRequest asks the coach for its next turn.
 type ChatRequest struct {
 	Context  Context   `json:"context"`
@@ -147,6 +165,11 @@ func (c *Client) Stream(ctx context.Context, req Request, emit func(Draft) error
 		return usage, errors.New("the AI returned no usable suggestions")
 	}
 	return usage, nil
+}
+
+// Home streams the Home assistant's next turn as plain text (with optional ACTION lines).
+func (c *Client) Home(ctx context.Context, req HomeRequest, emit func(string) error) (Usage, error) {
+	return c.complete(ctx, homeMessages(req), 0.6, 1100, emit)
 }
 
 // Chat streams the coach's next turn as plain text.
@@ -347,6 +370,36 @@ func chatMessages(req ChatRequest) []map[string]string {
 	if len(req.Messages) == 0 {
 		msgs = append(msgs, map[string]string{"role": "user", "content": "Guide me with this: " + req.Context.Text})
 	}
+	for _, m := range req.Messages {
+		role := "user"
+		if m.Role == "assistant" {
+			role = "assistant"
+		}
+		msgs = append(msgs, map[string]string{"role": role, "content": m.Content})
+	}
+	return msgs
+}
+
+const homePrompt = `You are Forestar's assistant, on the user's Home page. Forestar is their outliner: top-level "trunks" are their projects; todos live inside them.
+You can see their trunks and open todos (JSON below). Help them with whatever they bring:
+- deciding what to do now (pick 1 to 3 todos, each with a one-line reason, using due dates, priorities and what is already in progress),
+- planning or scheduling (a day, a week, a goal),
+- brainstorming or thinking an idea through,
+- anything else on their mind.
+
+How to talk:
+- Reply in the language the user writes in. Be warm, concise and concrete. Plain text; short "-" lists are fine; no headings or tables.
+- Ask a short clarifying question when you need one, but do not interrogate.
+- Use absolute dates. Today is in the JSON.
+
+Proposing todos: when the user wants things added, scheduled or planned into their outline, end your reply with one line:
+ACTION: {"type":"add_todos","trunk":"<an existing trunk name, or a short new one>","items":[{"text":"...","due":"YYYY-MM-DD","priority":1}]}
+"due" and "priority" (1-4, 1 = most important) are optional. At most 10 items, each under 100 characters. Use several ACTION lines for several trunks.
+Never say you added anything: the user adds it with a button.`
+
+func homeMessages(req HomeRequest) []map[string]string {
+	ctx, _ := json.Marshal(map[string]any{"today": req.Today, "name": req.Name, "trunks": req.Trunks, "openTodos": req.Tasks})
+	msgs := []map[string]string{{"role": "system", "content": homePrompt + "\n\nTheir outline (JSON):\n" + string(ctx)}}
 	for _, m := range req.Messages {
 		role := "user"
 		if m.Role == "assistant" {
