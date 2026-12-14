@@ -59,7 +59,7 @@ Add or update tests when you change behaviour, especially in `src/sync/` (sync m
 3. Make sure CI is green.
 4. Describe what changed and how you checked it (screenshots help for UI).
 
-By contributing you agree that your contribution is licensed under the [GNU AGPL-3.0](LICENSE), the same license as the project.
+By contributing you agree that your contribution is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE), the same license as the project, and that the maintainer may offer the project under other terms in the future.
 
 ## Security
 

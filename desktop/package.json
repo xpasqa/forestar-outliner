@@ -3,7 +3,7 @@
   "productName": "Forestar",
   "version": "0.2.0",
   "description": "Forestar for macOS and Windows: grow your forest of knowledge",
-  "license": "AGPL-3.0-only",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
   "packageManager": "pnpm@12.9.1",
   "scripts": {

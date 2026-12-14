@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/xpasqa/forestar-outliner/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/xpasqa/forestar-outliner/actions/workflows/ci.yml/badge.svg" /></a>
-  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue" /></a>
+  <a href="LICENSE"><img alt="License: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" /></a>
 </p>
 
 <p align="center"><img src="public/og.png" width="720" alt="Forestar: Grow your forest of knowledge" /></p>
@@ -169,4 +169,6 @@ Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.
 
 ## License
 
-Forestar Outliner is free software under the [GNU Affero General Public License v3.0](LICENSE). You can use, study, change and self-host it. If you run a modified version as a service for other people, you must share your changes under the same license.
+Forestar Outliner is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, study, change, share and self-host it for any noncommercial purpose: personal use, study and research, hobby projects, and use by schools, universities, charities, public research and government institutions. Commercial use is not permitted. Keep the [NOTICE](NOTICE) with any copy you share.
+
+Forestar was made as a tool for human progress and for making knowledge easier to reach, not as a product to sell.

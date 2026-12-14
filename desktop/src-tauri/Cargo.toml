@@ -2,7 +2,7 @@
 name = "forestar"
 version = "0.2.0"
 description = "Forestar desktop: a light window around the Forestar web app"
-license = "AGPL-3.0-only"
+license-file = "../../LICENSE"
 edition = "2021"
 
 [lib]
