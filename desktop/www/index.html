@@ -21,8 +21,8 @@
   <button id="retry" autofocus>Try again</button>
 </main>
 <script>
-  const target = new URLSearchParams(location.search).get('url')
-  const go = () => { if (target && target.startsWith('https://')) location.href = target }
+  // Bundled fallback: try the live app again.
+  const go = () => { location.href = 'https://forestar.my.id/app/' }
   document.getElementById('retry').onclick = go
   window.addEventListener('online', go)
 </script>

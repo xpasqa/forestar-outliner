@@ -1,0 +1,27 @@
+[package]
+name = "forestar"
+version = "0.2.0"
+description = "Forestar desktop: a light window around the Forestar web app"
+license = "AGPL-3.0-only"
+edition = "2021"
+
+[lib]
+name = "forestar_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+url = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

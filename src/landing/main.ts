@@ -228,3 +228,9 @@ $("reset").addEventListener("click", () => {
 });
 
 render();
+
+// Download buttons name the visitor's computer (Windows or Mac).
+if (/Windows/i.test(navigator.userAgent)) {
+  document.querySelectorAll<HTMLElement>("[data-os-download]").forEach((a) => (a.textContent = "Download for Windows"));
+  document.querySelectorAll<HTMLElement>("[data-os-label]").forEach((a) => (a.textContent = "Download for Windows"));
+}

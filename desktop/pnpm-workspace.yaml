@@ -1,5 +1,3 @@
-# Own workspace root (separate from the web app). Install scripts allowed:
+# Own workspace root (separate from the web app).
 allowBuilds:
-  electron: true          # downloads the Electron binary
-  electron-winstaller: false
-  dmg-license: false
+  "@tauri-apps/cli": true
