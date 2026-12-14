@@ -449,3 +449,4 @@ footer a:hover { color: var(--ink); }
 .ag.late small { color: #ff8f93; }
 .wd .dots { display: flex; gap: 3px; margin: 0; height: 5px; }
 .wd i { margin: 0; }
+.qa details p + p { margin-top: 10px; }
