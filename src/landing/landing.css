@@ -425,3 +425,27 @@ footer a:hover { color: var(--ink); }
 .sv-log span { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
 .sv-log b { font-size: 14px; color: var(--ink); }
 .sv-log em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--ok); }
+
+/* Calendar mock: a short week strip and today's agenda. */
+.mock-cal { padding: 20px; }
+.wk-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.wk-head b { font-size: 15px; color: var(--ink); }
+.wk-head span { font-size: 11.5px; color: var(--ink-3); }
+.wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 16px; }
+.wd { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 9px; border-radius: 11px; min-height: 66px; }
+.wd span { font-size: 10.5px; color: var(--ink-3); }
+.wd b { font-size: 15px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.wd i { width: 5px; height: 5px; border-radius: 50%; display: inline-block; margin: 0 1px; }
+.wd { flex-wrap: wrap; }
+.wd.on { background: var(--accent); }
+.wd.on span, .wd.on b { color: #fff; }
+.wd.on i { background: #fff !important; opacity: .85; }
+.wd i.violet, .ag em.violet { background: #8f84ff; } .wd i.orange, .ag em.orange { background: #e0793a; }
+.wd i.teal, .ag em.teal { background: #0f9d8a; } .wd i.pink, .ag em.pink { background: #d6457b; }
+.agenda { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ag { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; font-size: 13.5px; color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.ag em { width: 3px; height: 16px; border-radius: 2px; flex: none; }
+.ag small { margin-left: auto; font-size: 11px; color: var(--ink-3); }
+.ag.late small { color: #ff8f93; }
+.wd .dots { display: flex; gap: 3px; margin: 0; height: 5px; }
+.wd i { margin: 0; }
