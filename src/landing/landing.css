@@ -187,3 +187,9 @@ code { font-family: ui-monospace, "SF Mono", monospace; font-size: .88em; paddin
 }
 .end-actions.start { justify-content: flex-start; }
 .btn.ghost.mac, .phone-install { color: var(--ink); }
+
+/* "More than an outline": six features, three per row on wide screens. */
+.what.more { border-top: 1px solid var(--line); }
+.what.more .parts { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .what.more .parts { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .what.more .parts { grid-template-columns: 1fr; } }
