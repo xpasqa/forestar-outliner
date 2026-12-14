@@ -31,6 +31,7 @@
         Forestar
       </a>
       <div class="nav-actions">
+        <a class="nav-link nav-gh" href="https://github.com/xpasqa/forestar-outliner" rel="noopener" aria-label="Forestar on GitHub"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"></path></svg><span>GitHub</span></a>
         <a class="nav-link" href="https://github.com/xpasqa/forestar-outliner/releases/latest" rel="noopener" data-os-download>Download for Mac</a>
         <a class="btn ghost" href="/app/">Open app</a>
       </div>
@@ -38,8 +39,14 @@
 
     <main>
       <section class="demo hero-demo">
-        <p class="eyebrow">Forestar · Grow your forest of knowledge</p>
-        <h1>AI inside your outline</h1>
+        <p class="eyebrow">Forestar</p>
+        <h1>Grow your forest<br />of knowledge</h1>
+        <p class="hero-lead">An outliner shaped like a tree, with a quiet AI that helps you plan, decide and let ideas grow.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="/app/">Open Forestar</a>
+          <a class="btn ghost" href="https://github.com/xpasqa/forestar-outliner/releases/latest" rel="noopener"><span data-os-label>Download for Mac</span></a>
+        </div>
+        <p class="demo-hint">Try the AI on a sample outline</p>
 
         <div class="demo-actions">
           <button class="demo-btn" data-demo="suggest"><b>✦ Suggest</b><span>Grow branches from one idea</span></button>
@@ -56,115 +63,206 @@
         </div>
       </section>
 
-      <section class="tree">
+      <section class="block tree">
         <h2>Knowledge is a tree</h2>
-        <p>
-          Elon Musk once shared how he learns so much, so fast: treat knowledge as a
-          <em>semantic tree</em>. Understand the fundamental principles first,
-          “the trunk and big branches, before you get into the leaves”, or the details
-          have nothing to hang on to.
+        <p class="lead">
+          Elon Musk once described how he learns so much, so fast: treat knowledge as a <em>semantic tree</em>.
+          Grasp the trunk and the big branches first, or the leaves have nothing to hang on to.
         </p>
-        <div class="parts">
-          <div class="part">
-            <span class="part-tag">Trunk</span>
-            <h3>The fundamentals</h3>
-            <p>Your big topics, goals and the core ideas they rest on.</p>
-          </div>
-          <div class="part">
-            <span class="part-tag">Branches</span>
-            <h3>The big pieces</h3>
-            <p>Areas, milestones and the questions worth answering.</p>
-          </div>
-          <div class="part">
-            <span class="part-tag">Leaves</span>
-            <h3>The details</h3>
-            <p>Tasks, notes and dates. Easy to add, because a branch is there to hold them.</p>
-          </div>
-        </div>
-        <p class="muted">
-          Forestar is built in that shape. Every top-level bullet is a trunk. Everything you nest under it
-          grows from it, so nothing is ever floating on its own.
-        </p>
+        <ol class="tree-diagram">
+          <li class="lvl-1">
+            <span class="node-dot"></span>
+            <div>
+              <span class="node-tag">Trunk</span>
+              <h3>The fundamentals</h3>
+              <p>Your great topics, goals and the ideas everything else rests on.</p>
+            </div>
+          </li>
+          <li class="lvl-2">
+            <span class="node-dot"></span>
+            <div>
+              <span class="node-tag">Branches</span>
+              <h3>The big pieces</h3>
+              <p>Areas, milestones and the questions worth answering.</p>
+            </div>
+          </li>
+          <li class="lvl-3">
+            <span class="node-dot"></span>
+            <div>
+              <span class="node-tag">Leaves</span>
+              <h3>The details</h3>
+              <p>Tasks, notes and dates, easy to add because a branch is already there to hold them.</p>
+            </div>
+          </li>
+        </ol>
+        <p class="aside">Forestar is built in that shape: every top-level bullet is a trunk, and everything you write grows from one.</p>
       </section>
 
-      <section class="what">
-        <h2>What is Forestar?</h2>
-        <p class="lead-left">Forestar is an outliner shaped like a tree. Write the trunk first, then let branches and leaves grow on it.</p>
-        <p>
-          A place to think in outlines. Every top-level bullet is a trunk; grow branches of ideas, notes and todos under it as deep as
-          you like. Priorities, dates, Today, a Calendar, a board and a Logbook are built in.
-        </p>
-        <div class="parts">
-          <div class="part">
-            <span class="part-tag">Outline</span>
+      <section class="block how">
+        <h2>How it works</h2>
+        <p class="lead">Three habits, the way a forest grows.</p>
+        <ol class="steps">
+          <li>
+            <span class="step-num">1</span>
+            <h3>Plant</h3>
+            <p>Catch a thought the moment it arrives: press <kbd>Q</kbd> anywhere, or <b>+</b> on your phone. Seeds wait in one place until you sort them, and the AI can graft each into the right trunk.</p>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <h3>Grow</h3>
+            <p>Shape it as an outline. Start a line with <code>#</code> for a todo, add <code>!1</code> for importance and <code>@fri</code> for a date, then indent with Tab as the idea branches out.</p>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <h3>Bloom</h3>
+            <p>Tick it off. Today and the Calendar keep you on course; finished work moves to the Logbook, so your outline stays light and your progress stays visible.</p>
+          </li>
+        </ol>
+      </section>
+      <section class="block deep">
+        <div class="row">
+          <div class="row-text">
+            <span class="row-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M138,128a10,10,0,1,1-10-10A10,10,0,0,1,138,128ZM84,118a10,10,0,1,0,10,10A10,10,0,0,0,84,118Zm88,0a10,10,0,1,0,10,10A10,10,0,0,0,172,118Zm58,10A102,102,0,0,1,79.31,217.65L44.44,229.27a14,14,0,0,1-17.71-17.71l11.62-34.87A102,102,0,1,1,230,128Zm-12,0A90,90,0,1,0,50.08,173.06a6,6,0,0,1,.5,4.91L38.12,215.35a2,2,0,0,0,2.53,2.53L78,205.42a6.2,6.2,0,0,1,1.9-.31,6.09,6.09,0,0,1,3,.81A90,90,0,0,0,218,128Z"></path></svg></span>
+            <h2>Home, a quiet place to think</h2>
+            <p>Ask what matters now, plan your week, or think an idea out loud. The assistant sees your open todos and their dates, so its answers fit your actual day.</p>
+            <ul class="ticks">
+              <li>Suggests todos as cards; nothing is added until you click <b>Add</b></li>
+              <li>Keep a conversation under <b>Talks</b>, or let it go</li>
+              <li>Works with your own key from any OpenAI-compatible provider</li>
+            </ul>
+          </div>
+          <div class="mock mock-chat" aria-hidden="true">
+            <div class="bubble me">What should I do first today?</div>
+            <div class="bubble ai">Start with the report, it is due tomorrow. Then an hour of reading while it is quiet.</div>
+            <div class="card">
+              <div class="card-head"><i class="dot violet"></i>2 todos for <b>Campus</b></div>
+              <div class="card-row"><span class="box"></span>Send the report<em class="chip red">P1</em><em class="chip">Tomorrow</em></div>
+              <div class="card-row"><span class="box"></span>Read chapter 3<em class="chip">Today</em></div>
+              <span class="card-btn">Add them</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row flip">
+          <div class="row-text">
+            <span class="row-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218ZM173.32,74.63l-64,32a6,6,0,0,0-2.69,2.69l-32,64A6,6,0,0,0,80,182a6.06,6.06,0,0,0,2.68-.63l64-32a6,6,0,0,0,2.69-2.69l32-64a6,6,0,0,0-8.05-8.05Zm-33.79,64.9L93.42,162.58l23-46.11,46.11-23Z"></path></svg></span>
+            <h2>Guide me, plans that begin with you</h2>
+            <p>Choose any bullet, even a vague one like “lose weight” or “launch the app”. Guide me asks a few questions first, then lays out a plan you can act on.</p>
+            <ul class="ticks">
+              <li>One to three questions at a time, never an interrogation</li>
+              <li>Phases and ordered steps, with the first step marked</li>
+              <li>Lands as a draft you accept, discard or ask again</li>
+            </ul>
+          </div>
+          <div class="mock mock-guide" aria-hidden="true">
+            <div class="bubble ai">Where are you starting from, and by when?</div>
+            <div class="bubble me">85 kg now, 75 by March. I can train four times a week.</div>
+            <div class="plan">
+              <div class="plan-row b0"><i></i>Lose 10 kg by March</div>
+              <div class="plan-row b1"><i></i>Weeks 1–4 · Build the habit</div>
+              <div class="plan-row b2"><span class="box"></span>Walk 30 minutes, four days<em class="chip red">P1</em></div>
+              <div class="plan-row b2"><span class="box"></span>Cut 300 kcal a day</div>
+              <div class="plan-row b1"><i></i>Weeks 5–12 · Add strength</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Zm-70-78a10,10,0,1,1-10-10A10,10,0,0,1,138,132Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,182,132ZM94,172a10,10,0,1,1-10-10A10,10,0,0,1,94,172Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,138,172Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,182,172Z"></path></svg></span>
+            <h2>Calendar and Logbook</h2>
+            <p>Every dated todo, on a real calendar. Switch between the week and the month, and see what is late at a glance.</p>
+            <ul class="ticks">
+              <li>Drag a todo to another day to reschedule it</li>
+              <li>Today, Important and Overdue lists stay in step</li>
+              <li><b>Log Now</b> files finished work by month, out of your way</li>
+            </ul>
+          </div>
+          <div class="mock mock-cal" aria-hidden="true">
+            <div class="cal-days">
+              <div class="d"><b>Mon</b><span class="ev violet">Plan sprint</span></div>
+              <div class="d"><b>Tue</b></div>
+              <div class="d today"><b>Wed</b><span class="ev orange">Report</span><span class="ev teal">Gym</span></div>
+              <div class="d"><b>Thu</b><span class="ev pink">Call Nanda</span></div>
+              <div class="d"><b>Fri</b><span class="ev violet">Review</span></div>
+              <div class="d"><b>Sat</b></div>
+              <div class="d"><b>Sun</b><span class="ev teal">Long run</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row flip">
+          <div class="row-text">
+            <span class="row-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M208,82H174V56a46,46,0,0,0-92,0V82H48A14,14,0,0,0,34,96V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V96A14,14,0,0,0,208,82ZM94,56a34,34,0,0,1,68,0V82H94ZM210,208a2,2,0,0,1-2,2H48a2,2,0,0,1-2-2V96a2,2,0,0,1,2-2H208a2,2,0,0,1,2,2Z"></path></svg></span>
+            <h2>Vault, a trunk kept under lock</h2>
+            <p>One trunk for the things that should stay private. It opens with a six-digit PIN and stays out of Home, search, every list and the AI.</p>
+            <ul class="ticks">
+              <li>Locks itself when you leave the app or step away</li>
+              <li>Wrong PINs are limited; forgot it, reset with your password</li>
+              <li>End-to-end encryption is on the way</li>
+            </ul>
+          </div>
+          <div class="mock mock-vault" aria-hidden="true">
+            <span class="lock"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M208,82H174V56a46,46,0,0,0-92,0V82H48A14,14,0,0,0,34,96V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V96A14,14,0,0,0,208,82ZM94,56a34,34,0,0,1,68,0V82H94ZM210,208a2,2,0,0,1-2,2H48a2,2,0,0,1-2-2V96a2,2,0,0,1,2-2H208a2,2,0,0,1,2,2Z"></path></svg></span>
+            <b>Enter your Vault PIN</b>
+            <span class="pin"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
+          </div>
+        </div>
+      </section>
+      <section class="block also">
+        <h2>And everything else</h2>
+        <p class="lead">The quiet essentials of a good outliner, in place from the first day.</p>
+        <div class="features four">
+          <div class="feature">
+            <span class="feature-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><path d="M160,110h48a14,14,0,0,0,14-14V48a14,14,0,0,0-14-14H160a14,14,0,0,0-14,14V66H128a22,22,0,0,0-22,22v34H70V112A14,14,0,0,0,56,98H24a14,14,0,0,0-14,14v32a14,14,0,0,0,14,14H56a14,14,0,0,0,14-14V134h36v34a22,22,0,0,0,22,22h18v18a14,14,0,0,0,14,14h48a14,14,0,0,0,14-14V160a14,14,0,0,0-14-14H160a14,14,0,0,0-14,14v18H128a10,10,0,0,1-10-10V88a10,10,0,0,1,10-10h18V96A14,14,0,0,0,160,110ZM58,144a2,2,0,0,1-2,2H24a2,2,0,0,1-2-2V112a2,2,0,0,1,2-2H56a2,2,0,0,1,2,2Zm100,16a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2v48a2,2,0,0,1-2,2H160a2,2,0,0,1-2-2Zm0-112a2,2,0,0,1,2-2h48a2,2,0,0,1,2,2V96a2,2,0,0,1-2,2H160a2,2,0,0,1-2-2Z"></path></svg></span>
             <h3>Write it as a tree</h3>
-            <p>Indent with Tab, fold branches, zoom into any bullet. Type <code>!1</code> or <code>@tom</code> to plan as you write.</p>
+            <p>Indent, fold, zoom into any bullet, drag to move.</p>
           </div>
-          <div class="part">
-            <span class="part-tag">Anywhere</span>
+          <div class="feature">
+            <span class="feature-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><path d="M224,74H206V64a22,22,0,0,0-22-22H40A22,22,0,0,0,18,64v96a22,22,0,0,0,22,22H154v10a22,22,0,0,0,22,22h48a22,22,0,0,0,22-22V96A22,22,0,0,0,224,74ZM40,170a10,10,0,0,1-10-10V64A10,10,0,0,1,40,54H184a10,10,0,0,1,10,10V74H176a22,22,0,0,0-22,22v74Zm194,22a10,10,0,0,1-10,10H176a10,10,0,0,1-10-10V96a10,10,0,0,1,10-10h48a10,10,0,0,1,10,10ZM134,208a6,6,0,0,1-6,6H88a6,6,0,0,1,0-12h40A6,6,0,0,1,134,208Zm80-96a6,6,0,0,1-6,6H192a6,6,0,0,1,0-12h16A6,6,0,0,1,214,112Z"></path></svg></span>
             <h3>Phone, browser, desktop</h3>
-            <p>Works offline and syncs in real time once you sign in. Install it like an app.</p>
-          </div>
-          <div class="part">
-            <span class="part-tag">AI</span>
-            <h3>Your key, your AI</h3>
-            <p>Bring your own key from any OpenAI-compatible provider. AI suggests, recommends and tidies inside your outline.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="what more">
-        <h2>More than an outline</h2>
-        <p class="lead-left">Room to think, a place to keep what matters, and apps that never weigh you down.</p>
-        <div class="features">
-          <div class="feature">
-            <span class="feature-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M138,128a10,10,0,1,1-10-10A10,10,0,0,1,138,128ZM84,118a10,10,0,1,0,10,10A10,10,0,0,0,84,118Zm88,0a10,10,0,1,0,10,10A10,10,0,0,0,172,118Zm58,10A102,102,0,0,1,79.31,217.65L44.44,229.27a14,14,0,0,1-17.71-17.71l11.62-34.87A102,102,0,1,1,230,128Zm-12,0A90,90,0,1,0,50.08,173.06a6,6,0,0,1,.5,4.91L38.12,215.35a2,2,0,0,0,2.53,2.53L78,205.42a6.2,6.2,0,0,1,1.9-.31,6.09,6.09,0,0,1,3,.81A90,90,0,0,0,218,128Z"></path></svg></span>
-            <h3>A quiet place to think</h3>
-            <p>Ask what matters today. Forestar knows what is still open, and offers the next steps whenever you are ready.</p>
-          </div>
-          <div class="feature">
-            <span class="feature-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218ZM173.32,74.63l-64,32a6,6,0,0,0-2.69,2.69l-32,64A6,6,0,0,0,80,182a6.06,6.06,0,0,0,2.68-.63l64-32a6,6,0,0,0,2.69-2.69l32-64a6,6,0,0,0-8.05-8.05Zm-33.79,64.9L93.42,162.58l23-46.11,46.11-23Z"></path></svg></span>
-            <h3>Plans that begin with you</h3>
-            <p>It listens before it plans, then grows the steps beneath your idea, one branch at a time.</p>
-          </div>
-          <div class="feature">
-            <span class="feature-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M208,82H174V56a46,46,0,0,0-92,0V82H48A14,14,0,0,0,34,96V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V96A14,14,0,0,0,208,82ZM94,56a34,34,0,0,1,68,0V82H94ZM210,208a2,2,0,0,1-2,2H48a2,2,0,0,1-2-2V96a2,2,0,0,1,2-2H208a2,2,0,0,1,2,2Z"></path></svg></span>
-            <h3>A trunk kept under lock</h3>
-            <p>Your private notes, behind a PIN and out of every view. End-to-end encryption arrives soon.</p>
-          </div>
-          <div class="feature">
-            <span class="feature-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Zm-70-78a10,10,0,1,1-10-10A10,10,0,0,1,138,132Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,182,132ZM94,172a10,10,0,1,1-10-10A10,10,0,0,1,94,172Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,138,172Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,182,172Z"></path></svg></span>
-            <h3>Time, laid out gently</h3>
-            <p>See the week or the month at a glance. Move a todo with a drag; what is done rests in the Logbook.</p>
-          </div>
-          <div class="feature">
-            <span class="feature-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M213.84,118.63a6,6,0,0,0-3.73-4.25L150.88,92.17l15-75a6,6,0,0,0-10.27-5.27l-112,120a6,6,0,0,0,2.28,9.71l59.23,22.21-15,75a6,6,0,0,0,3.14,6.52A6.07,6.07,0,0,0,96,246a6,6,0,0,0,4.39-1.91l112-120A6,6,0,0,0,213.84,118.63ZM106,220.46l11.85-59.28a6,6,0,0,0-3.77-6.8l-55.6-20.85,91.46-98L138.12,94.82a6,6,0,0,0,3.77,6.8l55.6,20.85Z"></path></svg></span>
-            <h3>Light as a leaf</h3>
-            <p>Native apps for Mac and Windows, crafted in Rust. A few megabytes, ready in an instant.</p>
+            <p>Offline first, synced in real time when you sign in.</p>
           </div>
           <div class="feature">
             <span class="feature-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M208,42H48A14,14,0,0,0,34,56v56c0,51.94,25.12,83.4,46.2,100.64,22.73,18.6,45.27,24.89,46.22,25.15a6,6,0,0,0,3.16,0c.95-.26,23.49-6.55,46.22-25.15C196.88,195.4,222,163.94,222,112V56A14,14,0,0,0,208,42Zm2,70c0,37.76-13.94,68.39-41.44,91.06A131.17,131.17,0,0,1,128,225.72a130.94,130.94,0,0,1-40.56-22.66C59.94,180.39,46,149.76,46,112V56a2,2,0,0,1,2-2H208a2,2,0,0,1,2,2ZM172.24,99.76a6,6,0,0,1,0,8.48l-56,56a6,6,0,0,1-8.48,0l-24-24a6,6,0,0,1,8.48-8.48L112,151.51l51.76-51.75A6,6,0,0,1,172.24,99.76Z"></path></svg></span>
             <h3>Yours, in the open</h3>
-            <p>Your own AI key, kept encrypted. Open source, so every line can be read.</p>
+            <p>Your own AI key, kept encrypted. Open source under AGPL.</p>
+          </div>
+          <div class="feature">
+            <span class="feature-icon"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 256 256"><path d="M213.84,118.63a6,6,0,0,0-3.73-4.25L150.88,92.17l15-75a6,6,0,0,0-10.27-5.27l-112,120a6,6,0,0,0,2.28,9.71l59.23,22.21-15,75a6,6,0,0,0,3.14,6.52A6.07,6.07,0,0,0,96,246a6,6,0,0,0,4.39-1.91l112-120A6,6,0,0,0,213.84,118.63ZM106,220.46l11.85-59.28a6,6,0,0,0-3.77-6.8l-55.6-20.85,91.46-98L138.12,94.82a6,6,0,0,0,3.77,6.8l55.6,20.85Z"></path></svg></span>
+            <h3>Light native apps</h3>
+            <p>Mac and Windows apps built with Rust, a few megabytes.</p>
           </div>
         </div>
-        <div class="cta left">
-          <div class="end-actions start">
-            <a class="btn primary" href="/app/">Start growing</a>
-            <a class="btn ghost phone-install" href="/app/?install">Add to Home Screen</a>
-          </div>
-          <span class="muted">Free · works offline · syncs to every device</span>
+        <ul class="facts">
+          <li>Board with Task, Process, Bloomed</li>
+          <li>Search with ⌘K</li>
+          <li>Light, dark and cream themes</li>
+          <li>Text size and page width</li>
+          <li>Trunk colours</li>
+          <li>Undo everything</li>
+          <li><a href="https://github.com/xpasqa/forestar-outliner" rel="noopener">Open source on GitHub ↗</a></li>
+        </ul>
+      </section>
+
+      <section class="block faq">
+        <h2>Questions</h2>
+        <div class="qa">
+          <details><summary>Is Forestar free?</summary><p>Yes. Forestar is free and <a href="https://github.com/xpasqa/forestar-outliner" rel="noopener">open source on GitHub</a>. AI features use your own key, so you only pay your AI provider for what you use.</p></details>
+          <details><summary>Where is my outline stored?</summary><p>On your device first, so it works offline. When you sign in, it syncs to the Forestar server and to your other devices. You can also run your own server.</p></details>
+          <details><summary>Which AI does it use?</summary><p>Any OpenAI-compatible provider you choose. Add the key in Settings; it is stored encrypted and never shown again. Vault notes are never sent.</p></details>
+          <details><summary>Is the Vault encrypted?</summary><p>Today the Vault is protected by a PIN and hidden everywhere in the app. End-to-end encryption, where even the server cannot read it, is coming next.</p></details>
+          <details><summary>Do I need an account?</summary><p>No. Start writing straight away; your outline stays on this device. Sign in when you want it on your phone and desktop too.</p></details>
         </div>
       </section>
 
       <section class="end">
-        <img src="/logo.svg" alt="" width="64" height="64" />
+        <img src="/logo.svg" alt="" width="56" height="56" />
         <h2>Plant your first tree</h2>
-        <p class="muted">No account needed to start. Sign in later to sync your phone, browser and desktop.</p>
+        <p class="lead">No account needed to start. Sign in later to sync every device.</p>
         <div class="end-actions">
           <a class="btn primary" href="/app/">Open Forestar</a>
           <a class="btn ghost phone-install" href="/app/?install">Add to Home Screen</a>
-          <a class="btn ghost mac" href="https://github.com/xpasqa/forestar-outliner/releases/latest" rel="noopener"><svg class="ico" viewBox="0 0 256 256" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M232 168h-8V72a24 24 0 0 0-24-24H56a24 24 0 0 0-24 24v96h-8a8 8 0 0 0-8 8v16a24 24 0 0 0 24 24h176a24 24 0 0 0 24-24v-16a8 8 0 0 0-8-8ZM48 72a8 8 0 0 1 8-8h144a8 8 0 0 1 8 8v96H48Zm176 120a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-8h192Z"/></svg><span data-os-label>Download for Mac</span></a>
         </div>
         <div class="platforms">
           <a class="platform" href="https://github.com/xpasqa/forestar-outliner/releases/latest" rel="noopener">
@@ -187,7 +285,7 @@
       </section>
     </main>
 
-    <footer>Forestar · Grow your forest of knowledge</footer>
+    <footer><span>Forestar · Grow your forest of knowledge</span><a href="https://github.com/xpasqa/forestar-outliner" rel="noopener"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"></path></svg> Source on GitHub</a><span>AGPL-3.0</span></footer>
     <script type="module" src="/src/landing/main.ts"></script>
   </body>
 </html>
